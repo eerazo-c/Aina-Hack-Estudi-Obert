@@ -52,10 +52,18 @@
   background: var(--color-escriu);
 }
 .retacula-viva__modul--boira {
-  background: var(--color-superficie);
+  background: var(--primitiu-boira);
 }
 .retacula-viva__modul--cap {
   background: transparent;
+}
+/* Mòduls amb foto de creador (placeholder fins que hi hagi les imatges) */
+.retacula-viva__modul--foto {
+  background:
+    radial-gradient(circle at 50% 38%, var(--primitiu-gris-clar) 0 22%, transparent 23%),
+    radial-gradient(circle at 50% 118%, var(--primitiu-gris-clar) 0 42%, transparent 43%),
+    var(--primitiu-gris);
+  background-color: var(--primitiu-gris);
 }
 
 /* Xips de sortides (flotants) */

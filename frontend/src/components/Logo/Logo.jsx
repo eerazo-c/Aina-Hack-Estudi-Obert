@@ -15,7 +15,7 @@ function Logo() {
         focusable="false"
       >
         {/* Peça de la marca: quadrat amb tres cantonades arrodonides */}
-        <rect width="40" height="40" rx="11" fill="var(--primitiu-tinta)" />
+        <rect width="40" height="40" rx="11" fill="var(--color-marca)" />
         {/* Porta oberta: es buida la cantonada de dalt-dreta */}
         <circle cx="40" cy="0" r="15" fill="var(--color-fons)" />
         {/* Peça de color (recorregut) a la porta */}

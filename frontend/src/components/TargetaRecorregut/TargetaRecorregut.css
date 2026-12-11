@@ -1,22 +1,25 @@
-/* Targeta de recorregut (Parla / Signa / Escriu). */
+/* Targeta de recorregut: color sòlid, peça de la marca, títol, descripció, Comença. */
 .targeta-recorregut {
   display: flex;
-  align-items: center;
-  gap: var(--espai-4);
-  padding: var(--espai-6);
-  background: var(--color-superficie);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espai-2);
+  padding: var(--espai-8);
+  border: none;
+  border-radius: 48px 0 48px 48px;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s ease;
   width: 100%;
+  min-height: 300px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  color: var(--primitiu-tinta);
+  background: var(--color-parla);
+  --targeta-fons: var(--color-parla);
 }
 
 .targeta-recorregut:hover {
-  border-color: var(--color-text-secundari);
-  box-shadow: var(--shadow);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }
 
 .targeta-recorregut[data-focus-visible] {
@@ -24,51 +27,69 @@
   outline: none;
 }
 
-/* Peça de color per mode */
-.targeta-recorregut__simbol {
-  width: 44px;
-  height: 44px;
-  border-radius: 100% 0 0 0;
-  flex-shrink: 0;
-}
-
-.targeta-recorregut--parla .targeta-recorregut__simbol {
+/* Colors per mode */
+.targeta-recorregut--parla {
   background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  --targeta-fons: var(--color-parla);
 }
-.targeta-recorregut--signa .targeta-recorregut__simbol {
+.targeta-recorregut--signa {
   background: var(--color-signa);
+  color: var(--color-sobre-signa);
+  --targeta-fons: var(--color-signa);
 }
-.targeta-recorregut--escriu .targeta-recorregut__simbol {
+.targeta-recorregut--escriu {
   background: var(--color-escriu);
+  color: var(--color-sobre-escriu);
+  --targeta-fons: var(--color-escriu);
 }
 
-.targeta-recorregut__cos {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espai-1);
-  flex: 1;
+/* Peça de la marca */
+.targeta-recorregut__simbol {
+  width: 64px;
+  height: 64px;
+  color: var(--primitiu-tinta);
+  margin-bottom: var(--espai-4);
 }
 
+.targeta-recorregut--signa .targeta-recorregut__simbol {
+  color: var(--primitiu-boira);
+}
+
+.targeta-recorregut__simbol svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Títol */
 .targeta-recorregut__titol {
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
-  color: var(--color-text);
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
+  margin-top: auto;
 }
 
+/* Descripció */
 .targeta-recorregut__desc {
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-m);
-  color: var(--color-text-secundari);
   line-height: 1.4;
+  color: inherit;
+  opacity: 0.9;
 }
 
-.targeta-recorregut__fletxa {
-  font-size: 22px;
-  color: var(--color-text-secundari);
-  flex-shrink: 0;
-}
-
-.targeta-recorregut:hover .targeta-recorregut__fletxa {
-  color: var(--color-text);
+/* Comença */
+.targeta-recorregut__comenca {
+  margin-top: var(--espai-3);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 700;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
 }

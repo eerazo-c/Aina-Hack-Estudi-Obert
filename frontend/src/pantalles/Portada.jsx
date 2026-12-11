@@ -20,7 +20,7 @@ import './Portada.css'
  */
 function Portada({ enCanviarPantalla, enPremerComenca, enPremerMira }) {
   return (
-    <div className="portada" data-tema="clar">
+    <div className="portada" data-tema="fosc">
       <BarraSuperior variant="landing" enCanviarPantalla={enCanviarPantalla} />
 
       <main className="portada__main">

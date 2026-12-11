@@ -31,6 +31,11 @@
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
+/* En tema fosc, la illa destaca una mica sobre el fons */
+[data-tema="fosc"] .barra-superior--landing .barra-superior__illa {
+  background: var(--color-superficie);
+}
+
 /* Navegació de la landing */
 .barra-superior__nav {
   display: flex;

@@ -1,8 +1,21 @@
 /* Targeta de recorregut (Parla / Signa / Escriu) de la pantalla Inici.
-   Símbol de color + títol + descripció + fletxa. Accessible amb react-aria Button. */
+   Targeta de color sòlid amb peça de la marca, títol, descripció i "Comença". */
 
 import { Button } from 'react-aria-components'
 import './TargetaRecorregut.css'
+
+/* Peça de la marca (quadrat amb cantonada oberta) en color de contrast. */
+function SimbolMarca() {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path
+        d="M22 6h20a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H22A12 12 0 0 1 10 38V18A12 12 0 0 1 22 6Z"
+        fill="currentColor"
+      />
+      <circle cx="54" cy="10" r="14" fill="var(--targeta-fons)" />
+    </svg>
+  )
+}
 
 /**
  * Targeta per triar un recorregut de creació.
@@ -19,12 +32,14 @@ function TargetaRecorregut({ mode, titol, desc, enSeleccionar }) {
       onPress={() => enSeleccionar?.(mode)}
       aria-label={`${titol}. ${desc}`}
     >
-      <span className="targeta-recorregut__simbol" aria-hidden="true" />
-      <span className="targeta-recorregut__cos">
-        <span className="targeta-recorregut__titol">{titol}</span>
-        <span className="targeta-recorregut__desc">{desc}</span>
+      <span className="targeta-recorregut__simbol" aria-hidden="true">
+        <SimbolMarca />
       </span>
-      <span className="targeta-recorregut__fletxa" aria-hidden="true">→</span>
+      <span className="targeta-recorregut__titol">{titol}</span>
+      <span className="targeta-recorregut__desc">{desc}</span>
+      <span className="targeta-recorregut__comenca">
+        Comença <span aria-hidden="true">→</span>
+      </span>
     </Button>
   )
 }
