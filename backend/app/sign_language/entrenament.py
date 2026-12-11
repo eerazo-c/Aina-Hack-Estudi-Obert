@@ -104,10 +104,23 @@ def _main():
     parser.add_argument("--variacions", type=int, default=3, help="variacions augmentades per gravació; 0 per desactivar")
     parser.add_argument("--estricte", action="store_true",
                         help="no crea cap model si falta algun signe o una segona persona")
+    parser.add_argument("--dades", default=None,
+                        help="carpeta amb <GLOSA>/*.npz; per defecte data/processed "
+                             "(si grabes amb eines/estudi.py, és .../lsc_reconeixement/dades/punts)")
+    parser.add_argument("--models", default=None, help="on desar el model; per defecte models/")
+    parser.add_argument("--vocabulari", default=None, help="vocabulari.json alternatiu")
     arguments = parser.parse_args()
+
+    opcions = {"variacions": arguments.variacions, "estricte": arguments.estricte}
+    if arguments.dades:
+        opcions["ruta_dades"] = arguments.dades
+    if arguments.models:
+        opcions["ruta_models"] = arguments.models
+    if arguments.vocabulari:
+        opcions["ruta_vocabulari"] = arguments.vocabulari
+
     try:
-        print(json.dumps(entrena(variacions=arguments.variacions, estricte=arguments.estricte),
-                         ensure_ascii=False, indent=2))
+        print(json.dumps(entrena(**opcions), ensure_ascii=False, indent=2))
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as error:
         raise SystemExit(str(error)) from error
 

@@ -120,16 +120,33 @@ Cómo grabar:
 
 - **Recomendado para la demo:** cámara o móvil en horizontal, trípode, a la altura del pecho,
   persona centrada, fondo liso. Una toma = un signo, con las manos quietas y abajo al empezar
-  y al acabar.
-- **Alternativa:** la herramienta de escritorio del módulo (graba, comprueba el encuadre en
-  vivo y deja los puntos ya procesados). **No corre en Docker** (necesita ventana):
-  ```bash
-  cd backend/app/sign_language/lsc_reconeixement
-  python eines/estudi.py        # graba con la cámara y guarda en dades/
-  ```
-- Los vídeos **no se suben a git** (`.gitignore`: `data/raw/**/*.mp4`). Se quedan en local.
+  y al acabar. Los `.mp4` van a `data/raw/<ID>/` y después se procesan (paso 3).
 
-Dónde van:
+### Si prefieres grabar con la herramienta de escritorio (`eines/estudi.py`)
+
+Graba con la cámara, comprueba el encuadre en vivo y **deja los puntos ya extraídos**, así que
+te salta el paso 3. **No corre en Docker** (abre una ventana):
+
+```bash
+cd backend/app/sign_language/lsc_reconeixement
+python eines/estudi.py --persona eli --repeticions 15
+```
+
+Tres cosas importantes:
+
+1. **Las glosses tienen que llevar el prefijo `LSC_`.** La herramienta arranca la lista desde
+   `signes_prova.txt` con `SI`, `NO`, `AIGUA`… y el entrenamiento solo acepta los identificadores
+   del vocabulario (`LSC_SI`, `LSC_NO`…). Edita `signes_prova.txt` (o `dades/signes.json` si ya
+   existe de una sesión anterior) **antes** de empezar.
+2. Se guarda en `lsc_reconeixement/dades/punts/<LSC_ID>/<persona>_<n>.npz` (y los vídeos en
+   `dades/videos/`). Nada de eso va a git.
+3. Para entrenar desde ahí, dile dónde están los puntos:
+   ```bash
+   docker compose exec backend python -m app.sign_language.entrenament \
+     --dades app/sign_language/lsc_reconeixement/dades/punts
+   ```
+
+Dónde van los vídeos si grabas con la cámara del móvil:
 
 ```text
 backend/app/sign_language/data/raw/
@@ -179,10 +196,13 @@ docker compose exec backend python -m app.sign_language.entrenament
 
 - Entrena con **lo que haya grabado** y lo reporta: sirve para probar el flujo con medio
   vocabulario o con una sola persona.
+- Si grabaste con la herramienta de escritorio, los puntos están en otro sitio: pásale
+  `--dades app/sign_language/lsc_reconeixement/dades/punts` (ver §2) y no hace falta el paso 3.
 - Versión exigente (la de antes: exige los 20 signos y 2 personas por signo):
   ```bash
   docker compose exec backend python -m app.sign_language.entrenament --estricte
   ```
+- Opciones: `--dades`, `--models` y `--vocabulari` para apuntar a otras carpetas.
 
 Genera en `backend/app/sign_language/models/`:
 
