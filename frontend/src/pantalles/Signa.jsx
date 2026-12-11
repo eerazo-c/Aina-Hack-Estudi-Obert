@@ -11,7 +11,7 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
-import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSigne } from '../api'
 import './Signa.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
@@ -23,7 +23,8 @@ function segonsAMmss(segons) {
   return `${mm}:${ss}`
 }
 
-/* Normalitza les alternatives (poden arribar com a JSON text). */
+/* Normalitza les alternatives (poden arribar com a JSON text).
+   Només els signes dubtosos obren el selector: si no, tots sortirien amb «?». */
 function normalitzaSignes(signes) {
   return (signes || []).map((s) => {
     let alternatives
@@ -36,7 +37,9 @@ function normalitzaSignes(signes) {
     } else {
       alternatives = s.alternatives || undefined
     }
-    return { id: s.id, glosa: s.glosa, alternatives }
+    const dubte = Boolean(s.revisar) || s.glosa === '?'
+    const opcions = Array.isArray(alternatives) && alternatives.length ? alternatives : undefined
+    return { id: s.id, glosa: s.glosa, alternatives: dubte ? opcions : undefined }
   })
 }
 
@@ -80,25 +83,45 @@ function Signa({ onCanviaPantalla, onCompleta }) {
       setProjecteId(projecte.id)
       await pujarFitxer(projecte.id, fitxer)
 
+      let estatFinal = null
       for (let i = 0; i < 20; i += 1) {
         await espera(1000)
         const estat = await obtenirEstat(projecte.id)
+        estatFinal = estat
         if (estat.estat === 'llest' || estat.estat === 'error') break
       }
 
       const segments = await obtenirSegments(projecte.id)
+      // Si el processament ha fallat, es mostra el missatge del backend (en català).
+      if (estatFinal?.estat === 'error') {
+        setErrorApi(estatFinal.missatge || 'No hem pogut reconèixer els signes del vídeo.')
+      }
+      // Sense segments reconeguts, l'editor mostra les frases d'exemple.
       setFrases(
-        segments.map((s) => ({
-          id: s.id,
-          inici: segonsAMmss(s.inici),
-          text: s.text,
-          signes: normalitzaSignes(s.signes),
-        })),
+        segments.length
+          ? segments.map((s) => ({
+              id: s.id,
+              inici: segonsAMmss(s.inici),
+              text: s.text || '',
+              signes: normalitzaSignes(s.signes),
+            }))
+          : null,
       )
     } catch (error) {
       setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
     } finally {
       setPas('editor')
+    }
+  }
+
+  /* Desa la glosa triada per al signe dubtós (PATCH /signes). Si falla, ho avisa
+     sense tallar la revisió: la persona pot continuar triant la resta. */
+  const gestionaTriarSigne = async (signeId, glosa) => {
+    if (!projecteId || typeof signeId !== 'number') return
+    try {
+      await actualitzarSigne(projecteId, signeId, glosa)
+    } catch (error) {
+      setErrorApi(error.message || 'No hem pogut desar el signe triat.')
     }
   }
 
@@ -178,6 +201,7 @@ function Signa({ onCanviaPantalla, onCompleta }) {
             )}
             <SignaEditor
               frases={frases ?? undefined}
+              enTriar={gestionaTriarSigne}
               onDescripcio={() => {}}
               onPublicar={onCompleta}
             />

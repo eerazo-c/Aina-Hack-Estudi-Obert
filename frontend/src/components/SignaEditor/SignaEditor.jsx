@@ -62,8 +62,9 @@ function XipSigne({ signe, enTriar }) {
  * @param {Function} [props.onDescripcio] — Callback del botó "Descripció"
  * @param {Function} [props.onPublicar] — Callback per continuar a publicar
  * @param {Array} [props.frases] — Frases amb signes
+ * @param {Function} [props.enTriar] — Callback en triar una glosa (signeId, glosa)
  */
-function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE }) {
+function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTriar }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
   const [signeActiu, setSigneActiu] = useState(null)
 
@@ -83,6 +84,8 @@ function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE }) {
       })),
     )
     setSigneActiu(null)
+    // La pantalla desa la tria al projecte; l'editor no depèn que això vagi bé.
+    enTriar?.(signeId, glosa)
   }
 
   // Signe actiu (el que té obert el selector)
