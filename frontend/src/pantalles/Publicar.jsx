@@ -5,6 +5,7 @@ import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import BarraPassos from '../components/BarraPassos/BarraPassos'
 import PublicarCap from '../components/PublicarCap/PublicarCap'
 import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
+import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
 import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
@@ -18,6 +19,8 @@ import './Publicar.css'
  */
 function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
   const [provaOberta, setProvaOberta] = useState(false)
+  const [variant, setVariant] = useState('central')
+  const [veu, setVeu] = useState('veu-1')
   const [sortides, setSortides] = useState({
     subtítols: true,
     veu: true,
@@ -89,6 +92,17 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
             desc="Format 9:16 amb subtítols grans."
             checked={sortides.video_vertical}
             onCheckedChange={(checked) => gestionaCanviaSortida('video_vertical', checked)}
+          />
+        </section>
+
+        {/* Tria de variant i veu (F08) */}
+        <section className="publicar__veu" aria-label="Variant i veu">
+          <h2 className="publicar__veu-titol">Veu en la teva variant</h2>
+          <SelectorVeu
+            variant={variant}
+            veu={veu}
+            enCanviarVariant={setVariant}
+            enCanviarVeu={setVeu}
           />
         </section>
 

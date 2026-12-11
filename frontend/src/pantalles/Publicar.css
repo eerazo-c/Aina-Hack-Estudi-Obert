@@ -44,3 +44,22 @@
   flex-direction: column;
   gap: var(--espai-4);
 }
+
+/* Tria de variant i veu */
+.publicar__veu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  padding: var(--espai-4) var(--espai-6);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-m);
+}
+
+.publicar__veu-titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}

@@ -1,0 +1,95 @@
+/* Selector de variant i veu. */
+.selector-veu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+}
+
+.selector-veu__camps {
+  display: flex;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+}
+
+.selector-veu__select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-1);
+  min-width: 180px;
+}
+
+.selector-veu__label {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+}
+
+.selector-veu__boto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espai-2);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.selector-veu__boto:hover {
+  background: var(--color-superficie);
+}
+
+.selector-veu__boto[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.selector-veu__popover {
+  min-width: var(--trigger-width, 180px);
+  padding: 4px;
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+.selector-veu__llista {
+  max-height: 240px;
+  overflow: auto;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.selector-veu__item {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.selector-veu__item[data-focused] {
+  background: var(--color-superficie);
+}
+
+.selector-veu__item[data-selected] {
+  background: color-mix(in srgb, var(--color-signa) 12%, transparent);
+  color: var(--color-signa);
+  font-weight: 600;
+}
+
+.selector-veu__nota {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
