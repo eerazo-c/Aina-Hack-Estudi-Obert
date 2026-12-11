@@ -15,8 +15,9 @@ import './Parla.css'
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Callback per navegar a altres pantalles
  * @param {string} [props.projecteTitol] — Títol del projecte actual
+ * @param {Function} [props.onCompleta] — Callback quan es completa el procés Parla
  */
-function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou' }) {
+function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta }) {
   const [pas, setPas] = useState('pujada') // pujada | gravacio | processant | editor
 
   const gestionaPujada = () => setPas('pujada')
@@ -41,7 +42,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou' }) {
   }
   const gestionaPublicaDirecta = () => {
     console.log('Publica directament')
-    onCanviaPantalla?.('publicar')
+    onCompleta?.()
   }
 
   // Barra superior amb el nom del projecte

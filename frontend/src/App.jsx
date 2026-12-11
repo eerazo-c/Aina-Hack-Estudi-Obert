@@ -1,9 +1,10 @@
-/* App principal: gestiona la navegació entre pantalles (Portada → Projectes → Parla). */
+/* App principal: gestiona la navegació entre pantalles (Portada → Projectes → Parla → Publicar). */
 
 import { useState } from 'react'
 import Portada from './pantalles/Portada'
 import Projectes from './pantalles/Projectes'
 import Parla from './pantalles/Parla'
+import Publicar from './pantalles/Publicar'
 import './App.css'
 
 function App() {
@@ -27,6 +28,10 @@ function App() {
     gestionaCanviPantalla('parla', { titol: 'Projecte nou', mode: 'parla' })
   }
 
+  const gestionaCompletaParla = () => {
+    gestionaCanviPantalla('publicar', projecteSeleccionat)
+  }
+
   return (
     <>
       {pantalla === 'portada' && (
@@ -47,6 +52,13 @@ function App() {
         <Parla
           onCanviaPantalla={gestionaCanviPantalla}
           projecteTitol={projecteSeleccionat?.titol || 'Projecte nou'}
+          onCompleta={gestionaCompletaParla}
+        />
+      )}
+      {pantalla === 'publicar' && (
+        <Publicar
+          enCanviaPantalla={gestionaCanviPantalla}
+          projecte={projecteSeleccionat}
         />
       )}
     </>

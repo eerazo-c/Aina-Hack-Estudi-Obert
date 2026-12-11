@@ -1,0 +1,56 @@
+/* Accions de la pantalla de publicar (Prova-ho com… + Publica). */
+.publicar-accions {
+  display: flex;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: var(--espai-6);
+}
+
+.publicar-accions__prova {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: 2px solid var(--color-vora);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.publicar-accions__prova:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+  transform: translateY(-2px);
+}
+
+.publicar-accions__prova[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.publicar-accions__publica {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.publicar-accions__publica:hover {
+  background: #e04a2a;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.publicar-accions__publica[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
