@@ -3,6 +3,8 @@
 
 import { useState } from 'react'
 import Portada from './pantalles/Portada'
+import Onboarding from './pantalles/Onboarding'
+import Inici from './pantalles/Inici'
 import Projectes from './pantalles/Projectes'
 import Parla from './pantalles/Parla'
 import Signa from './pantalles/Signa'
@@ -21,7 +23,17 @@ function App() {
   }
 
   const gestionaEndavant = () => {
-    gestionaCanviPantalla('projectes')
+    gestionaCanviPantalla('onboarding')
+  }
+
+  // En acabar l'onboarding, anem a la pantalla d'inici (crear)
+  const gestionaOnboardingCompletat = () => {
+    gestionaCanviPantalla('inici')
+  }
+
+  // Des de la pantalla d'inici, el mode triat obre el seu flux
+  const gestionaTriarMode = (mode) => {
+    gestionaCanviPantalla(mode, { titol: 'Projecte nou', mode })
   }
 
   // "Mira com funciona · 1 min": desplaça fins a la secció "Com funciona"
@@ -64,6 +76,19 @@ function App() {
           enCanviarPantalla={gestionaCanviPantalla}
           enPremerComenca={gestionaEndavant}
           enPremerMira={gestionaMiraComFunciona}
+        />
+      )}
+      {pantalla === 'onboarding' && (
+        <Onboarding
+          onCanviaPantalla={gestionaCanviPantalla}
+          onCompletat={gestionaOnboardingCompletat}
+        />
+      )}
+      {pantalla === 'inici' && (
+        <Inici
+          onCanviaPantalla={gestionaCanviPantalla}
+          enTriarMode={gestionaTriarMode}
+          enSeleccionarProjecte={gestionaSeleccionarProjecte}
         />
       )}
       {pantalla === 'projectes' && (
