@@ -23,6 +23,15 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Model LSC entrenat (es genera amb app.sign_language.entrenament; són desenes de MB)
+backend/app/sign_language/models/*.npz
+
+# Gravacions en cru de LSC (pesen molt; els punts processats sí que es poden compartir)
+backend/app/sign_language/data/raw/**/*.mp4
+backend/app/sign_language/data/raw/**/*.mov
+backend/app/sign_language/data/raw/**/*.avi
+backend/app/sign_language/data/raw/**/*.mkv
+
 # Node / Frontend
 node_modules/
 dist/

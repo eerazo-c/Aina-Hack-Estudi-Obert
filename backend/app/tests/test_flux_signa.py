@@ -169,6 +169,22 @@ def test_processar_signa_sense_model_dona_error_en_catala(tmp_path, monkeypatch)
         processar_signa(str(video))
 
 
+def test_processar_signa_sense_mans_explica_com_corregir_la_gravacio(tmp_path, monkeypatch):
+    class ReconeixedorSenseMans:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def prediu_video(self, _ruta):
+            return {"estat": "sense_signes", "durada": 2.0, "mans_visibles": 0.0, "segments": []}
+
+    monkeypatch.setattr(prediccio, "ReconeixedorLSC", ReconeixedorSenseMans)
+    video = tmp_path / "signes.mp4"
+    video.write_bytes(b"video simulat")
+
+    with pytest.raises(ValueError, match="cap mà"):
+        processar_signa(str(video))
+
+
 def test_text_de_glosa_usa_el_vocabulari_del_model(tmp_path, monkeypatch):
     vocabulari = tmp_path / "vocabulari.json"
     vocabulari.write_text(json.dumps({"LSC_BON_DIA": "Bon dia"}), encoding="utf-8")

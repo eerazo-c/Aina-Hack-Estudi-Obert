@@ -36,50 +36,78 @@ def avalua_dades(album):
                            for (real, predita), quantitat in resultat.confusions.most_common()]}
 
 
-def entrena(ruta_dades=RUTA_PROCESSADES, ruta_models=RUTA_MODELS, ruta_vocabulari=RUTA_VOCABULARI, variacions=3):
-    """Desa un àlbum DTW només quan cada categoria del vocabulari té punts reals."""
+def entrena(ruta_dades=RUTA_PROCESSADES, ruta_models=RUTA_MODELS, ruta_vocabulari=RUTA_VOCABULARI, variacions=3, estricte=False):
+    """Desa un àlbum DTW amb les gravacions processades.
+
+    Per defecte entrena amb el que hi ha gravat i ho deixa dit a l'informe: així
+    es pot provar el flux amb mig vocabulari o amb una sola persona. Amb
+    `estricte=True` no crea cap model si falta algun signe del vocabulari o si
+    algun signe no té gravacions de dues persones, que és el mínim per mesurar
+    com anirà amb algú que no ha participat en l'àlbum.
+    """
     vocabulari = carrega_vocabulari(ruta_vocabulari)
     mostres = compta_mostres(ruta_dades, vocabulari)
     sense_mostres = [signe for signe, total in mostres.items() if total == 0]
-    if sense_mostres:
+    if len(sense_mostres) == len(vocabulari):
         raise ValueError(f"Falten vídeos processats per a: {', '.join(sense_mostres)}. No s'ha creat cap model.")
 
     album = Album.des_de_carpeta(ruta_dades)
     if not len(album):
         raise ValueError("No hi ha mostres processades vàlides. Processa vídeos abans d'entrenar.")
-    if set(album.glosses.tolist()) != set(vocabulari):
-        raise ValueError("Les etiquetes processades no coincideixen amb el vocabulari configurat.")
+
+    glosses_extra = sorted(set(album.glosses.tolist()) - set(vocabulari))
+    if glosses_extra:
+        raise ValueError(
+            "Hi ha gravacions de signes que no consten al vocabulari configurat: "
+            + ", ".join(glosses_extra)
+        )
+
+    entretinguts = sorted(set(album.glosses.tolist()))
     persones_per_signe = {
         signe: set(album.persones[album.glosses == signe].tolist())
-        for signe in vocabulari
+        for signe in entretinguts
     }
-    amb_poca_diversitat = [signe for signe, persones in persones_per_signe.items() if len(persones) < 2]
-    if amb_poca_diversitat:
-        raise ValueError(
-            "Calen gravacions d'almenys dues persones per a cada signe per entrenar i calibrar el rebuig: "
-            + ", ".join(amb_poca_diversitat)
-        )
+    amb_una_sola_persona = [signe for signe, persones in persones_per_signe.items() if len(persones) < 2]
+
+    if estricte:
+        if sense_mostres:
+            raise ValueError(
+                f"Falten vídeos processats per a: {', '.join(sense_mostres)}. No s'ha creat cap model."
+            )
+        if amb_una_sola_persona:
+            raise ValueError(
+                "Calen gravacions d'almenys dues persones per a cada signe per entrenar i calibrar el rebuig: "
+                + ", ".join(amb_una_sola_persona)
+            )
 
     classificador = album.classificador(variacions=variacions)
     ruta_models = Path(ruta_models)
     ruta_models.mkdir(parents=True, exist_ok=True)
     classificador.desar(ruta_models / "model_lsc.npz")
+    # Només els signes que s'han entrenat: la resta no es poden reconèixer.
     (ruta_models / "vocabulari.json").write_text(
-        json.dumps({signe: vocabulari[signe] for signe in sorted(vocabulari)}, ensure_ascii=False, indent=2),
+        json.dumps({signe: vocabulari[signe] for signe in entretinguts}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     informe = avalua_dades(album)
+    informe["sense_gravacions"] = sense_mostres
+    informe["amb_una_sola_persona"] = amb_una_sola_persona
     (ruta_models / "avaluacio.json").write_text(json.dumps(informe, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"estat": "model_desar", "signes": len(vocabulari), "gravacions_per_signe": mostres,
+    return {"estat": "model_desar", "signes": len(entretinguts),
+            "sense_gravacions": sense_mostres, "amb_una_sola_persona": amb_una_sola_persona,
+            "gravacions_per_signe": mostres,
             "model": str(ruta_models / "model_lsc.npz"), "avaluacio": informe}
 
 
 def _main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--variacions", type=int, default=3, help="variacions augmentades per gravació; 0 per desactivar")
+    parser.add_argument("--estricte", action="store_true",
+                        help="no crea cap model si falta algun signe o una segona persona")
     arguments = parser.parse_args()
     try:
-        print(json.dumps(entrena(variacions=arguments.variacions), ensure_ascii=False, indent=2))
+        print(json.dumps(entrena(variacions=arguments.variacions, estricte=arguments.estricte),
+                         ensure_ascii=False, indent=2))
     except (ValueError, FileNotFoundError, json.JSONDecodeError) as error:
         raise SystemExit(str(error)) from error
 

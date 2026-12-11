@@ -19,7 +19,7 @@ class ReconeixedorLSC:
         self.llindar = llindar
 
     def prediu_video(self, ruta_video):
-        """Segmenta el clip, reconoce cada signo y devuelve el contrato de segmentos de PONT."""
+        """Segmenta el clip, reconeix cada signe i retorna el contracte de segments de PONT."""
         resultat = reconeixer_video(ruta_video, self.classificador, llindar=self.llindar, usar_llm=False)
         return adapta_resultat(resultat, self.vocabulari)
 

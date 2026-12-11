@@ -137,7 +137,7 @@ def extreure_punts(ruta_video, detectors=None):
             detector_cos.close()
 
     if not punts:
-        raise ValueError(f"El vídeo no contiene fotogramas legibles: {ruta_video}")
+        raise ValueError(f"El vídeo no té cap fotograma llegible: {ruta_video}")
     return (np.array(punts, np.float32).reshape(-1, config.MIDA_FOTOGRAMA),
             np.array(visibles, bool))
 

@@ -16,6 +16,10 @@ MISSATGE_SENSE_MODEL = (
     "El model de LSC encara no està entrenat. No podem reconèixer els signes del vídeo."
 )
 
+# Part mínima del vídeo amb les mans visibles per poder-hi buscar signes.
+# El motor ja calcula aquest valor; per sota, el problema és la gravació (llum o enquadrament).
+MANS_VISIBLES_MINIMES = 0.3
+
 
 def processar_signa(ruta_fitxer: str | None = None) -> list[dict]:
     """Reconeix els signes d'un vídeo i els converteix en segments per a l'editor."""
@@ -39,6 +43,13 @@ def processar_signa(ruta_fitxer: str | None = None) -> list[dict]:
         resultat = reconeixedor.prediu_video(ruta)
     except (ValueError, OSError, RuntimeError) as error:
         raise ValueError(f"No s'ha pogut analitzar el vídeo: {error}") from error
+
+    # Sense mans no hi ha res a reconèixer: és un problema del vídeo, no un signe dubtós.
+    if float(resultat.get("mans_visibles") or 0.0) < MANS_VISIBLES_MINIMES:
+        raise ValueError(
+            "No s'ha detectat cap mà al vídeo. Comprova la llum i l'enquadrament: "
+            "les mans i les espatlles han de quedar dins del marc."
+        )
 
     return segments_del_resultat(resultat)
 

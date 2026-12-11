@@ -105,7 +105,7 @@ class ProvesPipeline(unittest.TestCase):
         self.assertEqual(resultat["estat"], "dades_insuficients")
         self.assertNotIn("precisio_top1", resultat)
 
-    def test_carga_modelo_y_adaptador_de_respuesta(self):
+    def test_carrega_el_model_i_adapta_la_resposta(self):
         with tempfile.TemporaryDirectory() as directori:
             ruta = Path(directori)
             ejemplos = np.zeros((2, 32, 150), dtype=np.float32)

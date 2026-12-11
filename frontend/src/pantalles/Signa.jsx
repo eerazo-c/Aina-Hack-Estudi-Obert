@@ -16,6 +16,10 @@ import './Signa.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
 
+/* MediaPipe analitza uns 26 ms per fotograma: un vídeo de 2 minuts triga més d'un minut.
+   Es consulta l'estat fins a 3 minuts i s'atura abans si ja ha acabat o ha fallat. */
+const MAXIM_ESPERA_S = 180
+
 /* Converteix segons a "MM:SS" per a l'editor. */
 function segonsAMmss(segons) {
   const mm = String(Math.floor(segons / 60)).padStart(2, '0')
@@ -84,7 +88,7 @@ function Signa({ onCanviaPantalla, onCompleta }) {
       await pujarFitxer(projecte.id, fitxer)
 
       let estatFinal = null
-      for (let i = 0; i < 20; i += 1) {
+      for (let i = 0; i < MAXIM_ESPERA_S; i += 1) {
         await espera(1000)
         const estat = await obtenirEstat(projecte.id)
         estatFinal = estat
