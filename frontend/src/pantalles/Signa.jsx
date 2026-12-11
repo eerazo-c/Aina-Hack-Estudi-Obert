@@ -71,9 +71,10 @@ function SignaCap({ desc }) {
  * Pantalla completa del mode Signa amb connexió a l'API.
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació
+ * @param {Function} [props.enProjecteCreat] — Callback quan l'API crea el projecte
  * @param {Function} [props.onCompleta] — En acabar (anar a publicar)
  */
-function Signa({ onCanviaPantalla, onCompleta }) {
+function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState('pujada')
   const [projecteId, setProjecteId] = useState(null)
   const [frases, setFrases] = useState(null)
@@ -85,6 +86,7 @@ function Signa({ onCanviaPantalla, onCompleta }) {
     try {
       const projecte = await crearProjecte({ mode: 'signa', titol: 'Projecte nou' })
       setProjecteId(projecte.id)
+      enProjecteCreat?.(projecte)
       await pujarFitxer(projecte.id, fitxer)
 
       let estatFinal = null

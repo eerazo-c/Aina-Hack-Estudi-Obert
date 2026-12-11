@@ -12,50 +12,58 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
-import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSegment } from '../api'
 import './Parla.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
+
+/* El processament pot trigar: es consulta l'estat fins a 3 minuts i s'atura
+   abans si ja ha acabat o ha fallat. */
+const MAXIM_ESPERA_S = 180
 
 /**
  * Pantalla completa del mode Parla amb flux integrat i connexió a l'API.
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació entre pantalles
  * @param {string} [props.projecteTitol] — Títol del projecte
+ * @param {Function} [props.enProjecteCreat] — Callback quan l'API crea el projecte
  * @param {Function} [props.onCompleta] — En acabar (anar a publicar)
  */
-function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta }) {
+function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState('pujada') // pujada | gravacio | processant | editor
   const [projecteId, setProjecteId] = useState(null)
   const [frases, setFrases] = useState(null)
+  const [frasesDesades, setFrasesDesades] = useState(null)
   const [errorApi, setErrorApi] = useState(null)
+  const [avisDesa, setAvisDesa] = useState(null)
 
   // Crea el projecte, puja el fitxer i espera el processament.
   async function processaFitxer(fitxer) {
     setErrorApi(null)
+    setAvisDesa(null)
     setPas('processant')
     try {
       const projecte = await crearProjecte({ mode: 'parla', titol: projecteTitol })
       setProjecteId(projecte.id)
+      enProjecteCreat?.(projecte)
       await pujarFitxer(projecte.id, fitxer)
 
-      // Esperem el worker (màxim ~20 s).
-      for (let i = 0; i < 20; i += 1) {
+      for (let i = 0; i < MAXIM_ESPERA_S; i += 1) {
         await espera(1000)
         const estat = await obtenirEstat(projecte.id)
         if (estat.estat === 'llest' || estat.estat === 'error') break
       }
 
       const segments = await obtenirSegments(projecte.id)
-      setFrases(
-        segments.map((s) => ({
-          id: s.id,
-          inici: s.inici,
-          fi: s.fi,
-          text: s.text,
-          dubte: s.dubte ?? null,
-        })),
-      )
+      const carregades = segments.map((s) => ({
+        id: s.id,
+        inici: s.inici,
+        fi: s.fi,
+        text: s.text,
+        dubte: s.dubte ?? null,
+      }))
+      setFrases(carregades)
+      setFrasesDesades(carregades)
     } catch (error) {
       // Fallback: no trenquem la demo si l'API no respon.
       setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
@@ -85,9 +93,30 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta })
     setPas('pujada')
   }
 
-  const gestionaDesaEditor = () => {
-    // Properament: actualitzarSegment per a cada frase editada.
-    console.log('Desar segments del projecte', projecteId)
+  /* Desa al projecte només les frases que s'han canviat (PATCH /segments). */
+  const gestionaDesaEditor = async (frasesEditades) => {
+    setAvisDesa(null)
+    if (!projecteId || !frasesEditades) return
+
+    const canviades = frasesEditades.filter((frase) => {
+      const desada = frasesDesades?.find((f) => f.id === frase.id)
+      return desada && desada.text !== frase.text
+    })
+    if (canviades.length === 0) {
+      setAvisDesa('No hi ha cap canvi per desar.')
+      return
+    }
+
+    try {
+      for (const frase of canviades) {
+        await actualitzarSegment(projecteId, frase.id, { text: frase.text })
+      }
+      setFrasesDesades(frasesEditades)
+      setFrases(frasesEditades)
+      setAvisDesa(`Desats ${canviades.length} canvis.`)
+    } catch (error) {
+      setAvisDesa(error.message || 'No hem pogut desar els canvis.')
+    }
   }
   const gestionaPublicaDirecta = () => onCompleta?.()
 
@@ -148,6 +177,11 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta })
             {errorApi && (
               <p className="pantalla-parla__avis" role="alert">
                 ⚠️ {errorApi} Mostrem dades d'exemple.
+              </p>
+            )}
+            {avisDesa && (
+              <p className="pantalla-parla__avis" role="status">
+                {avisDesa}
               </p>
             )}
             <ParlaEditor

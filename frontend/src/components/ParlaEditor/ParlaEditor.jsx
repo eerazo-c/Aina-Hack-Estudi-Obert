@@ -17,7 +17,7 @@ const FRASES_EXEMPLE = [
 /**
  * Editor de subtítols del mode Parla.
  * @param {Object} props
- * @param {Function} [props.onDesa] — Callback quan es desa l'edició
+ * @param {Function} [props.onDesa] — Callback amb les frases editades ("Desa els canvis")
  * @param {Function} [props.onPublicar] — Callback per publicar directament
  * @param {Array} [props.frases] — Array de frases amb text i dubte
  */
@@ -124,7 +124,7 @@ function ParlaEditor({ onDesa, onPublicar, frases = FRASES_EXEMPLE }) {
         {/* Botons d'acció */}
         <div style={{ display: 'flex', gap: '16px', marginTop: '24px', flexWrap: 'wrap' }}>
           <Button
-            onPress={onDesa}
+            onPress={() => onDesa?.(frasesLocal)}
             className="parla-editor__botó__desa"
           >
             Desa els canvis

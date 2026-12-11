@@ -13,14 +13,17 @@ import Escriu from './pantalles/Escriu'
 import Publicar from './pantalles/Publicar'
 import PaginaOberta from './pantalles/PaginaOberta'
 import EstatsErrors from './pantalles/EstatsErrors'
+import { useProjecte } from './hooks/useProjecte'
 import './App.css'
 
 function App() {
   const [pantalla, setPantalla] = useState('portada')
-  const [projecteSeleccionat, setProjecteSeleccionat] = useState(null)
+  // El projecte obert es conserva entre pantalles: Parla o Signa hi desen el
+  // projecte que crea l'API i Publicar el torna a llegir per publicar-lo.
+  const { projecte, desaProjecte } = useProjecte()
 
-  const gestionaCanviPantalla = (novaPantalla, projecte) => {
-    if (projecte) setProjecteSeleccionat(projecte)
+  const gestionaCanviPantalla = (novaPantalla, nouProjecte) => {
+    if (nouProjecte) desaProjecte(nouProjecte)
     setPantalla(novaPantalla)
   }
 
@@ -56,11 +59,11 @@ function App() {
   }
 
   const gestionaCompletaSigna = () => {
-    gestionaCanviPantalla('publicar', projecteSeleccionat)
+    gestionaCanviPantalla('publicar')
   }
 
   const gestionaCompletaEscriu = () => {
-    gestionaCanviPantalla('publicar', projecteSeleccionat)
+    gestionaCanviPantalla('publicar')
   }
 
   const gestionaNovaProjecte = () => {
@@ -68,7 +71,7 @@ function App() {
   }
 
   const gestionaCompletaParla = () => {
-    gestionaCanviPantalla('publicar', projecteSeleccionat)
+    gestionaCanviPantalla('publicar')
   }
 
   return (
@@ -109,13 +112,15 @@ function App() {
       {pantalla === 'parla' && (
         <Parla
           onCanviaPantalla={gestionaCanviPantalla}
-          projecteTitol={projecteSeleccionat?.titol || 'Projecte nou'}
+          projecteTitol={projecte?.titol || 'Projecte nou'}
+          enProjecteCreat={desaProjecte}
           onCompleta={gestionaCompletaParla}
         />
       )}
       {pantalla === 'signa' && (
         <Signa
           onCanviaPantalla={gestionaCanviPantalla}
+          enProjecteCreat={desaProjecte}
           onCompleta={gestionaCompletaSigna}
         />
       )}
@@ -128,13 +133,13 @@ function App() {
       {pantalla === 'publicar' && (
         <Publicar
           enCanviaPantalla={gestionaCanviPantalla}
-          projecte={projecteSeleccionat}
+          projecte={projecte}
         />
       )}
       {pantalla === 'pagina_oberta' && (
         <PaginaOberta
-          projecte={projecteSeleccionat || undefined}
-          teVideo={projecteSeleccionat?.mode !== 'escriu'}
+          projecte={projecte || undefined}
+          teVideo={projecte?.mode !== 'escriu'}
         />
       )}
       {pantalla === 'estats' && (
