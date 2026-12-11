@@ -77,7 +77,11 @@ function BarraSuperior({ variant = 'app', enCanviarPantalla }) {
           </div>
 
           {/* Utilitats */}
-          <Button className="barra-superior__util" aria-label="Ajuda">
+          <Button
+            className="barra-superior__util"
+            aria-label="Ajuda"
+            onPress={() => enCanviarPantalla?.('estats')}
+          >
             <IconaAjuda />
             <span className="barra-superior__util-text">Ajuda</span>
           </Button>

@@ -12,6 +12,7 @@ import Signa from './pantalles/Signa'
 import Escriu from './pantalles/Escriu'
 import Publicar from './pantalles/Publicar'
 import PaginaOberta from './pantalles/PaginaOberta'
+import EstatsErrors from './pantalles/EstatsErrors'
 import './App.css'
 
 function App() {
@@ -134,6 +135,9 @@ function App() {
         <PaginaOberta
           projecte={projecteSeleccionat || undefined}
         />
+      )}
+      {pantalla === 'estats' && (
+        <EstatsErrors onCanviaPantalla={gestionaCanviPantalla} />
       )}
     </>
   )
