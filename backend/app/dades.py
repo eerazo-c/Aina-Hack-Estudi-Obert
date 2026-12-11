@@ -15,10 +15,18 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 URL_BD_PER_DEFECTE = "sqlite:////app/data/ainahack.db"
 URL_BD = os.getenv("DATABASE_URL", URL_BD_PER_DEFECTE)
 DIRECTORI_PUJADES = Path(os.getenv("DIRECTORI_PUJADES", "/app/data/pujades"))
+# Una carpeta per projecte amb el que s'ha publicat: HTML de la Pàgina Oberta,
+# els subtítols, el vídeo i el QR. És el que serveix GET /p/{id}.
+DIRECTORI_PROJECTES = Path(os.getenv("DIRECTORI_PROJECTES", "/app/data/projectes"))
 
 # El consentiment de gravació promet que l'original s'esborra als 30 dies.
 DIES_CONSERVACIO_PUJADES = 30
 SEGONS_PER_DIA = 86400
+
+
+def directori_publicat(projecte_id: str) -> Path:
+    """Carpeta pública d'un projecte (el que genera publicar i serveix /p/{id})."""
+    return DIRECTORI_PROJECTES / projecte_id / "publicat"
 
 
 def _assegurar_directoris() -> None:
@@ -28,6 +36,7 @@ def _assegurar_directoris() -> None:
         if ruta_bd and ruta_bd != ":memory:":
             Path(ruta_bd).parent.mkdir(parents=True, exist_ok=True)
     DIRECTORI_PUJADES.mkdir(parents=True, exist_ok=True)
+    DIRECTORI_PROJECTES.mkdir(parents=True, exist_ok=True)
 
 
 _assegurar_directoris()
@@ -96,6 +105,19 @@ class Signe(Base):
     triat = Column(String, nullable=True)
 
 
+class Sortida(Base):
+    """Fitxer generat en publicar: subtítols, vídeo, veu, lectura fàcil o Pàgina Oberta."""
+
+    __tablename__ = "sortides"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    projecte_id = Column(String, ForeignKey("projectes.id"), nullable=False, index=True)
+    tipus = Column(String, nullable=False)  # srt | vtt | video | audio | lectura_facil | pagina_oberta
+    variant = Column(String, nullable=True)
+    veu = Column(String, nullable=True)
+    ruta = Column(String, nullable=False)
+
+
 def desar_segments(bd, projecte_id: str, segments: list[dict]) -> list[Segment]:
     """Substitueix els segments del projecte pels que arriben del processament.
 
@@ -155,6 +177,17 @@ def segment_a_diccionari(segment: Segment) -> dict:
     if segment.signes:
         dades["signes"] = [signe_a_diccionari(signe) for signe in segment.signes]
     return dades
+
+
+def desar_sortida(bd, projecte_id: str, tipus: str, ruta, variant: str | None = None,
+                  veu: str | None = None) -> Sortida:
+    """Desa (o substitueix) la sortida d'un tipus: publicar dos cops no duplica files."""
+    bd.query(Sortida).filter(Sortida.projecte_id == projecte_id, Sortida.tipus == tipus).delete()
+    sortida = Sortida(projecte_id=projecte_id, tipus=tipus, ruta=str(ruta), variant=variant, veu=veu)
+    bd.add(sortida)
+    bd.commit()
+    bd.refresh(sortida)
+    return sortida
 
 
 def signe_a_diccionari(signe: Signe) -> dict:
