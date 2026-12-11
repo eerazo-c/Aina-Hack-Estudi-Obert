@@ -8,6 +8,7 @@ services:
     container_name: hackathon_backend
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+<<<<<<< Updated upstream
     env_file:
       - path: .env
         required: false
@@ -15,6 +16,8 @@ services:
       - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ainahack.db}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - PYTHONPATH=/app
+=======
+>>>>>>> Stashed changes
     volumes:
       - ./backend/app:/app/app
       - ./data:/app/data
@@ -75,7 +78,10 @@ services:
     container_name: hackathon_redis
     ports:
       - "${REDIS_PORT:-6379}:6379"
+<<<<<<< Updated upstream
     restart: unless-stopped
+=======
+>>>>>>> Stashed changes
     networks:
       - hackathon_net
 

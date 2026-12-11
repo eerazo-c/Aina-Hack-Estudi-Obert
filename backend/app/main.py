@@ -1,5 +1,6 @@
 # Aplicació principal de FastAPI, configuració de CORS, gestió d'errors i registre de rutes.
 
+<<<<<<< Updated upstream
 from contextlib import asynccontextmanager
 import os
 
@@ -27,6 +28,11 @@ origens_permesos = [
     for origen in os.getenv("CORS_ORIGEN", "http://localhost:5173").split(",")
     if origen.strip()
 ]
+=======
+from app.sign_language.rutes import router as router_signa
+
+app = FastAPI()
+>>>>>>> Stashed changes
 
 app.add_middleware(
     CORSMiddleware,
@@ -36,6 +42,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+<<<<<<< Updated upstream
 
 @app.exception_handler(HTTPException)
 async def gestionar_error_http(_peticio: Request, error: HTTPException) -> JSONResponse:
@@ -58,6 +65,9 @@ async def gestionar_error_validacio(
 
 app.include_router(enrutador_projectes)
 
+=======
+app.include_router(router_signa)
+>>>>>>> Stashed changes
 
 @app.get("/")
 def comprovar_salut():

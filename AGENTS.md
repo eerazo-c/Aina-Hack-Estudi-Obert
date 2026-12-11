@@ -70,7 +70,7 @@ Wrong: `handleClick`, `onSave` as our own prop, `def transcribe(path)`, `{"start
 - Voice (F07): Matxa via API for the central variant (default and fallback); Matxa multiaccent
   running locally for balear, nord-occidental and valencià, only if Isra's test passes (< 30 s per
   sentence). `sortides/veu.py` picks by variant; local client in `clients/matxa_local.py`.
-- Signs: library `lsc` in `lsc-reconeixement/` (MediaPipe + DTW, closed vocabulary). Do not restructure it.
+- Signs: library `lsc` in `backend/app/sign_language/lsc_reconeixement/` (MediaPipe + DTW, LSC closed vocabulary).
 
 | Task | Command (repo root) |
 |---|---|
@@ -78,7 +78,7 @@ Wrong: `handleClick`, `onSave` as our own prop, `def transcribe(path)`, `{"start
 | Start | `make up` → web http://localhost:5173, API http://localhost:8000 |
 | Logs | `make logs-back` / `make logs-front` |
 | Frontend lint | `docker compose exec frontend npm run lint` |
-| Sign library tests | `cd lsc-reconeixement && .venv/bin/python -m pytest tests -q` |
+| Sign library tests | `docker compose run --rm backend python -m pytest app/sign_language/lsc_reconeixement/tests -q` |
 | Backend tests | `docker compose exec backend python -m pytest -q` |
 
 ## Repository layout
@@ -163,7 +163,7 @@ indicadors_informe(id INTEGER PK, projecte_id TEXT FK, indicador TEXT, abans REA
 | Any work in `frontend/src/` | skill `component-react` |
 | Demo, pitch, rehearsal, video or submission | skill `preparar-demo` |
 | Before merging any `fXX-*` branch into `main` | subagent `revisor-codi` |
-| After changing `lsc-reconeixement/`, or when the pitch needs accuracy numbers | subagent `provador-signes` |
+| After changing `backend/app/sign_language/lsc_reconeixement/`, or when the pitch needs accuracy numbers | subagent `provador-signes` |
 
 No orchestrators, no agents talking to each other. One person, one branch, one session.
 
