@@ -13,10 +13,18 @@ from .processament import EXTENSIONS_VIDEO, carrega_vocabulari
 router = APIRouter(prefix="/api/signa", tags=["signa"])
 
 
+def _vocabulari_disponible():
+    """Retorna el vocabulari o respon 503 amb un missatge clar si encara no hi és."""
+    try:
+        return carrega_vocabulari()
+    except ValueError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+
+
 @router.get("/vocabulari")
 def consulta_vocabulari():
     """Retorna el vocabulari LSC configurat per consultar-lo des de Swagger o la interfície."""
-    vocabulari = carrega_vocabulari()
+    vocabulari = _vocabulari_disponible()
     return {
         "codi_llengua": CODI_LLENGUA,
         "nom_llengua": NOM_LLENGUA,
@@ -28,7 +36,7 @@ def consulta_vocabulari():
 @router.get("/estat")
 def estat_signa():
     """Informa del recompte de clips, el processament i la disponibilitat del model."""
-    vocabulari = carrega_vocabulari()
+    vocabulari = _vocabulari_disponible()
     gravacions = {etiqueta: sum(1 for ruta in (RUTA_CRUES / etiqueta).iterdir()
                                 if ruta.is_file() and ruta.suffix.lower() in EXTENSIONS_VIDEO)
                   if (RUTA_CRUES / etiqueta).is_dir() else 0 for etiqueta in vocabulari}
