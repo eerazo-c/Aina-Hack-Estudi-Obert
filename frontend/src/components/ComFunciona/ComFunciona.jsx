@@ -1,5 +1,5 @@
 /* Secció "Com funciona" de la portada: 3 passos.
-   Propietats: un array de passos amb número, títol i descripció. */
+   Cada pas: número (01/02/03) a l'esquerra + títol i descripció a la dreta. */
 
 import './ComFunciona.css'
 
@@ -7,11 +7,13 @@ import './ComFunciona.css'
 function Pas({ num, titol, desc }) {
   return (
     <div className="com-funciona__pas" role="listitem">
-      <div className="com-funciona__num" aria-hidden="true">
+      <span className="com-funciona__num" aria-hidden="true">
         {num}
+      </span>
+      <div className="com-funciona__text">
+        <h3 className="com-funciona__titol">{titol}</h3>
+        <p className="com-funciona__desc">{desc}</p>
       </div>
-      <h2 className="com-funciona__titol">{titol}</h2>
-      <p className="com-funciona__desc">{desc}</p>
     </div>
   )
 }
@@ -31,23 +33,29 @@ function ComFunciona({
     {
       num: '02',
       titol: 'Revisa el que proposem',
-      desc: "La IA marca on dubta. Tu decideixes.",
+      desc: 'La IA marca on dubta. Tu decideixes.',
     },
     {
       num: '03',
       titol: 'Arriba a tothom',
-      desc: "Un enllaç. Cadascú tria com ho entén.",
+      desc: 'Un enllaç. Cadascú tria com ho entén.',
     },
   ],
 }) {
   return (
-    <section className="com-funciona" aria-labelledby="com-funciona-titol">
+    <section
+      className="com-funciona"
+      id="com-funciona"
+      aria-labelledby="com-funciona-titol"
+    >
       <h2 id="com-funciona-titol" className="sr-only">
         Com funciona
       </h2>
-      {pasos.map((pas) => (
-        <Pas key={pas.num} {...pas} />
-      ))}
+      <div className="com-funciona__graella" role="list">
+        {pasos.map((pas) => (
+          <Pas key={pas.num} {...pas} />
+        ))}
+      </div>
     </section>
   )
 }

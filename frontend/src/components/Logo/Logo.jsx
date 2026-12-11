@@ -1,36 +1,27 @@
-/* Logo d'Estudi Obert: símbol de porta oberta + text.
-   El SVG és placeholder fins que exportem el real del Figma. */
+/* Logo d'Estudi Obert: símbol de la porta oberta (quadrat amb la cantonada
+   de dalt-dreta oberta) + text "estudi obert". */
 
-import { useMemo } from 'react'
 import './Logo.css'
 
 function Logo() {
-  // SVG inline del símbol: un quadrat amb un quart de cercle tallat a la cantonada
-  const svg = useMemo(
-    () => (
+  return (
+    <div className="logo">
       <svg
         className="logo__simbol"
-        viewBox="0 0 32 32"
+        viewBox="0 0 40 40"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
       >
-        {/* Fons del símbol */}
-        <rect width="32" height="32" rx="6" fill="var(--color-parla)" />
-        {/* Canttonada oberta: arc que simula una porta oberta */}
-        <circle cx="32" cy="32" r="20" fill="var(--color-fons)" />
+        {/* Peça de la marca: quadrat amb tres cantonades arrodonides */}
+        <rect width="40" height="40" rx="11" fill="var(--primitiu-tinta)" />
+        {/* Porta oberta: es buida la cantonada de dalt-dreta */}
+        <circle cx="40" cy="0" r="15" fill="var(--color-fons)" />
+        {/* Peça de color (recorregut) a la porta */}
+        <rect x="24" y="24" width="16" height="16" rx="4" fill="var(--color-parla)" />
       </svg>
-    ),
-    [],
-  )
-
-  return (
-    <div className="logo" role="banner">
-      {svg}
-      <span className="logo__text">
-        Estudi <span className="logo__text--accent">Obert</span>
-      </span>
+      <span className="logo__text">estudi obert</span>
     </div>
   )
 }

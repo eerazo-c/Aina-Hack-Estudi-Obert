@@ -1,12 +1,49 @@
-/* Contenedor principal de la Portada. */
+/* Contenidor principal de la Portada (Landing). */
 .portada {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: var(--color-fons);
+  overflow-x: hidden;
 }
 
-/* Main ocupa l'espai restant per empujar el footer */
 .portada main {
   flex: 1;
+}
+
+/* Contingut centrat amb marges laterals de 56px (com el Figma). */
+.portada__main {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 56px;
+}
+
+/* Hero a dues columnes: Missatge + Retícula */
+.portada__hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espai-4);
+  align-items: center;
+  padding: var(--espai-8) 0 var(--espai-12);
+}
+
+/* Responsiu */
+@media (max-width: 1024px) {
+  .portada__main {
+    padding: 0 32px;
+  }
+}
+
+@media (max-width: 900px) {
+  .portada__hero {
+    grid-template-columns: 1fr;
+    gap: var(--espai-8);
+  }
+}
+
+@media (max-width: 600px) {
+  .portada__main {
+    padding: 0 20px;
+  }
 }

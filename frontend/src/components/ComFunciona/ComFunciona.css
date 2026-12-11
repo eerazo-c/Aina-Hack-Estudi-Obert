@@ -1,74 +1,61 @@
-/* Secció "Com funciona" de la portada: 3 passos amb número + títol + descripció.
-   Estil: horizontal amb targetes simètriques. */
+/* Secció "Com funciona" de la portada: 3 passos amb número + títol + descripció. */
 .com-funciona {
-  display: flex;
-  justify-content: center;
-  gap: var(--espai-8);
-  padding: var(--espai-12) var(--espai-8);
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
+  padding: var(--espai-8) 0;
+}
+
+.com-funciona__graella {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espai-12);
 }
 
 .com-funciona__pas {
-  flex: 1;
-  max-width: 360px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--espai-4);
+  align-items: flex-start;
+  gap: var(--espai-3);
 }
 
-/* Número del pas */
+/* Número del pas (01/02/03) */
 .com-funciona__num {
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
+  font-size: 24px;
   font-weight: 600;
-  color: var(--color-parla);
-  width: 48px;
-  height: 48px;
+  color: var(--color-text-secundari);
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.com-funciona__text {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--color-superficie);
-  border: 2px solid var(--color-vora);
+  flex-direction: column;
 }
 
 /* Títol del pas */
 .com-funciona__titol {
-  font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
+  font-family: var(--font-cos);
+  font-size: 15px;
   font-weight: 600;
   color: var(--color-text);
-  margin: 0;
+  margin: 0 0 2px;
 }
 
 /* Descripció del pas */
 .com-funciona__desc {
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.4;
   color: var(--color-text-secundari);
   margin: 0;
 }
 
-/* Separador entre passos (opcional, només si hi ha espai) */
-.com-funciona__separador {
-  display: none;
-}
-
-/* Responsiu: a mòvil, columna única */
+/* Responsiu: a mòbil, columna única */
 @media (max-width: 768px) {
-  .com-funciona {
-    flex-direction: column;
-    align-items: center;
-    padding: var(--espai-8) var(--espai-4);
+  .com-funciona__graella {
+    grid-template-columns: 1fr;
     gap: var(--espai-6);
-  }
-
-  .com-funciona__pas {
-    max-width: 100%;
   }
 }

@@ -1,16 +1,13 @@
-/* Secció Missatge de la portada: etiqueta superior + titular amb colors + text + botons.
-   Estil: fosc per a l'etiqueta superior, fons clar per a la resta. */
+/* Secció Missatge (columna esquerra de la Landing). Alineació a l'esquerra. */
 .missatge {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: var(--espai-16) var(--espai-8) var(--espai-12);
-  max-width: 900px;
-  margin: 0 auto;
+  align-items: flex-start;
+  text-align: left;
+  max-width: 656px;
 }
 
-/* Etiqueta superior (fons fosc) */
+/* Etiqueta superior (pill fosca amb cantonada oberta) */
 .missatge__etiqueta {
   display: inline-flex;
   align-items: center;
@@ -21,127 +18,172 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--primitiu-boira);
-  margin-bottom: var(--espai-8);
+  margin: 0 0 var(--espai-8);
 }
 
-/* Titular: "Parla, signa o escriu." */
+/* Titular */
 .missatge__titular {
   font-family: var(--font-titols);
-  font-size: var(--tipus-display-l);
   font-weight: 700;
-  line-height: 1.02;
   color: var(--color-text);
-  margin: 0 0 var(--espai-4);
+  margin: 0 0 var(--espai-6);
   letter-spacing: -0.02em;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
-/* Cada paraula del titular amb el seu color de recorregut */
-.missatge__parla {
-  color: var(--color-parla);
-  position: relative;
-  display: inline-block;
+/* Cada línia: peça de color + paraula */
+.missatge__linia {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
 }
 
-.missatge__signa {
-  color: var(--color-signa);
-  position: relative;
-  display: inline-block;
+/* Peça de la marca abans de cada paraula (quart de cercle, 44×44) */
+.missatge__peca {
+  width: 44px;
+  height: 44px;
+  border-radius: 100% 0 0 0;
+  flex-shrink: 0;
 }
 
-.missatge__escriu {
-  color: var(--color-escriu);
-  position: relative;
-  display: inline-block;
-}
-
-/* Subratllat decoratiu (quart de cercle del Figma) */
-.missatge__subratllat {
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-}
-
-.missatge__parla .missatge__subratllat {
+.missatge__peca--parla {
   background: var(--color-parla);
-  opacity: 0.3;
 }
-
-.missatge__signa .missatge__subratllat {
+.missatge__peca--signa {
   background: var(--color-signa);
-  opacity: 0.3;
 }
-
-.missatge__escriu .missatge__subratllat {
+.missatge__peca--escriu {
   background: var(--color-escriu);
-  opacity: 0.3;
 }
 
-/* Frase secundària */
-.missatge__subtitular {
-  font-family: var(--font-cos);
-  font-size: var(--tipus-cos-l);
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--color-text);
-  margin: 0 0 var(--espai-8);
-  max-width: 700px;
+/* Paraules del titular */
+.missatge__paraula {
+  font-size: 88px;
+  line-height: 1;
+}
+
+.missatge__paraula--parla {
+  color: var(--color-parla);
+}
+.missatge__paraula--signa {
+  color: var(--color-signa);
+}
+.missatge__paraula--escriu {
+  color: var(--color-escriu);
+}
+
+/* "Arriba a tothom." en tinta i més petit */
+.missatge__linia--arriba {
+  margin-top: var(--espai-2);
 }
 
 .missatge__arriba {
-  font-family: var(--font-titols);
-  font-size: var(--tipus-titol-1);
-  font-weight: 600;
+  font-size: 56px;
+  line-height: 1.02;
   color: var(--color-text);
-  margin: 0 0 var(--espai-8);
 }
 
-/* Grup de botons */
+/* Text explicatiu */
+.missatge__subtitular {
+  font-family: var(--font-cos);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+  margin: 0 0 var(--espai-6);
+  max-width: 527px;
+}
+
+/* Targeta "Sense parlar" */
+.missatge__sense-parlar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: 16px 0 16px 16px;
+  background: var(--color-fons);
+  max-width: 546px;
+  margin-bottom: var(--espai-6);
+}
+
+/* Peça menta petita (Escriu) */
+.missatge__sense-parlar__peca {
+  width: 14px;
+  height: 14px;
+  border-radius: 100% 0 0 0;
+  background: var(--color-escriu);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.missatge__sense-parlar__titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 2px;
+}
+
+.missatge__sense-parlar__desc {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+/* Botons */
 .missatge__accions {
   display: flex;
   gap: var(--espai-4);
   flex-wrap: wrap;
-  justify-content: center;
-  margin-bottom: var(--espai-8);
+  margin-bottom: var(--espai-6);
 }
 
-/* Text de peu */
+/* Peu */
 .missatge__peu {
   font-family: var(--font-cos);
-  font-size: var(--tipus-petit);
+  font-size: 15px;
   font-weight: 400;
   color: var(--color-text-secundari);
-  white-space: nowrap;
+  margin: 0;
 }
 
 /* Responsiu */
+@media (max-width: 1024px) {
+  .missatge__paraula {
+    font-size: 64px;
+  }
+  .missatge__arriba {
+    font-size: 40px;
+  }
+}
+
 @media (max-width: 768px) {
-  .missatge {
-    padding: var(--espai-8) var(--espai-4) var(--espai-6);
+  .missatge__paraula {
+    font-size: 48px;
   }
-
-  .missatge__titular {
-    font-size: 56px;
+  .missatge__peca {
+    width: 32px;
+    height: 32px;
   }
-
+  .missatge__arriba {
+    font-size: 32px;
+  }
   .missatge__accions {
     flex-direction: column;
-    align-items: center;
-  }
-
-  .missatge__peu {
-    white-space: normal;
-    font-size: 14px;
+    align-items: stretch;
   }
 }
 
 @media (max-width: 480px) {
-  .missatge__titular {
-    font-size: 40px;
+  .missatge__paraula {
+    font-size: 38px;
   }
-
   .missatge__subtitular {
     font-size: 17px;
   }

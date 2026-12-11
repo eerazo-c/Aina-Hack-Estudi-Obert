@@ -1,33 +1,35 @@
-/* Secció Missatge de la portada: etiqueta + titular colorit + text + botons d'acció.
-   El titular "Parla, signa o escriu." té cada paraula amb el seu color. */
+/* Secció Missatge (columna esquerra de la Landing · 40:18 del Figma).
+   Etiqueta superior + titular amb peces de color + text + targeta "Sense parlar"
+   + botons + peu. */
 
 import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
 import './Missatge.css'
 
-function Missatge({ enPremerEndavant, enPremerReprodueix }) {
+function Missatge({ enPremerComenca, enPremerMira }) {
   return (
     <section className="missatge" aria-labelledby="missatge-titular">
       {/* Etiqueta superior */}
-      <div className="missatge__etiqueta" role="doc-subtitle">
+      <p className="missatge__etiqueta">
         Estudi de creació accessible, en català
-      </div>
+      </p>
 
-      {/* Titular amb colors */}
+      {/* Titular: cada línia amb la seva peça de color */}
       <h1 className="missatge__titular" id="missatge-titular">
-        <span className="missatge__parla">
-          Parla,
-          <span className="missatge__subratllat" aria-hidden="true" />
-        </span>{' '}
-        <span className="missatge__signa">
-          signa
-          <span className="missatge__subratllat" aria-hidden="true" />
-        </span>{' '}
-        <span className="missatge__escriu">
-          o escriu.
-          <span className="missatge__subratllat" aria-hidden="true" />
+        <span className="missatge__linia">
+          <span className="missatge__peca missatge__peca--parla" aria-hidden="true" />
+          <span className="missatge__paraula missatge__paraula--parla">Parla,</span>
         </span>
-        <br />
-        <span className="missatge__arriba">Arriba a tothom.</span>
+        <span className="missatge__linia">
+          <span className="missatge__peca missatge__peca--signa" aria-hidden="true" />
+          <span className="missatge__paraula missatge__paraula--signa">signa</span>
+        </span>
+        <span className="missatge__linia">
+          <span className="missatge__peca missatge__peca--escriu" aria-hidden="true" />
+          <span className="missatge__paraula missatge__paraula--escriu">o escriu.</span>
+        </span>
+        <span className="missatge__linia missatge__linia--arriba">
+          <span className="missatge__arriba">Arriba a tothom.</span>
+        </span>
       </h1>
 
       {/* Text explicatiu */}
@@ -37,26 +39,39 @@ function Missatge({ enPremerEndavant, enPremerReprodueix }) {
         fàcil. I cada persona tria com ho vol.
       </p>
 
+      {/* Targeta "Sense parlar" */}
+      <div className="missatge__sense-parlar">
+        <span className="missatge__sense-parlar__peca" aria-hidden="true" />
+        <div className="missatge__sense-parlar__text">
+          <p className="missatge__sense-parlar__titol">No pots o no vols parlar?</p>
+          <p className="missatge__sense-parlar__desc">
+            Escriu i nosaltres hi posem la veu, o signa i tria la veu que et
+            representa.
+          </p>
+        </div>
+      </div>
+
       {/* Botons */}
       <div className="missatge__accions">
         <BotoPrincipal
           variant="principal"
-          etiqueta="Endavant"
+          etiqueta="Comença ara"
           mida="gran"
-          enPremer={enPremerEndavant}
+          enPremer={enPremerComenca}
         />
         <BotoPrincipal
           variant="secundari"
-          etiqueta="Reprodueix"
+          etiqueta="Mira com funciona · 1 min"
           icona="play"
           mida="gran"
-          enPremer={enPremerReprodueix}
+          enPremer={enPremerMira}
         />
       </div>
 
-      {/* Text de peu */}
+      {/* Peu */}
       <p className="missatge__peu">
-        Sense comptes · Gratuït · Fet amb els models d'Aina
+        Sense comptes <span aria-hidden="true">·</span> Gratuït{' '}
+        <span aria-hidden="true">·</span> Fet amb els models d'Aina
       </p>
     </section>
   )

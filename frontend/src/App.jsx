@@ -20,6 +20,12 @@ function App() {
     gestionaCanviPantalla('projectes')
   }
 
+  // "Mira com funciona · 1 min": desplaça fins a la secció "Com funciona"
+  const gestionaMiraComFunciona = () => {
+    const el = document.getElementById('com-funciona')
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   const gestionaSeleccionarProjecte = (projecte) => {
     gestionaCanviPantalla('parla', projecte)
   }
@@ -37,8 +43,8 @@ function App() {
       {pantalla === 'portada' && (
         <Portada
           enCanviarPantalla={gestionaCanviPantalla}
-          enPremerEndavant={gestionaEndavant}
-          enPremerReprodueix={gestionaEndavant}
+          enPremerComenca={gestionaEndavant}
+          enPremerMira={gestionaMiraComFunciona}
         />
       )}
       {pantalla === 'projectes' && (

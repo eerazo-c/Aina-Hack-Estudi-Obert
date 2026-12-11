@@ -1,5 +1,4 @@
-/* Barra superior fixa a la part alta de la pàgina.
-   Conté el logo, navegació i accions principals. */
+/* Barra superior del lloc. */
 .barra-superior {
   display: flex;
   align-items: center;
@@ -12,6 +11,124 @@
   border-bottom: 1px solid var(--color-vora);
 }
 
+/* --- Variant Landing: illa blanca amb cantonada oberta --- */
+.barra-superior--landing {
+  border-bottom: none;
+  background: transparent;
+  padding: 24px 56px 0;
+  justify-content: center;
+}
+
+.barra-superior--landing .barra-superior__illa {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-6);
+  width: 100%;
+  max-width: 1328px;
+  padding: 16px 24px;
+  background: var(--color-fons);
+  border-radius: 26px 0 26px 26px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Navegació de la landing */
+.barra-superior__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
+.barra-superior__nav-enllac {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.barra-superior__nav-enllac:hover {
+  background: var(--color-superficie);
+  color: var(--color-text);
+}
+
+.barra-superior__nav-enllac[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Empeny les accions a la dreta */
+.barra-superior__espai {
+  flex: 1;
+}
+
+.barra-superior__accions {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
+/* Utilitats (Ajuda, Aa, perfil) */
+.barra-superior__util {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: none;
+  border: none;
+  color: var(--color-text-secundari);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.barra-superior__util svg {
+  width: 20px;
+  height: 20px;
+}
+
+.barra-superior__util:hover {
+  background: var(--color-superficie);
+  color: var(--color-text);
+}
+
+.barra-superior__util[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.barra-superior__util-text {
+  white-space: nowrap;
+}
+
+.barra-superior__perfil {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--color-vora);
+  background: var(--color-superficie);
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+  flex-shrink: 0;
+}
+
+.barra-superior__perfil:hover {
+  box-shadow: var(--shadow);
+}
+
+.barra-superior__perfil[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* --- Variant aplicació --- */
 .barra-superior__esquerra {
   display: flex;
   align-items: center;
@@ -24,35 +141,16 @@
   gap: var(--espai-4);
 }
 
-/* Illa de navegació: conté els enllaços */
-.barra-superior__illa {
+.barra-superior__illa-nav {
   display: flex;
   align-items: center;
-  gap: var(--espai-3);
+  gap: var(--espai-2);
   background: var(--color-superficie);
   border: 1px solid var(--color-vora);
   border-radius: 16px;
-  padding: 8px 14px;
-  font-family: var(--font-cos);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-secundari);
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  padding: 4px;
 }
 
-.barra-superior__illa:hover,
-.barra-superior__illa[aria-selected='true'] {
-  background: var(--color-fons);
-  color: var(--color-text);
-}
-
-.barra-superior__illa--actiu {
-  color: var(--color-text);
-  background: var(--color-fons);
-}
-
-/* Enllaços de navegació */
 .barra-superior__enllaç {
   display: flex;
   align-items: center;
@@ -63,26 +161,40 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--color-text-secundari);
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s;
-  cursor: pointer;
   background: none;
   border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
 }
 
 .barra-superior__enllaç:hover {
-  background: var(--color-superficie);
+  background: var(--color-fons);
   color: var(--color-text);
 }
 
-/* Responsiu: a mòbil, només logo */
-@media (max-width: 768px) {
-  .barra-superior__dreta {
+.barra-superior__enllaç[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Responsiu */
+@media (max-width: 1100px) {
+  .barra-superior--landing .barra-superior__nav {
     display: none;
   }
+  .barra-superior__util-text {
+    display: none;
+  }
+}
 
-  .barra-superior__illa {
-    padding: 6px 10px;
-    font-size: 13px;
+@media (max-width: 768px) {
+  .barra-superior--landing {
+    padding: 16px 20px 0;
+  }
+  .barra-superior--landing .barra-superior__accions {
+    display: none;
+  }
+  .barra-superior__dreta {
+    display: none;
   }
 }
