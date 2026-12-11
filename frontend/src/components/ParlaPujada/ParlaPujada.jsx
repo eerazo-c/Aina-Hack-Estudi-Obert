@@ -1,7 +1,6 @@
 /* Zona de pujada d'àudio/vídeo adaptada a react-aria-components.
    Accessible amb file input i buttons per a lectors de pantalla. */
 
-import { useState } from 'react'
 import { Button } from 'react-aria-components'
 import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
 import './ParlaPujada.css'
@@ -13,13 +12,9 @@ import './ParlaPujada.css'
  * @param {Function} [props.enGrava] — Callback per iniciar gravació
  */
 function ParlaPujada({ enTriaFitxer, enGrava }) {
-  const [fitxer, setFitxer] = useState(null)
-
   const gestionaCanviaFitxer = (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      const fitxer = e.target.files[0]
-      setFitxer(fitxer)
-      enTriaFitxer?.(fitxer)
+      enTriaFitxer?.(e.target.files[0])
     }
   }
 

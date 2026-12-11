@@ -28,6 +28,19 @@ const TEXT_INICIAL =
   "amb la resolució aprovada pel ple, amb l'objectiu de dinamitzar el comerç de " +
   'proximitat i facilitar la conciliació de les famílies del barri.'
 
+/* Parteix el text en frases (punt, interrogació o exclamació) per a l'editor.
+   Sense frases no es mostra res: l'editor cau a les seves d'exemple. */
+function frasesDelText(text) {
+  const trossos = (text.match(/[^.!?\n]+[.!?]*/g) || [])
+    .map((tros) => tros.trim())
+    .filter(Boolean)
+  return trossos.map((tros, posicio) => ({
+    id: posicio + 1,
+    inici: `00:${String(posicio).padStart(2, '0')}`,
+    text: tros,
+  }))
+}
+
 /**
  * Pantalla completa del mode Escriu.
  * @param {Object} props
@@ -37,6 +50,8 @@ const TEXT_INICIAL =
 function Escriu({ onCanviaPantalla, onCompleta }) {
   const [pas, setPas] = useState('guio')
   const [text, setText] = useState(TEXT_INICIAL)
+  // Les frases de l'editor surten del que ha escrit la persona, no d'un exemple.
+  const frases = frasesDelText(text)
 
   return (
     <div className="pantalla-escribu" data-tema="clar">
@@ -74,7 +89,7 @@ function Escriu({ onCanviaPantalla, onCompleta }) {
               titol="Frases"
               desc="Revisa les frases i decideix com les ha de dir la veu."
             />
-            <EscriuEditor onPublicar={onCompleta} />
+            <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={onCompleta} />
           </>
         )}
       </main>

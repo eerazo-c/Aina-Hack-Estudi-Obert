@@ -19,6 +19,20 @@ function ParlaGravacio({ enEnvia, enTorna }) {
   const mediaRecorderRef = useRef(null)
   const streamRef = useRef(null)
 
+  // Atura la gravació (es declara abans d'usar-se al temporitzador)
+  const gestionaAtura = useCallback(() => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop()
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+    }
+    setEnregistrant(false)
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current)
+    }
+  }, [])
+
   // Inicia la gravació
   const gestionaInicia = useCallback(async () => {
     try {
@@ -54,21 +68,7 @@ function ParlaGravacio({ enEnvia, enTorna }) {
       console.error('Error accedint a la càmera:', err)
       // No implementat: mostrar error
     }
-  }, [])
-
-  // Atura la gravació
-  const gestionaAtura = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop()
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop())
-    }
-    setEnregistrant(false)
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-    }
-  }, [])
+  }, [gestionaAtura])
 
   // Envia la gravació
   const gestionaEnvia = useCallback(() => {

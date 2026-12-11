@@ -37,7 +37,9 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
       {/* Capçalera */}
       <header className="escribu-editor__cap">
         <h1 className="escribu-editor__titol">Frases</h1>
-        <span className="escribu-editor__revisar">1 per revisar</span>
+        <span className="escribu-editor__revisar">
+          {frasesLocal.length} {frasesLocal.length === 1 ? 'frase' : 'frases'}
+        </span>
       </header>
 
       {/* Frases */}
