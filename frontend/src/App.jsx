@@ -6,6 +6,7 @@ import Portada from './pantalles/Portada'
 import Projectes from './pantalles/Projectes'
 import Parla from './pantalles/Parla'
 import Signa from './pantalles/Signa'
+import Escriu from './pantalles/Escriu'
 import Publicar from './pantalles/Publicar'
 import PaginaOberta from './pantalles/PaginaOberta'
 import './App.css'
@@ -30,12 +31,21 @@ function App() {
   }
 
   const gestionaSeleccionarProjecte = (projecte) => {
-    // Els projectes de Signa obren el flux Signa; la resta, el de Parla.
-    const desti = projecte?.mode === 'signa' ? 'signa' : 'parla'
+    // Cada projecte obre el flux del seu mode; per defecte, Parla.
+    const desti =
+      projecte?.mode === 'signa'
+        ? 'signa'
+        : projecte?.mode === 'escriu'
+          ? 'escriu'
+          : 'parla'
     gestionaCanviPantalla(desti, projecte)
   }
 
   const gestionaCompletaSigna = () => {
+    gestionaCanviPantalla('publicar', projecteSeleccionat)
+  }
+
+  const gestionaCompletaEscriu = () => {
     gestionaCanviPantalla('publicar', projecteSeleccionat)
   }
 
@@ -74,6 +84,12 @@ function App() {
         <Signa
           onCanviaPantalla={gestionaCanviPantalla}
           onCompleta={gestionaCompletaSigna}
+        />
+      )}
+      {pantalla === 'escriu' && (
+        <Escriu
+          onCanviaPantalla={gestionaCanviPantalla}
+          onCompleta={gestionaCompletaEscriu}
         />
       )}
       {pantalla === 'publicar' && (
