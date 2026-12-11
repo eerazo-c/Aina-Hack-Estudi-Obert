@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "ordre": 1,
+    "inici": 0.0,
+    "fi": 4.2,
+    "text": "Avui prepararem un pa de pagès tradicional amb massa mare.",
+    "dubte": null,
+    "editat": false
+  },
+  {
+    "id": 2,
+    "ordre": 2,
+    "inici": 4.2,
+    "fi": 9.5,
+    "text": "Necessitarem farina de força, aigua tèbia, sal i molta paciència.",
+    "dubte": null,
+    "editat": false
+  },
+  {
+    "id": 3,
+    "ordre": 3,
+    "inici": 9.5,
+    "fi": 14.8,
+    "text": "Pastem bé durant deu minuts fins que quedi una massa ben elàstica.",
+    "dubte": "soroll",
+    "editat": false
+  },
+  {
+    "id": 4,
+    "ordre": 4,
+    "inici": 14.8,
+    "fi": 20.1,
+    "text": "Deixem reposar la massa tapada amb un drap net perquè fermenti a poc a poc.",
+    "dubte": null,
+    "editat": false
+  },
+  {
+    "id": 5,
+    "ordre": 5,
+    "inici": 20.1,
+    "fi": 25.4,
+    "text": "Finalment l'enfornem a dos-cents vint graus fins que tingui la crosta ben daurada.",
+    "dubte": null,
+    "editat": false
+  }
+]
