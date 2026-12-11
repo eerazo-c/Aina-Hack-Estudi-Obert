@@ -12,7 +12,7 @@ const TIPUS_ETIQUETA = {
   vtt: 'Subtítols VTT',
   video: 'Video amb subtítols',
   audio: 'Audio (veu)',
-  lectura_facil: 'Lectura fcil',
+  lectura_facil: 'Lectura fàcil',
   pagina_oberta: 'Pàgina Oberta amb QR',
 };
 

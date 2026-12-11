@@ -12,7 +12,7 @@ const SORTIDES_OPTIONS = [
   { valor: 'vtt', etiqueta: 'Subtítols VTT', descripcio: 'Fitxer WebVTT' },
   { valor: 'video', etiqueta: 'Video amb subtítols', descripcio: 'Video amb subtítols gravats' },
   { valor: 'audio', etiqueta: 'Audio (veu)', descripcio: 'Veu generada per Matxa' },
-  { valor: 'lectura_facil', etiqueta: 'Lectura fcil', descripcio: 'Text fcil + audio' },
+  { valor: 'lectura_facil', etiqueta: 'Lectura fàcil', descripcio: 'Text fàcil + audio' },
 ];
 
 export default function Publicar() {

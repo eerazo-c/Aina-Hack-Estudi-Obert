@@ -16,7 +16,6 @@ export default function Editor() {
   const [indexActiu, setIndexActiu] = useState(0);
   const [historial, setHistorial] = useState([]);
   const textRef = useRef(null);
-
   const segmentActiu = segments[indexActiu] || null;
 
   // Guardar estat per a Ctrl+Z
@@ -32,39 +31,16 @@ export default function Editor() {
     }
   }, [segmentActiu, guardarEstat, actualitzarSegment]);
 
-  // Actualitzar els temps
-  const gestionaCanviInici = useCallback((nouInici) => {
-    if (segmentActiu) {
-      guardarEstat();
-      actualitzarSegment(segmentActiu.id, { inici: nouInici });
-    }
-  }, [segmentActiu, guardarEstat, actualitzarSegment]);
-
-  const gestionaCanviFi = useCallback((nouFi) => {
-    if (segmentActiu) {
-      guardarEstat();
-      actualitzarSegment(segmentActiu.id, { fi: nouFi });
-    }
-  }, [segmentActiu, guardarEstat, actualitzarSegment]);
-
   return (
     <div className="pantalla--editor">
-      <EditorCap
-        navegar={navegar}
-        idProjecte={id}
-        desat={desat}
-        indexActiu={indexActiu}
-        segments={segments}
-        onPublicar={() => navegar(`/publicar/${id}`)}
-        onIndexCanviar={setIndexActiu}
-      />
+      <EditorCap desat={desat} onPublicar={() => navegar(`/publicar/${id}`)} />
       <div className="editor__timeline">
         {segments.map((seg, idx) => (
           <Marca
             key={seg.id}
             dubte={seg.dubte}
             activa={idx === indexActiu}
-            onClic={(ordre) => setIndexActiu(idx)}
+            onClic={() => setIndexActiu(idx)}
             ordre={idx + 1}
           />
         ))}
@@ -111,7 +87,7 @@ export default function Editor() {
           </div>
           <div className="editor__ajuda">
             <p>
-              <strong>Teclat:</strong> N = següent segment, P = anterior, Ctrl+Z = desfer, End = darrer, Home = primer
+              <strong>Teclat:</strong> N = següent, P = anterior, Ctrl+Z = desfer, End = darrer, Home = primer
             </p>
           </div>
         </div>
@@ -133,8 +109,8 @@ export default function Editor() {
   );
 }
 
-// Capçalera de l'editor: títol, indicador de desat, boto publicar.
-function EditorCap({ navegar, idProjecte, desat, indexActiu, segments, onPublicar, onIndexCanviar }) {
+// Capçalera: títol + indicador "Desat" + boto publicar.
+function EditorCap({ desat, onPublicar }) {
   return (
     <div className="editor__cap">
       <h1>Editor de segments</h1>
@@ -148,7 +124,7 @@ function EditorCap({ navegar, idProjecte, desat, indexActiu, segments, onPublica
   );
 }
 
-// Listener global de teclat per a Ctrl+Z, N, P, End, Home.
+// Listener global de teclat: Ctrl+Z, N, P, End, Home.
 function KeyboardListener({ segments, indexActiu, setIndexActiu, historial, setHistorial, actualitzarSegment, segmentActiu }) {
   const guardarEstat = useCallback(() => {
     setHistorial(prev => [...prev.slice(-20), { ...segmentActiu }]);
@@ -165,42 +141,37 @@ function KeyboardListener({ segments, indexActiu, setIndexActiu, historial, setH
 
   useEffect(() => {
     function gestionaTecla(e) {
-      // Ctrl+Z / Cmd+Z per desfer
+      // Ctrl+Z / Cmd+Z per desfer (fora del textarea)
       if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
         desfer();
         return;
       }
-
-      // Tecla N per anar al segment següent
+      // N = segment següent
       if (e.key === 'n' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
         setIndexActiu(prev => Math.min(prev + 1, segments.length - 1));
         return;
       }
-
-      // Tecla P per anar al segment anterior
+      // P = segment anterior
       if (e.key === 'p' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
         setIndexActiu(prev => Math.max(prev - 1, 0));
         return;
       }
-
-      // Tecla End per anar al darrer segment
+      // End = darrer
       if (e.key === 'End' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
         setIndexActiu(segments.length - 1);
         return;
       }
-
-      // Tecla Home per anar al primer segment
+      // Home = primer
       if (e.key === 'Home' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
         e.preventDefault();
         setIndexActiu(0);
         return;
       }
     }
-
     window.addEventListener('keydown', gestionaTecla);
     return () => window.removeEventListener('keydown', gestionaTecla);
   }, [desfer, historial, segments.length, setIndexActiu, actualitzarSegment, segmentActiu]);
