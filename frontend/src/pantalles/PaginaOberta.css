@@ -222,6 +222,7 @@
   font-weight: 600;
   cursor: pointer;
   text-align: center;
+  text-decoration: none;
 }
 
 .pagina-oberta__fitxer:hover {
@@ -389,4 +390,11 @@
   outline-offset: 2px;
 }
 
+}
+
+/* QR de la pàgina pública (el genera el backend en publicar). */
+.pagina-oberta__qr {
+  display: block;
+  margin: 0 0 8px;
+  border-radius: 8px;
 }

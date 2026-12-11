@@ -45,11 +45,11 @@ const TEXT_FACIL = [
   'Al cap de 45 minuts, el pa ja està.',
 ]
 
-const FITXERS = [
-  'Transcripció .txt',
-  'Lectura fàcil .pdf',
-  'Àudio .mp3',
-  'Vídeo .mp4',
+/* Fitxers que deixa la publicació: són els que serveix GET /p/{id}/{fitxer}. */
+const DESCARREGABLES = [
+  { nom: 'Subtítols .srt', fitxer: 'subtitols.srt' },
+  { nom: 'Subtítols .vtt', fitxer: 'subtitols.vtt' },
+  { nom: 'Vídeo .mp4', fitxer: 'video.mp4' },
 ]
 
 /**
@@ -73,6 +73,8 @@ function PaginaOberta({
 
   const projecteId = projecte?.id
   const publicat = Boolean(projecteId && projecte.estat === 'publicat')
+  // URL de la pàgina pública: només té sentit (i només respon) quan s'ha publicat.
+  const url = publicat ? urlPaginaOberta(projecteId) : null
 
   /* La transcripció surt dels segments reals del projecte. Es desa amb el
      projecte al qual pertany per no ensenyar mai el text d'un altre. */
@@ -250,17 +252,51 @@ function PaginaOberta({
         <section className="pagina-oberta__baixa" aria-label="Baixa-ho">
           <h2 className="pagina-oberta__bloc-titol">Baixa-ho</h2>
           <div className="pagina-oberta__fitxers">
-            {FITXERS.map((f) => (
-              <Button key={f} className="pagina-oberta__fitxer">
-                {f}
-              </Button>
-            ))}
+            {publicat ? (
+              DESCARREGABLES.filter((fitxer) => teVideo || fitxer.fitxer !== 'video.mp4').map(
+                (fitxer) => (
+                  <Link
+                    key={fitxer.fitxer}
+                    className="pagina-oberta__fitxer"
+                    href={`${url}/${fitxer.fitxer}`}
+                    download
+                  >
+                    {fitxer.nom}
+                  </Link>
+                ),
+              )
+            ) : (
+              <p className="pagina-oberta__nota">
+                Quan el projecte estigui publicat, aquí hi haurà els subtítols i el vídeo
+                per baixar.
+              </p>
+            )}
           </div>
           <p className="pagina-oberta__nota">
-            La Carla permet baixar el vídeo. Si no ho permetés, només hi hauria el
-            text i l'àudio.
+            Tot el que hi ha en aquesta pàgina ho ha revisat qui l'ha publicada.
           </p>
         </section>
+
+        {/* Comparteix: el QR el genera el backend en publicar */}
+        {publicat && (
+          <section className="pagina-oberta__bloc" aria-labelledby="titol-comparteix">
+            <h2 className="pagina-oberta__bloc-titol" id="titol-comparteix">
+              Comparteix
+            </h2>
+            <img
+              className="pagina-oberta__qr"
+              src={`${url}/qr.svg`}
+              alt="Codi QR per obrir aquesta pàgina"
+              width="160"
+              height="160"
+            />
+            <p className="pagina-oberta__bloc-text">
+              <Link href={url} target="_blank" rel="noreferrer">
+                {url}
+              </Link>
+            </p>
+          </section>
+        )}
       </main>
       </div>
 
