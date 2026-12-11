@@ -1,4 +1,6 @@
-/* Pantalla Parla completa: gestiona el flux del mode Parla (pujada → gravació → processament → editor). */
+/* Pantalla Parla connectada a l'API: crear projecte → pujar fitxer → esperar
+   l'estat → carregar segments → editor. Si el backend no respon, mostra un avís
+   i segueix amb dades d'exemple perquè la demo no es trenqui. */
 
 import { useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
@@ -8,47 +10,88 @@ import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
 import './Parla.css'
 
+const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
+
 /**
- * Pantalla completa del mode Parla amb flux integrat.
+ * Pantalla completa del mode Parla amb flux integrat i connexió a l'API.
  * @param {Object} props
- * @param {Function} [props.onCanviaPantalla] — Callback per navegar a altres pantalles
- * @param {string} [props.projecteTitol] — Títol del projecte actual
- * @param {Function} [props.onCompleta] — Callback quan es completa el procés Parla
+ * @param {Function} [props.onCanviaPantalla] — Navegació entre pantalles
+ * @param {string} [props.projecteTitol] — Títol del projecte
+ * @param {Function} [props.onCompleta] — En acabar (anar a publicar)
  */
 function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta }) {
   const [pas, setPas] = useState('pujada') // pujada | gravacio | processant | editor
+  const [projecteId, setProjecteId] = useState(null)
+  const [frases, setFrases] = useState(null)
+  const [errorApi, setErrorApi] = useState(null)
 
-  const gestionaPujada = () => setPas('pujada')
+  // Crea el projecte, puja el fitxer i espera el processament.
+  async function processaFitxer(fitxer) {
+    setErrorApi(null)
+    setPas('processant')
+    try {
+      const projecte = await crearProjecte({ mode: 'parla', titol: projecteTitol })
+      setProjecteId(projecte.id)
+      await pujarFitxer(projecte.id, fitxer)
+
+      // Esperem el worker (màxim ~20 s).
+      for (let i = 0; i < 20; i += 1) {
+        await espera(1000)
+        const estat = await obtenirEstat(projecte.id)
+        if (estat.estat === 'llest' || estat.estat === 'error') break
+      }
+
+      const segments = await obtenirSegments(projecte.id)
+      setFrases(
+        segments.map((s) => ({
+          id: s.id,
+          inici: s.inici,
+          fi: s.fi,
+          text: s.text,
+          dubte: s.dubte ?? null,
+        })),
+      )
+    } catch (error) {
+      // Fallback: no trenquem la demo si l'API no respon.
+      setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
+    } finally {
+      setPas('editor')
+    }
+  }
+
   const gestionaTriaFitxer = (fitxer) => {
-    console.log('Fitxer triat:', fitxer.name)
-    setPas('processant')
+    if (fitxer) processaFitxer(fitxer)
   }
-  const gestionaIniciaGravacio = () => setPas('gravacio')
+
   const gestionaEnviaGravacio = (blob) => {
-    console.log('Gravació rebuda:', blob.size, 'bytes')
-    setPas('processant')
+    const fitxer = new File([blob], 'gravacio.webm', {
+      type: blob.type || 'video/webm',
+    })
+    processaFitxer(fitxer)
   }
-  const gestionaTorna = () => setPas('pujada')
-  const gestionaCompletatProcessament = () => setPas('editor')
-  const gestionaCancelaProcessament = () => setPas('pujada')
 
-  // Quan l'usuari desa o publica des de l'editor
+  const gestionaIniciaGravacio = () => setPas('gravacio')
+  const gestionaTorna = () => {
+    setErrorApi(null)
+    setPas('pujada')
+  }
+  const gestionaCancelaProcessament = () => {
+    setErrorApi(null)
+    setPas('pujada')
+  }
+
   const gestionaDesaEditor = () => {
-    console.log('Desa els subtítols')
-    // Aquí aniria la crida al backend per desar els segments editats
-    setPas('pujada') // o navegar a la pantalla de publicació
+    // Properament: actualitzarSegment per a cada frase editada.
+    console.log('Desar segments del projecte', projecteId)
   }
-  const gestionaPublicaDirecta = () => {
-    console.log('Publica directament')
-    onCompleta?.()
-  }
+  const gestionaPublicaDirecta = () => onCompleta?.()
 
-  // Barra superior amb el nom del projecte
   const gestionaCanviaPantalla = (nova) => {
     if (nova === 'projectes') {
-      gestionaPujada()
+      setPas('pujada')
       onCanviaPantalla?.(nova)
     }
   }
@@ -76,14 +119,26 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta })
         {pas === 'processant' && (
           <>
             <ParlaCap desc="Estem treballant en el teu vídeo..." />
-            <ParlaProcessant onCompletat={gestionaCompletatProcessament} onCancela={gestionaCancelaProcessament} />
+            <ParlaProcessant
+              onCompletat={() => {}}
+              onCancela={gestionaCancelaProcessament}
+            />
           </>
         )}
 
         {pas === 'editor' && (
           <>
             <ParlaCap desc="Revisa els subtítols que hem generat. Pots editar-los o afegir-hi el que falte." />
-            <ParlaEditor onDesa={gestionaDesaEditor} onPublicar={gestionaPublicaDirecta} />
+            {errorApi && (
+              <p className="pantalla-parla__avis" role="alert">
+                ⚠️ {errorApi} Mostrem dades d'exemple.
+              </p>
+            )}
+            <ParlaEditor
+              frases={frases ?? undefined}
+              onDesa={gestionaDesaEditor}
+              onPublicar={gestionaPublicaDirecta}
+            />
           </>
         )}
       </main>
