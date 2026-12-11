@@ -1,0 +1,55 @@
+/* SelectorGrup: etiqueta + chips d'opció única + nota. */
+.selector-grup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+}
+
+.selector-grup__etiqueta {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.selector-grup__opcions {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+}
+
+.selector-grup__opcio {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-superficie);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.selector-grup__opcio:hover {
+  background: var(--color-fons);
+}
+
+.selector-grup__opcio--triada {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-fons);
+}
+
+.selector-grup__opcio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.selector-grup__nota {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}

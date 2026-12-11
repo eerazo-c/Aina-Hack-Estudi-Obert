@@ -6,6 +6,7 @@ import Portada from './pantalles/Portada'
 import Onboarding from './pantalles/Onboarding'
 import Inici from './pantalles/Inici'
 import Projectes from './pantalles/Projectes'
+import Perfil from './pantalles/Perfil'
 import Parla from './pantalles/Parla'
 import Signa from './pantalles/Signa'
 import Escriu from './pantalles/Escriu'
@@ -96,6 +97,12 @@ function App() {
           enCanviarPantalla={gestionaCanviPantalla}
           enSeleccionarProjecte={gestionaSeleccionarProjecte}
           enNovaProjecte={gestionaNovaProjecte}
+        />
+      )}
+      {pantalla === 'perfil' && (
+        <Perfil
+          onCanviaPantalla={gestionaCanviPantalla}
+          enSeleccionarProjecte={gestionaSeleccionarProjecte}
         />
       )}
       {pantalla === 'parla' && (
