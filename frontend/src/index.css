@@ -109,3 +109,165 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* ── Estils base per a camps i botons reutilitzables ─────────────────── */
+
+.etiqueta {
+  font-size: var(--tipus-etiqueta);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.campo {
+  padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text);
+  background: var(--color-fons);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  min-height: var(--mida-objectiu-minim);
+}
+
+.campo:focus-visible {
+  outline: none;
+  border-color: var(--color-enllac);
+  box-shadow: var(--anell-focus);
+}
+
+.campo--text-area {
+  min-height: 120px;
+  resize: vertical;
+  font-size: var(--tipus-cos-l);
+  line-height: 1.6;
+}
+
+.boto {
+  padding: var(--espai-3) var(--espai-6);
+  border: none;
+  border-radius: var(--radi-s);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  min-height: var(--mida-objectiu-minim);
+}
+
+.boto:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.boto:focus-visible {
+  outline: none;
+  box-shadow: var(--anell-focus);
+}
+
+.boto:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boto--primari {
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-blanc);
+}
+
+.boto--primari:hover:not(:disabled) {
+  background: var(--primitiu-nit);
+}
+
+.boto--secundari {
+  background: var(--color-superficie);
+  color: var(--color-text);
+  border: 1px solid var(--color-vora);
+}
+
+.boto--secundari:hover:not(:disabled) {
+  background: var(--color-vora);
+}
+
+.boto--petit {
+  padding: var(--espai-2) var(--espai-3);
+  font-size: var(--tipus-petit);
+}
+
+.boto--grossa {
+  padding: var(--espai-4) var(--espai-8);
+  font-size: var(--tipus-cos-l);
+}
+
+.error {
+  color: var(--color-error);
+  background: rgba(163, 18, 47, 0.05);
+  padding: var(--espai-3);
+  border-radius: var(--radi-s);
+  border-left: 3px solid var(--color-error);
+}
+
+/* Formulari de mode */
+.formulari--mode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+  max-width: 400px;
+  margin: 0 auto;
+  padding: var(--espai-6);
+  background: var(--color-superficie);
+  border-radius: var(--radi-l);
+}
+
+.modes__gruix {
+  display: flex;
+  gap: var(--espai-3);
+}
+
+.mode__opcio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: var(--espai-4);
+  border: 2px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.mode__opcio:hover {
+  border-color: var(--color-enllac);
+}
+
+.mode__opcio input[type="radio"]:checked + .mode__etiqueta {
+  /* Estil per a l'opcio seleccionada */
+}
+
+.mode__opcio:has(input[type="radio"]:checked) {
+  border-color: var(--color-enllac);
+  background: var(--color-superficie);
+}
+
+.mode__etiqueta {
+  font-weight: 600;
+  font-size: var(--tipus-petit);
+}
+
+.mode__etiqueta--parla {
+  color: var(--color-parla);
+}
+
+.mode__etiqueta--signa {
+  color: var(--color-signa);
+}
+
+.mode__etiqueta--escriu {
+  color: var(--color-escriu);
+}
+
+/* Pantalla base */
+.pantalla {
+  min-height: 100vh;
+  background: var(--color-fons);
+}

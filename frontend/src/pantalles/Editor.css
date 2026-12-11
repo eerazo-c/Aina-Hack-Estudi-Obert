@@ -1,0 +1,128 @@
+/* ── Estils de l'editor ─────────────────────────────────────────────────── */
+
+.pantalla--editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: var(--espai-6) var(--espai-4);
+  gap: var(--espai-6);
+}
+
+/* Capçalera */
+.editor__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--espai-4);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.editor__cap h1 {
+  font-size: var(--tipus-titol-2);
+  margin: 0;
+}
+
+.editor__cap_dreta {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+}
+
+/* Status de desat */
+.status--desat {
+  font-size: var(--tipus-petit);
+  color: var(--primitiu-gris);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-1);
+}
+
+.status--desat-ok {
+  color: var(--primitiu-menta);
+  font-weight: 600;
+}
+
+.status--desat-ok::before {
+  content: '✓';
+}
+
+/* Timeline de marques */
+.editor__timeline {
+  display: flex;
+  gap: var(--espai-3);
+  overflow-x: auto;
+  padding: var(--espai-2) 0;
+  border-radius: var(--radi-s);
+  background: var(--color-superficie);
+}
+
+/* Content */
+.editor__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border-radius: var(--radi-s);
+  min-height: 300px;
+}
+
+.editor__info {
+  display: flex;
+  gap: var(--espai-3);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+  align-items: center;
+}
+
+.editor__dubte {
+  font-size: var(--tipus-petit);
+  padding: 2px 8px;
+  border-radius: var(--radi-s);
+  font-weight: 600;
+}
+
+.editor__dubte--confianca_baixa {
+  background: rgba(163, 18, 47, 0.1);
+  color: var(--color-error);
+}
+
+.editor__dubte--audio_baix {
+  background: rgba(43, 75, 242, 0.1);
+  color: var(--primitiu-blau);
+}
+
+.editor__dubte--soroll {
+  background: rgba(255, 91, 55, 0.1);
+  color: var(--primitiu-corall);
+}
+
+/* Controls */
+.editor__controls {
+  display: flex;
+  gap: var(--espai-2);
+}
+
+.editor__ajuda {
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+  padding: var(--espai-2);
+  background: var(--color-fons);
+  border-radius: var(--radi-s);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .editor__cap {
+    flex-direction: column;
+    gap: var(--espai-3);
+    align-items: flex-start;
+  }
+
+  .editor__cap_dreta {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

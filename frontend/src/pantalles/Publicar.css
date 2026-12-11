@@ -1,0 +1,73 @@
+/* Estils de la pantalla de publicaci */
+
+.pantalla--publicar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: var(--espai-6) var(--espai-4);
+}
+
+.pantalla--publicar h1 {
+  font-size: var(--tipus-titol-2);
+  margin: 0;
+}
+
+.publicar__gruix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+}
+
+.publicar__opcio {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espai-3);
+  padding: var(--espai-3);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.publicar__opcio:hover {
+  background: var(--color-superficie);
+}
+
+.publicar__opcio input[type="checkbox"] {
+  margin-top: 4px;
+  width: var(--mida-objectiu-minim);
+  height: var(--mida-objectiu-minim);
+}
+
+.publicar__opcio__cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.publicar__opcio__etiqueta {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.publicar__opcio__desc {
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+}
+
+.publicar__veus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border-radius: var(--radi-s);
+}
+
+@media (max-width: 600px) {
+  .publicar__veus {
+    grid-template-columns: 1fr;
+  }
+}
