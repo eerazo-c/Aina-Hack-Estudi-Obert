@@ -1,0 +1,62 @@
+/* Dock "Com ho vols": barra fosca amb 4 opcions, la triada en blanc. */
+.dock-com-ho-vols {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--espai-1);
+  padding: 6px;
+  background: var(--primitiu-tinta);
+  border-radius: 24px 6px 24px 24px;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+}
+
+.dock-com-ho-vols__opcio {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  background: none;
+  border: none;
+  color: var(--primitiu-boira);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.dock-com-ho-vols__opcio:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dock-com-ho-vols__opcio--triada {
+  background: var(--primitiu-blanc);
+  color: var(--primitiu-tinta);
+}
+
+.dock-com-ho-vols__opcio--triada:hover {
+  background: var(--primitiu-blanc);
+}
+
+.dock-com-ho-vols__opcio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.dock-com-ho-vols__icona {
+  display: inline-flex;
+}
+
+.dock-com-ho-vols__icona svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dock-com-ho-vols__etiqueta {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}

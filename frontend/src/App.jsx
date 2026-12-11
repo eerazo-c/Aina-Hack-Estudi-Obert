@@ -1,10 +1,12 @@
-/* App principal: gestiona la navegació entre pantalles (Portada → Projectes → Parla → Publicar). */
+/* App principal: gestiona la navegació entre pantalles
+   (Portada → Projectes → Parla → Publicar → Pàgina Oberta). */
 
 import { useState } from 'react'
 import Portada from './pantalles/Portada'
 import Projectes from './pantalles/Projectes'
 import Parla from './pantalles/Parla'
 import Publicar from './pantalles/Publicar'
+import PaginaOberta from './pantalles/PaginaOberta'
 import './App.css'
 
 function App() {
@@ -65,6 +67,11 @@ function App() {
         <Publicar
           enCanviaPantalla={gestionaCanviPantalla}
           projecte={projecteSeleccionat}
+        />
+      )}
+      {pantalla === 'pagina_oberta' && (
+        <PaginaOberta
+          projecte={projecteSeleccionat || undefined}
         />
       )}
     </>
