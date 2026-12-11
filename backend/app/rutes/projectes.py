@@ -10,8 +10,17 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
-from app.dades import DIRECTORI_PUJADES, Projecte, obtenir_bd
+from app.dades import (
+    DIRECTORI_PUJADES,
+    Projecte,
+    Segment,
+    Signe,
+    obtenir_bd,
+    segment_a_diccionari,
+    signe_a_diccionari,
+)
 from app.processos.parla import obtenir_segments_prova
+from app.processos.signa import text_de_glosa
 from app.treballador import obtenir_cua, processar_projecte
 
 enrutador = APIRouter(prefix="/api/projectes", tags=["projectes"])
@@ -57,6 +66,20 @@ class RespostaEstat(BaseModel):
     pas: int
     total_passos: int
     missatge: str
+
+
+class PeticioActualitzarSegment(BaseModel):
+    """Canvis permesos en un segment des de l'editor."""
+
+    text: str | None = None
+    inici: float | None = None
+    fi: float | None = None
+
+
+class PeticioTriarSigne(BaseModel):
+    """Glosa triada per a un signe dubtós."""
+
+    triat: str = Field(..., min_length=1)
 
 
 def _obtenir_projecte_o_404(bd: Session, projecte_id: str) -> Projecte:
@@ -162,15 +185,136 @@ def obtenir_estat(
     )
 
 
+def _segments_desats(bd: Session, projecte_id: str) -> list[dict]:
+    """Retorna els segments del projecte ordenats com es veuen a l'editor."""
+    segments = (
+        bd.query(Segment)
+        .filter(Segment.projecte_id == projecte_id)
+        .order_by(Segment.ordre)
+        .all()
+    )
+    return [segment_a_diccionari(segment) for segment in segments]
+
+
 @enrutador.get("/{projecte_id}/segments")
 def obtenir_segments(
     projecte_id: str,
     bd: Session = Depends(obtenir_bd),
 ):
-    """Retorna els segments processats si ja estan llestos o les dades de prova mentre tant."""
+    """Retorna els segments processats del projecte, amb els signes si és mode Signa."""
     projecte = _obtenir_projecte_o_404(bd, projecte_id)
 
-    if projecte.estat == "llest" and projecte.resultat_json:
+    segments = _segments_desats(bd, projecte_id)
+    if segments:
+        return segments
+
+    # Projectes antics: els segments es desaven sencers en un JSON del projecte.
+    if projecte.resultat_json:
         return json.loads(projecte.resultat_json)
 
-    return obtenir_segments_prova()
+    # Mentre el mode Parla no ha acabat, l'editor ensenya les dades de prova.
+    if projecte.mode == "parla" and projecte.estat != "llest":
+        return obtenir_segments_prova()
+
+    return []
+
+
+@enrutador.patch("/{projecte_id}/segments/{segment_id}")
+def actualitzar_segment(
+    projecte_id: str,
+    segment_id: int,
+    peticio: PeticioActualitzarSegment,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Actualitza el text o els temps d'un segment i el marca com a editat."""
+    _obtenir_projecte_o_404(bd, projecte_id)
+
+    segment = (
+        bd.query(Segment)
+        .filter(Segment.id == segment_id, Segment.projecte_id == projecte_id)
+        .first()
+    )
+    if segment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No s'ha trobat el segment sol·licitat.",
+        )
+
+    canvis = peticio.model_dump(exclude_unset=True)
+    if not canvis:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No hi ha cap canvi per desar al segment.",
+        )
+
+    inici = float(canvis.get("inici", segment.inici))
+    fi = float(canvis.get("fi", segment.fi))
+    if inici < 0 or fi < 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Els temps del segment no poden ser negatius.",
+        )
+    if fi < inici:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El final del segment no pot anar abans de l'inici.",
+        )
+
+    if "text" in canvis:
+        segment.text = (canvis["text"] or "").strip()
+    segment.inici = round(inici, 2)
+    segment.fi = round(fi, 2)
+    # Editar a mà resol el dubte: la persona ja ha revisat el segment.
+    segment.editat = 1
+    segment.dubte = None
+
+    bd.commit()
+    bd.refresh(segment)
+    return segment_a_diccionari(segment)
+
+
+@enrutador.patch("/{projecte_id}/signes/{signe_id}")
+def triar_signe(
+    projecte_id: str,
+    signe_id: int,
+    peticio: PeticioTriarSigne,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Desa la glosa triada per a un signe dubtós i n'actualitza el text del segment."""
+    _obtenir_projecte_o_404(bd, projecte_id)
+
+    signe = (
+        bd.query(Signe)
+        .join(Segment, Signe.segment_id == Segment.id)
+        .filter(Signe.id == signe_id, Segment.projecte_id == projecte_id)
+        .first()
+    )
+    if signe is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No s'ha trobat el signe sol·licitat.",
+        )
+
+    triat = peticio.triat.strip()
+    if not triat:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cal triar una glosa per al signe.",
+        )
+
+    signe.triat = triat
+    # Triar la glosa vol dir que el dubte queda resolt.
+    signe.revisar = 0
+    signe.motiu = None
+
+    # El text del segment és el que sortirà als subtítols i a la Pàgina Oberta.
+    segment = bd.query(Segment).filter(Segment.id == signe.segment_id).first()
+    if segment is not None:
+        segment.text = text_de_glosa(triat)
+        segment.editat = 1
+        segment.dubte = None
+
+    bd.commit()
+    bd.refresh(signe)
+    return signe_a_diccionari(signe)
+

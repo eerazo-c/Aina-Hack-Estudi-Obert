@@ -1,16 +1,22 @@
 # Cua de tasques amb Redis/RQ i treballador en segon pla per processar projectes.
+# El treballador tria el processador pel mode del projecte (Parla o Signa).
 
-import json
 import os
-import time
 
 from redis import Redis
 from rq import Queue
 
-from app.dades import Projecte, SessioLocal, inicialitzar_bd
+from app.dades import Projecte, SessioLocal, desar_segments, inicialitzar_bd
 from app.processos.parla import processar_parla
+from app.processos.signa import processar_signa
 
 URL_REDIS_PER_DEFECTE = "redis://redis:6379/0"
+
+# Un processador per mode d'entrada: el fitxer puja i en surten segments.
+PROCESSADORS = {
+    "parla": processar_parla,
+    "signa": processar_signa,
+}
 
 
 def obtenir_url_redis() -> str:
@@ -41,11 +47,12 @@ def processar_projecte(projecte_id: str) -> None:
         projecte.missatge_error = None
         bd.commit()
 
-        # Simulació de processament mentre s'integra el pipeline real d'AINA.
-        time.sleep(3)
+        processador = PROCESSADORS.get(projecte.mode)
+        if processador is None:
+            raise ValueError(f"El mode «{projecte.mode}» encara no es pot processar.")
 
-        segments = processar_parla(projecte.ruta_fitxer)
-        projecte.resultat_json = json.dumps(segments, ensure_ascii=False)
+        segments = processador(projecte.ruta_fitxer)
+        desar_segments(bd, projecte.id, segments)
         projecte.estat = "llest"
         bd.commit()
     except Exception as error:

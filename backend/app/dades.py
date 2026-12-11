@@ -1,12 +1,14 @@
-# Configuració de SQLAlchemy amb SQLite, model Projecte i carpetes persistents del projecte.
+# Configuració de SQLAlchemy amb SQLite, models del projecte (segments i signes)
+# i carpetes persistents. Els segments són la font de veritat de l'editor.
 
 from datetime import datetime, timezone
+import json
 import os
 from pathlib import Path
 import uuid
 
-from sqlalchemy import Column, DateTime, String, Text, create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 URL_BD_PER_DEFECTE = "sqlite:////app/data/ainahack.db"
 URL_BD = os.getenv("DATABASE_URL", URL_BD_PER_DEFECTE)
@@ -47,6 +49,128 @@ class Projecte(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+
+
+class Segment(Base):
+    """Tros de text del projecte amb els seus temps; en mode signa porta els signes."""
+
+    __tablename__ = "segments"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    projecte_id = Column(String, ForeignKey("projectes.id"), nullable=False, index=True)
+    ordre = Column(Integer, nullable=False, default=0)
+    inici = Column(Float, nullable=False, default=0.0)
+    fi = Column(Float, nullable=False, default=0.0)
+    text = Column(Text, nullable=False, default="")
+    dubte = Column(String, nullable=True)
+    editat = Column(Integer, nullable=False, default=0)
+
+    signes = relationship(
+        "Signe",
+        cascade="all, delete-orphan",
+        order_by="Signe.inici",
+        lazy="selectin",
+    )
+
+
+class Signe(Base):
+    """Signe reconegut dins d'un segment: glosa, confiança i alternatives a triar."""
+
+    __tablename__ = "signes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    segment_id = Column(Integer, ForeignKey("segments.id"), nullable=False, index=True)
+    inici = Column(Float, nullable=False, default=0.0)
+    fi = Column(Float, nullable=False, default=0.0)
+    glosa = Column(String, nullable=False, default="?")
+    confianca = Column(Float, nullable=False, default=0.0)
+    revisar = Column(Integer, nullable=False, default=0)
+    motiu = Column(String, nullable=True)
+    alternatives = Column(Text, nullable=True)  # JSON: [{"glosa", "confianca"}]
+    triat = Column(String, nullable=True)
+
+
+def desar_segments(bd, projecte_id: str, segments: list[dict]) -> list[Segment]:
+    """Substitueix els segments del projecte pels que arriben del processament.
+
+    Cada diccionari accepta inici, fi, text, dubte i, en mode signa, una llista
+    `signes` amb inici, fi, glosa, confianca, revisar, motiu, alternatives i triat.
+    """
+    # S'esborren els segments previs amb l'ORM perquè també se n'emportin els signes.
+    for anterior in bd.query(Segment).filter(Segment.projecte_id == projecte_id).all():
+        bd.delete(anterior)
+    bd.flush()
+
+    desats = []
+    for ordre, dades in enumerate(segments):
+        segment = Segment(
+            projecte_id=projecte_id,
+            ordre=ordre,
+            inici=round(float(dades.get("inici") or 0.0), 2),
+            fi=round(float(dades.get("fi") or 0.0), 2),
+            text=dades.get("text") or "",
+            dubte=dades.get("dubte"),
+            editat=1 if dades.get("editat") else 0,
+        )
+        for signe_dades in dades.get("signes") or []:
+            alternatives = signe_dades.get("alternatives") or []
+            segment.signes.append(
+                Signe(
+                    inici=round(float(signe_dades.get("inici") or 0.0), 2),
+                    fi=round(float(signe_dades.get("fi") or 0.0), 2),
+                    glosa=signe_dades.get("glosa") or "?",
+                    confianca=round(float(signe_dades.get("confianca") or 0.0), 3),
+                    revisar=1 if signe_dades.get("revisar") else 0,
+                    motiu=signe_dades.get("motiu"),
+                    alternatives=json.dumps(alternatives, ensure_ascii=False),
+                    triat=signe_dades.get("triat"),
+                )
+            )
+        bd.add(segment)
+        desats.append(segment)
+    bd.commit()
+    for segment in desats:
+        bd.refresh(segment)
+    return desats
+
+
+def segment_a_diccionari(segment: Segment) -> dict:
+    """Converteix un segment de la base de dades al format que retorna l'API."""
+    dades = {
+        "id": segment.id,
+        "projecte_id": segment.projecte_id,
+        "ordre": segment.ordre,
+        "inici": segment.inici,
+        "fi": segment.fi,
+        "text": segment.text,
+        "dubte": segment.dubte,
+        "editat": bool(segment.editat),
+    }
+    if segment.signes:
+        dades["signes"] = [signe_a_diccionari(signe) for signe in segment.signes]
+    return dades
+
+
+def signe_a_diccionari(signe: Signe) -> dict:
+    """Converteix un signe de la base de dades al format que retorna l'API."""
+    alternatives = []
+    if signe.alternatives:
+        try:
+            alternatives = json.loads(signe.alternatives)
+        except json.JSONDecodeError:
+            alternatives = []
+    return {
+        "id": signe.id,
+        "segment_id": signe.segment_id,
+        "inici": signe.inici,
+        "fi": signe.fi,
+        "glosa": signe.glosa,
+        "confianca": signe.confianca,
+        "revisar": bool(signe.revisar),
+        "motiu": signe.motiu,
+        "alternatives": alternatives,
+        "triat": signe.triat,
+    }
 
 
 def inicialitzar_bd() -> None:
