@@ -1,7 +1,7 @@
-/* Pantalla del mode Signa (F02).
-   Flux: pujar vídeo → gravar amb càmera → processar (reconeixement de signes) →
-   editor de signes. Reutilitza els components de captura de Parla i afegeix
-   l'editor propi de signes (SignaEditor). */
+/* Pantalla del mode Signa (F02) connectada a l'API.
+   Flux: pujar vídeo → gravar → processar (reconeixement) → editor de signes.
+   Crea projecte (mode 'signa'), puja el fitxer, espera l'estat i carrega els
+   segments amb els signes. Si l'API no respon, mostra avís i dades d'exemple. */
 
 import { useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
@@ -9,7 +9,34 @@ import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
 import './Signa.css'
+
+const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
+
+/* Converteix segons a "MM:SS" per a l'editor. */
+function segonsAMmss(segons) {
+  const mm = String(Math.floor(segons / 60)).padStart(2, '0')
+  const ss = String(Math.round(segons % 60)).padStart(2, '0')
+  return `${mm}:${ss}`
+}
+
+/* Normalitza les alternatives (poden arribar com a JSON text). */
+function normalitzaSignes(signes) {
+  return (signes || []).map((s) => {
+    let alternatives
+    if (typeof s.alternatives === 'string' && s.alternatives) {
+      try {
+        alternatives = JSON.parse(s.alternatives)
+      } catch {
+        alternatives = undefined
+      }
+    } else {
+      alternatives = s.alternatives || undefined
+    }
+    return { id: s.id, glosa: s.glosa, alternatives }
+  })
+}
 
 /* Capçalera del mode Signa (símbol blau + títol + descripció). */
 function SignaCap({ desc }) {
@@ -32,17 +59,56 @@ function SignaCap({ desc }) {
 }
 
 /**
- * Pantalla completa del mode Signa.
+ * Pantalla completa del mode Signa amb connexió a l'API.
  * @param {Object} props
- * @param {Function} [props.onCanviaPantalla] — Navegació entre pantalles
- * @param {Function} [props.onCompleta] — Callback en acabar (anar a publicar)
+ * @param {Function} [props.onCanviaPantalla] — Navegació
+ * @param {Function} [props.onCompleta] — En acabar (anar a publicar)
  */
 function Signa({ onCanviaPantalla, onCompleta }) {
   const [pas, setPas] = useState('pujada')
+  const [projecteId, setProjecteId] = useState(null)
+  const [frases, setFrases] = useState(null)
+  const [errorApi, setErrorApi] = useState(null)
 
-  const gestionaTriaFitxer = () => setPas('processant')
-  const gestionaEnviaGravacio = () => setPas('processant')
-  const gestionaCompletat = () => setPas('editor')
+  async function processaFitxer(fitxer) {
+    setErrorApi(null)
+    setPas('processant')
+    try {
+      const projecte = await crearProjecte({ mode: 'signa', titol: 'Projecte nou' })
+      setProjecteId(projecte.id)
+      await pujarFitxer(projecte.id, fitxer)
+
+      for (let i = 0; i < 20; i += 1) {
+        await espera(1000)
+        const estat = await obtenirEstat(projecte.id)
+        if (estat.estat === 'llest' || estat.estat === 'error') break
+      }
+
+      const segments = await obtenirSegments(projecte.id)
+      setFrases(
+        segments.map((s) => ({
+          id: s.id,
+          inici: segonsAMmss(s.inici),
+          text: s.text,
+          signes: normalitzaSignes(s.signes),
+        })),
+      )
+    } catch (error) {
+      setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
+    } finally {
+      setPas('editor')
+    }
+  }
+
+  const gestionaTriaFitxer = (fitxer) => {
+    if (fitxer) processaFitxer(fitxer)
+  }
+  const gestionaEnviaGravacio = (blob) => {
+    const fitxer = new File([blob], 'gravacio.webm', {
+      type: blob.type || 'video/webm',
+    })
+    processaFitxer(fitxer)
+  }
 
   return (
     <div className="pantalla-signa" data-tema="clar">
@@ -80,7 +146,7 @@ function Signa({ onCanviaPantalla, onCompleta }) {
                 { titol: 'Reconeixem els signes', icona: '🤟' },
                 { titol: 'Escrivim els subtítols', icona: '✍' },
               ]}
-              onCompletat={gestionaCompletat}
+              onCompletat={() => {}}
               onCancela={() => setPas('pujada')}
             />
           </>
@@ -89,7 +155,16 @@ function Signa({ onCanviaPantalla, onCompleta }) {
         {pas === 'editor' && (
           <>
             <SignaCap desc="Revisa els signes que hem reconegut. On dubtem, tria l'opció correcta." />
-            <SignaEditor onDescripcio={() => {}} onPublicar={onCompleta} />
+            {errorApi && (
+              <p className="pantalla-signa__avis" role="alert">
+                ⚠️ {errorApi} Mostrem dades d'exemple.
+              </p>
+            )}
+            <SignaEditor
+              frases={frases ?? undefined}
+              onDescripcio={() => {}}
+              onPublicar={onCompleta}
+            />
           </>
         )}
       </main>

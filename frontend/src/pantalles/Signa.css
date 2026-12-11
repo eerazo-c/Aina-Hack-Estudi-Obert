@@ -48,3 +48,15 @@
   margin: 0;
   max-width: 620px;
 }
+
+/* Avís si l'API no respon (es mostra dades d'exemple) */
+.pantalla-signa__avis {
+  padding: var(--espai-3) var(--espai-4);
+  border-radius: var(--radi-s);
+  background: color-mix(in srgb, var(--color-signa) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-signa) 35%, transparent);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  margin: 0;
+}
