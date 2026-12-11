@@ -1,0 +1,96 @@
+/* Diàleg d'esborrar: overlay + modal + accions. */
+.dialog-esborrar__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espai-4);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.dialog-esborrar__modal {
+  width: 100%;
+  max-width: 480px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  border-radius: 20px 0 20px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  outline: none;
+}
+
+.dialog-esborrar__dialog {
+  padding: var(--espai-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  outline: none;
+}
+
+.dialog-esborrar__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-1);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.dialog-esborrar__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.dialog-esborrar__avis {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  color: var(--color-error);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.dialog-esborrar__accions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espai-3);
+  margin-top: var(--espai-2);
+  flex-wrap: wrap;
+}
+
+.dialog-esborrar__boto {
+  padding: 10px 18px;
+  border-radius: 14px 0 14px 14px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dialog-esborrar__boto:hover {
+  background: var(--color-superficie);
+}
+
+.dialog-esborrar__boto--perill {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--primitiu-blanc);
+}
+
+.dialog-esborrar__boto[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}

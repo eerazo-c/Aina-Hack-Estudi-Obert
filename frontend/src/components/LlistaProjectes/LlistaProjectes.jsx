@@ -1,15 +1,21 @@
-/* Llista de projectes amb targetes: títol + botó nou + grid de ProjecteCard. */
+/* Llista de projectes amb targetes: títol + botó nou + files (targeta + esborrar).
+   Mostra l'estat buit (ProjecteBuit) quan no hi ha projectes. */
 
 import ProjecteCard from '../ProjecteCard/ProjecteCard'
 import BotoNova from '../BotoNova/BotoNova'
+import ProjecteBuit from '../ProjecteBuit/ProjecteBuit'
+import { Button } from 'react-aria-components'
 import './LlistaProjectes.css'
 
 /**
  * Llista de projectes existents + botó per crear-ne un de nou.
  * @param {Object} props
- * @param {Array} [props.projectes] — Array de projectes per mostrar
- * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte (projecte) => void
+ * @param {Array} [props.projectes] — Projectes (per defecte, uns d'exemple)
+ * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte
  * @param {Function} [props.enNova] — Callback del botó "Nova projecte"
+ * @param {Function} [props.enEsborrar] — Callback per esborrar un projecte
+ * @param {Function} [props.enComenca] — Acció de l'estat buit "Comença el primer"
+ * @param {Function} [props.enObreEnllac] — Acció de l'estat buit "Obre amb enllaç"
  */
 function LlistaProjectes({
   projectes = [
@@ -20,7 +26,12 @@ function LlistaProjectes({
   ],
   enSeleccionar,
   enNova,
+  enEsborrar,
+  enComenca,
+  enObreEnllac,
 }) {
+  const buit = projectes.length === 0
+
   return (
     <section className="llista-projectes" aria-label="Llista de projectes">
       <div className="llista-projectes__cap">
@@ -28,19 +39,26 @@ function LlistaProjectes({
         <BotoNova enPremer={enNova} />
       </div>
 
-      <div className="llista-projectes__items">
-        {projectes.length > 0 ? (
-          projectes.map((projecte) => (
-            <ProjecteCard
-              key={projecte.id}
-              projecte={projecte}
-              enSeleccionar={enSeleccionar}
-            />
-          ))
-        ) : (
-          <p>No hi ha projectes encara.</p>
-        )}
-      </div>
+      {buit ? (
+        <ProjecteBuit enComenca={enComenca ?? enNova} enObreEnllac={enObreEnllac} />
+      ) : (
+        <div className="llista-projectes__items">
+          {projectes.map((projecte) => (
+            <div key={projecte.id} className="llista-projectes__fila">
+              <ProjecteCard projecte={projecte} enSeleccionar={enSeleccionar} />
+              {enEsborrar && (
+                <Button
+                  className="llista-projectes__esborra"
+                  onPress={() => enEsborrar(projecte)}
+                  aria-label={`Esborra el projecte ${projecte.titol}`}
+                >
+                  Esborra
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

@@ -29,6 +29,41 @@
   gap: var(--espai-4);
 }
 
+/* Fila: targeta + acció esborrar */
+.llista-projectes__fila {
+  display: flex;
+  align-items: stretch;
+  gap: var(--espai-3);
+}
+
+.llista-projectes__fila .projecte-card {
+  flex: 1;
+}
+
+.llista-projectes__esborra {
+  flex-shrink: 0;
+  padding: 0 16px;
+  border-radius: var(--radi-s);
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-error);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.llista-projectes__esborra:hover {
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  border-color: var(--color-error);
+}
+
+.llista-projectes__esborra[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
 /* Responsiu: a mòbil, el títol i el botó es posen en columna */
 @media (max-width: 768px) {
   .llista-projectes__cap {

@@ -1,0 +1,70 @@
+/* Estat buit de Projectes. */
+.projecte-buit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espai-3);
+  padding: var(--espai-12) var(--espai-4);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.projecte-buit__simbol {
+  width: 56px;
+  height: 56px;
+  border-radius: 100% 0 0 0;
+  background: var(--color-text);
+  margin-bottom: var(--espai-3);
+}
+
+.projecte-buit__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-1);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.projecte-buit__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-l);
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.projecte-buit__accions {
+  display: flex;
+  gap: var(--espai-3);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--espai-2);
+}
+
+.projecte-buit__boto {
+  padding: 12px 20px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.projecte-buit__boto:hover {
+  background: var(--color-superficie);
+}
+
+.projecte-buit__boto--principal {
+  background: var(--color-text);
+  color: var(--color-fons);
+  border-color: var(--color-text);
+}
+
+.projecte-buit__boto[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
