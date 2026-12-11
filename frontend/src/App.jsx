@@ -134,6 +134,7 @@ function App() {
       {pantalla === 'pagina_oberta' && (
         <PaginaOberta
           projecte={projecteSeleccionat || undefined}
+          teVideo={projecteSeleccionat?.mode !== 'escriu'}
         />
       )}
       {pantalla === 'estats' && (

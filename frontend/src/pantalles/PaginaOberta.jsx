@@ -53,6 +53,7 @@ function PaginaOberta({
     durada: '2 min',
     variant: 'Central',
   },
+  teVideo = true,
   enAvisarError,
 }) {
   const [mode, setMode] = useState('subtitols')
@@ -70,8 +71,33 @@ function PaginaOberta({
       </header>
 
       <div className="pagina-oberta__cos">
-        {/* Reproductor amb subtítols */}
-        <ReproductorVideo />
+        {/* Mitjans: vídeo amb subtítols, o només àudio si no hi ha vídeo */}
+        {teVideo ? (
+          <ReproductorVideo />
+        ) : (
+          <div
+            className="pagina-oberta__media-audio"
+            role="region"
+            aria-label="Àudio del contingut (sense vídeo)"
+          >
+            <span className="pagina-oberta__media-audio-temps">
+              00:08 / 00:31 · Velocitat 1×
+            </span>
+            <div className="pagina-oberta__media-audio-fila">
+              <button
+                type="button"
+                className="pagina-oberta__media-audio-play"
+                aria-label="Reprodueix l'àudio"
+              >
+                <span aria-hidden="true">▶</span>
+              </button>
+              <span className="pagina-oberta__media-audio-pista" aria-hidden="true">
+                <span className="pagina-oberta__media-audio-nivell" />
+              </span>
+            </div>
+            <p className="pagina-oberta__media-audio-etiqueta">Sense vídeo</p>
+          </div>
+        )}
 
       {/* Contingut */}
       <main className="pagina-oberta__contingut">
@@ -79,6 +105,7 @@ function PaginaOberta({
           <h1 className="pagina-oberta__titol">{projecte.titol}</h1>
           <p className="pagina-oberta__meta">
             {projecte.autor} · {projecte.durada}
+            {!teVideo ? ' · Sense vídeo' : ''}
           </p>
         </div>
 
@@ -114,8 +141,13 @@ function PaginaOberta({
 
         {/* Bloc segons el mode triat */}
         {mode === 'subtitols' && (
-          <section className="pagina-oberta__bloc" aria-label="Transcripció">
-            <h2 className="pagina-oberta__bloc-titol">Transcripció</h2>
+          <section
+            className="pagina-oberta__bloc"
+            aria-label={teVideo ? 'Transcripció' : 'Llegeix-ho'}
+          >
+            <h2 className="pagina-oberta__bloc-titol">
+              {teVideo ? 'Transcripció' : 'Llegeix-ho'}
+            </h2>
             <p className="pagina-oberta__bloc-text">{TRANSCRIPCIO}</p>
           </section>
         )}

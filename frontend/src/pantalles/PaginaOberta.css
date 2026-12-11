@@ -310,3 +310,66 @@
     padding: 0 0 var(--espai-12);
   }
 }
+
+/* Variant sense vídeo: targeta d'àudio */
+.pagina-oberta__media-audio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  padding: var(--espai-6);
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.pagina-oberta__media-audio-temps {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+}
+
+.pagina-oberta__media-audio-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+}
+
+.pagina-oberta__media-audio-play {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-text);
+  color: var(--color-fons);
+  font-size: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pagina-oberta__media-audio-play[data-focus-visible],
+.pagina-oberta__media-audio-play:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.pagina-oberta__media-audio-pista {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-vora);
+  overflow: hidden;
+}
+
+.pagina-oberta__media-audio-nivell {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--color-parla);
+}
+
+.pagina-oberta__media-audio-etiqueta {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
