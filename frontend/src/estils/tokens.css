@@ -1,0 +1,91 @@
+/* Variables de disseny generades des de Figma (02_Fonaments: Primitius, Tema, Mides i estils de text).
+   Si canvies un valor aquí, canvia'l també a Figma. Els components només fan servir les variables de
+   Tema (--color-fons, --color-text…), mai les primitives directament. */
+
+:root {
+  /* --- Primitius: la paleta. No els facis servir als components. --- */
+  --primitiu-tinta: #15151a;
+  --primitiu-blanc: #ffffff;
+  --primitiu-boira: #f2f2ef;
+  --primitiu-nit: #22222a;
+  --primitiu-vora-clar: #ddddda;
+  --primitiu-vora-fosc: #3a3a44;
+  --primitiu-gris: #55555e;
+  --primitiu-gris-clar: #a9a9b2;
+  --primitiu-corall: #ff5b37;
+  --primitiu-blau: #2b4bf2;
+  --primitiu-blau-clar: #8ea2ff;
+  --primitiu-menta: #7be0b0;
+  --primitiu-granat: #a3122f;
+  --primitiu-granat-clar: #ff8a9b;
+
+  /* --- Tema, mode Clar (per defecte) --- */
+  --color-fons: var(--primitiu-blanc);
+  --color-superficie: var(--primitiu-boira);
+  --color-vora: var(--primitiu-vora-clar);
+  --color-text: var(--primitiu-tinta);
+  --color-text-secundari: var(--primitiu-gris);
+  --color-marca: var(--primitiu-tinta);
+  --color-parla: var(--primitiu-corall);
+  --color-signa: var(--primitiu-blau);
+  --color-escriu: var(--primitiu-menta);
+  /* Text sobre els colors de recorregut: corall i menta sempre amb tinta (contrast AA). */
+  --color-sobre-parla: var(--primitiu-tinta);
+  --color-sobre-signa: var(--primitiu-blanc);
+  --color-sobre-escriu: var(--primitiu-tinta);
+  --color-enllac: var(--primitiu-blau);
+  --color-error: var(--primitiu-granat);
+  --color-focus: var(--primitiu-tinta);
+
+  /* --- Mides --- */
+  --espai-1: 4px;
+  --espai-2: 8px;
+  --espai-3: 12px;
+  --espai-4: 16px;
+  --espai-6: 24px;
+  --espai-8: 32px;
+  --espai-12: 48px;
+  --espai-16: 64px;
+  --espai-24: 96px;
+  --radi-s: 12px;
+  --radi-m: 20px;
+  --radi-l: 28px;
+  --radi-xl: 48px;
+  --mida-objectiu-minim: 44px;
+  --mida-boto: 52px;
+  --mida-simbol-gap: 6px;
+
+  /* --- Tipografia (estils de text de Figma). Les fonts es carreguen a base.css,
+     allotjades a /public/fonts perquè la demo funcioni sense xarxa. --- */
+  --font-titols: "Funnel Display", system-ui, sans-serif;
+  --font-cos: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  --tipus-display-xl: 700 88px/1 var(--font-titols);
+  --tipus-display-l: 700 56px/1.02 var(--font-titols);
+  --tipus-titol-1: 600 36px/1.1 var(--font-titols);
+  --tipus-titol-2: 600 24px/1.2 var(--font-titols);
+  --tipus-cos-l: 400 20px/1.5 var(--font-cos);
+  --tipus-cos-m: 400 17px/1.55 var(--font-cos);
+  --tipus-etiqueta: 600 15px/1.3 var(--font-cos);
+  --tipus-petit: 400 15px/1.4 var(--font-cos);
+  --tipus-subtitol-video: 600 28px/1.3 var(--font-cos);
+
+  /* --- Focus: doble anell tinta/blanc de 3 px. Ús: box-shadow: var(--anell-focus); --- */
+  --anell-focus: 0 0 0 3px var(--primitiu-blanc), 0 0 0 6px var(--color-focus);
+}
+
+/* --- Tema, mode Fosc: es posa data-tema="fosc" en un contenidor (p. ex. Landing, Benvinguda). --- */
+[data-tema="fosc"] {
+  --color-fons: var(--primitiu-tinta);
+  --color-superficie: var(--primitiu-nit);
+  --color-vora: var(--primitiu-vora-fosc);
+  --color-text: var(--primitiu-boira);
+  --color-text-secundari: var(--primitiu-gris-clar);
+  --color-marca: var(--primitiu-boira);
+  --color-enllac: var(--primitiu-blau-clar);
+  --color-error: var(--primitiu-granat-clar);
+  --color-focus: var(--primitiu-blanc);
+  --anell-focus: 0 0 0 3px var(--primitiu-tinta), 0 0 0 6px var(--color-focus);
+  color: var(--color-text);
+  background: var(--color-fons);
+}

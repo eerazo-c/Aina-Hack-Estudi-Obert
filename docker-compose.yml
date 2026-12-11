@@ -1,0 +1,51 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION}
+    container_name: hackathon_backend
+    ports:
+      - "${BACKEND_PORT}:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/app:/app/app
+    restart: unless-stopped
+    networks:
+      - hackathon_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+    container_name: hackathon_frontend
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "${FRONTEND_PORT}:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL}
+      - NPM_CONFIG_CACHE=/tmp/.npm
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - hackathon_net
+
+  redis:
+    image: redis:${REDIS_VERSION}
+    container_name: hackathon_redis
+    ports:
+      - "${REDIS_PORT}:6379"
+    networks:
+      - hackathon_net
+
+networks:
+  hackathon_net:
+    driver: bridge
