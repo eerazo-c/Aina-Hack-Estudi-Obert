@@ -4,11 +4,6 @@
 import { TextField, TextArea, Label, Button } from 'react-aria-components'
 import './EscriuGuio.css'
 
-const TEXT_INICIAL =
-  "El mercat municipal obrirà els diumenges a partir del mes de gener, d'acord " +
-  'amb la resolució aprovada pel ple, amb l\'objectiu de dinamitzar el comerç de ' +
-  'proximitat i facilitar la conciliació de les famílies del barri.'
-
 const PASSOS = [
   'Llegim el teu text i el partim en frases.',
   'Et proposem com fer-lo més clar.',

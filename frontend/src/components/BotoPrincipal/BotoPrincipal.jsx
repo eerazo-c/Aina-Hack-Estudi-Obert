@@ -59,17 +59,6 @@ function BotoPrincipal({
 }) {
   const classeBase = `boto boto--${variant} boto--${mida}`
 
-  // Icona esquerra
-  const IconaEsquerra = () => {
-    if (variant === 'secundari' && icona !== 'dreta') {
-      return <IconaPlay />
-    }
-    return <IconaFletxaDreta />
-  }
-
-  // Icona dreta
-  const IconaDreta = () => <IconaFletxaDreta />
-
   return (
     <Button
       className={classeBase}
@@ -77,9 +66,9 @@ function BotoPrincipal({
       aria-label={rest['aria-label'] || etiqueta}
       {...rest}
     >
-      <IconaEsquerra />
+      {variant === 'secundari' && icona !== 'dreta' ? <IconaPlay /> : <IconaFletxaDreta />}
       <span className="boto__etiqueta">{etiqueta}</span>
-      <IconaDreta />
+      <IconaFletxaDreta />
     </Button>
   )
 }
