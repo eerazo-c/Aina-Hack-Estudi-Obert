@@ -280,3 +280,33 @@
     overflow: hidden;
   }
 }
+
+/* Contenidor de mitjans + contingut (mòbil: una columna) */
+.pagina-oberta__cos {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Escriptori (04.7.7): dues columnes — mitjans a l'esquerra, contingut a la dreta */
+@media (min-width: 900px) {
+  .pagina-oberta {
+    max-width: 1100px;
+  }
+
+  .pagina-oberta__cos {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: var(--espai-6);
+    align-items: start;
+    padding: var(--espai-4) var(--espai-4) 0;
+  }
+
+  .pagina-oberta__cos > .reproductor {
+    position: sticky;
+    top: 74px;
+  }
+
+  .pagina-oberta__contingut {
+    padding: 0 0 var(--espai-12);
+  }
+}

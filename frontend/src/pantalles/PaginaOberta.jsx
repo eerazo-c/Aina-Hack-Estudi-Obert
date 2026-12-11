@@ -69,8 +69,9 @@ function PaginaOberta({
         </Button>
       </header>
 
-      {/* Reproductor amb subtítols */}
-      <ReproductorVideo />
+      <div className="pagina-oberta__cos">
+        {/* Reproductor amb subtítols */}
+        <ReproductorVideo />
 
       {/* Contingut */}
       <main className="pagina-oberta__contingut">
@@ -167,6 +168,7 @@ function PaginaOberta({
           </p>
         </section>
       </main>
+      </div>
 
       {/* Dock "Com ho vols" */}
       <div className="pagina-oberta__dock">
