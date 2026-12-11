@@ -10,6 +10,8 @@ import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
+import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
+import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
 import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
 import './Parla.css'
 
@@ -73,7 +75,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta })
     processaFitxer(fitxer)
   }
 
-  const gestionaIniciaGravacio = () => setPas('gravacio')
+  const gestionaIniciaGravacio = () => setPas('permisos')
   const gestionaTorna = () => {
     setErrorApi(null)
     setPas('pujada')
@@ -107,6 +109,20 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta })
             <ParlaPujada enTriaFitxer={gestionaTriaFitxer} enGrava={gestionaIniciaGravacio} />
             <ParlaQuina />
           </>
+        )}
+
+        {pas === 'permisos' && (
+          <PermisosGravacio
+            enDonaPermis={() => setPas('consentiment')}
+            enAraNo={() => setPas('pujada')}
+          />
+        )}
+
+        {pas === 'consentiment' && (
+          <ConsentimentGravacio
+            enAccepta={() => setPas('gravacio')}
+            enAraNo={() => setPas('pujada')}
+          />
         )}
 
         {pas === 'gravacio' && (

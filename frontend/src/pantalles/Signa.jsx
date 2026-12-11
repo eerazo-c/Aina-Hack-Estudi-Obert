@@ -9,6 +9,8 @@ import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
+import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
+import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
 import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments } from '../api'
 import './Signa.css'
 
@@ -120,9 +122,23 @@ function Signa({ onCanviaPantalla, onCompleta }) {
             <SignaCap desc="Puja un vídeo on surtis signant o grava'l ara amb la càmera. Reconeixem els signes d'un vocabulari tancat." />
             <ParlaPujada
               enTriaFitxer={gestionaTriaFitxer}
-              enGrava={() => setPas('gravacio')}
+              enGrava={() => setPas('permisos')}
             />
           </>
+        )}
+
+        {pas === 'permisos' && (
+          <PermisosGravacio
+            enDonaPermis={() => setPas('consentiment')}
+            enAraNo={() => setPas('pujada')}
+          />
+        )}
+
+        {pas === 'consentiment' && (
+          <ConsentimentGravacio
+            enAccepta={() => setPas('gravacio')}
+            enAraNo={() => setPas('pujada')}
+          />
         )}
 
         {pas === 'gravacio' && (
