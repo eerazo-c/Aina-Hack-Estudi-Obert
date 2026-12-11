@@ -1,0 +1,26 @@
+{
+    "mcpServers": {
+        "google-drive": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-google-drive"
+            ],
+            "env": {
+                "GOOGLE_CLIENT_ID": "TU_CLIENT_ID",
+                "GOOGLE_CLIENT_SECRET": "TU_CLIENT_SECRET",
+                "GOOGLE_REFRESH_TOKEN": "TU_REFRESH_TOKEN"
+            }
+        },
+        "figma": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-figma"
+            ],
+            "env": {
+                "FIGMA_ACCESS_TOKEN": "TU_ACCESS_TOKEN"
+            }
+        }
+    }
+}

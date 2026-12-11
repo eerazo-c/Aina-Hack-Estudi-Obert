@@ -1,0 +1,39 @@
+/* Botó "Nova projecte": contorn, icona +, cantonada oberta (com els altres bots). */
+.boto-nova {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espai-2);
+  height: var(--mida-boto);
+  padding-inline: var(--espai-6);
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-fons);
+  color: var(--color-text);
+  border: 2px dashed var(--color-vora);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  text-decoration: none;
+}
+
+.boto-nova:hover {
+  border-color: var(--color-text-secundari);
+  background: var(--color-superficie);
+}
+
+.boto-nova:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+.boto-nova__icona {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1;
+}

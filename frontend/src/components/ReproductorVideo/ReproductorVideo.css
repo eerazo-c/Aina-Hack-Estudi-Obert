@@ -1,0 +1,157 @@
+/* Reproductor de vídeo de la Pàgina Oberta. */
+.reproductor {
+  width: 100%;
+}
+
+/* Vídeo amb subtítol */
+.reproductor__video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--primitiu-tinta);
+  overflow: hidden;
+}
+
+.reproductor__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primitiu-gris-clar);
+  opacity: 0.35;
+}
+
+.reproductor__play {
+  font-size: 48px;
+}
+
+/* Subtítol incrustat a baix del vídeo */
+.reproductor__subtitol {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--primitiu-blanc);
+  font-family: var(--font-cos);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 6px;
+  text-align: center;
+}
+
+/* Controls */
+.reproductor__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  background: var(--color-fons);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.reproductor__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+}
+
+.reproductor__pausa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 10px 16px;
+  border-radius: 12px 0 12px 12px;
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.reproductor__pausa svg {
+  width: 18px;
+  height: 18px;
+}
+
+.reproductor__pausa:hover {
+  opacity: 0.9;
+}
+
+.reproductor__pausa[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.reproductor__volum {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  flex: 1;
+  min-width: 160px;
+}
+
+.reproductor__volum label {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+}
+
+.reproductor__volum-pista {
+  flex: 1;
+  accent-color: var(--color-parla);
+  min-width: 80px;
+}
+
+/* Velocitat */
+.reproductor__velocitat {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+}
+
+.reproductor__velocitat-label {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  margin-right: var(--espai-2);
+}
+
+.reproductor__velocitat-opcio {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.reproductor__velocitat-opcio:hover {
+  background: var(--color-superficie);
+}
+
+.reproductor__velocitat-opcio--triada {
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+  border-color: var(--primitiu-tinta);
+}
+
+.reproductor__velocitat-opcio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}

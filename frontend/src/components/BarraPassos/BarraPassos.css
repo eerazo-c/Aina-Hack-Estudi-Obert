@@ -1,0 +1,55 @@
+/* Barra de passos (Entrada → Revisa → Publica) del flux de creació.
+   Accessible amb labels clars per a lectors de pantalla. */
+.barra-passos {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  font-family: var(--font-cos);
+}
+
+.barra-passos__pas {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
+.barra-passos__pas--actiu {
+  opacity: 1;
+}
+
+.barra-passos__pas__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--color-vora);
+  background: var(--color-fons);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secundari);
+  flex-shrink: 0;
+}
+
+.barra-passos__pas__num--actiu {
+  border-color: var(--color-parla);
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.barra-passos__pas__titol {
+  font-size: var(--tipus-petit);
+  font-weight: 600;
+  color: var(--color-text-secundari);
+}
+
+.barra-passos__pas__titol--actiu {
+  color: var(--color-parla);
+}
+
+.barra-passos__separador {
+  font-size: var(--tipus-petit);
+  color: var(--color-vora);
+  margin: 0 var(--espai-2);
+}

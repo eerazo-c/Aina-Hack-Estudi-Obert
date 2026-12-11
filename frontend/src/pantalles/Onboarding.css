@@ -1,0 +1,107 @@
+/* Pantalla d'onboarding. */
+.onboarding {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
+
+.onboarding__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-8);
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--espai-8) 56px var(--espai-12);
+}
+
+/* Capçalera de l'onboarding */
+.onboarding__pas {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  margin: 0 0 var(--espai-2);
+}
+
+.onboarding__titol {
+  font-family: var(--font-titols);
+  font-size: clamp(40px, 6vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Peu amb accions */
+.onboarding__peu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+  padding-top: var(--espai-4);
+  border-top: 1px solid var(--color-vora);
+}
+
+.onboarding__peu-nota {
+  flex: 1;
+  min-width: 240px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.onboarding__continua {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-text);
+  color: var(--color-fons);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.onboarding__continua:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.onboarding__continua[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.onboarding__salta {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: 2px solid var(--color-vora);
+  cursor: pointer;
+}
+
+.onboarding__salta:hover {
+  background: var(--color-superficie);
+}
+
+.onboarding__salta[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  .onboarding__main {
+    padding: var(--espai-6) 20px var(--espai-8);
+  }
+}

@@ -1,0 +1,28 @@
+/* Estil del logo d'Estudi Obert. */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  text-decoration: none;
+  color: var(--color-text);
+}
+
+.logo__simbol {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.logo__text {
+  font-family: var(--font-titols);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-marca);
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+
+/* Mode fosc: el color de marca es manté */
+[data-tema="fosc"] .logo__text {
+  color: var(--color-marca);
+}

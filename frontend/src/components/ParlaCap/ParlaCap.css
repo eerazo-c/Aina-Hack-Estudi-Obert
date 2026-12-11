@@ -1,0 +1,31 @@
+/* Capçalera del mode Parla: símbol + títol "Parla" + subtítol. */
+.parla-cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+}
+
+.parla-cap__simbol {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.parla-cap__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-display-l);
+  font-weight: 700;
+  color: var(--color-parla);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.parla-cap__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-l);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text);
+  margin: 0;
+  max-width: 600px;
+}

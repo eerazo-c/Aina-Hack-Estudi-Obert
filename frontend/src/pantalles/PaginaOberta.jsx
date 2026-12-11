@@ -1,0 +1,164 @@
+/* Pàgina Oberta (04.7.1_Pagina_Oberta_Subtitols).
+   Vista pública i mòbil del contingut publicat: reproductor amb subtítols,
+   informació del projecte, transcripció/versió fàcil/àudio segons el mode,
+   descàrregues i el dock "Com ho vols".
+   Al producte final la genera el backend com a HTML estàtic (GET /p/{id});
+   aquí la reproduïm com a pantalla React per al demo. */
+
+import { useState } from 'react'
+import { Button } from 'react-aria-components'
+import Logo from '../components/Logo/Logo'
+import ReproductorVideo from '../components/ReproductorVideo/ReproductorVideo'
+import DockComHoVols from '../components/DockComHoVols/DockComHoVols'
+import './PaginaOberta.css'
+
+/* Textos d'exemple del projecte "Pa de pagès amb la Carla". */
+const TRANSCRIPCIO =
+  "Bon dia, sóc la Carla. Treballo al forn de Cal Puig, a Vic. Avui us ensenyo " +
+  "com fem el pa de pagès. Primer barregem 1 kg de farina amb l'aigua. I ara la " +
+  'sal, una mica, que si no el pa queda fat. Deixem reposar la massa tota la nit, ' +
+  "tapada amb un drap. L'endemà la formem amb les mans, sense pressa. El forn ha " +
+  "d'estar ben calent, a uns 250 graus. Al cap de tres quarts d'hora, ja el podem " +
+  'treure. Això és el pa de pagès. Bon profit!'
+
+const TEXT_FACIL = [
+  'Bon dia. Sóc la Carla.',
+  'Faig pa al forn de Cal Puig, a Vic.',
+  'Primer barregem farina i aigua.',
+  'Hi posem una mica de sal.',
+  'Deixem la massa tota la nit.',
+  'Al matí fem el pa amb les mans.',
+  'El forn està molt calent.',
+  'Al cap de 45 minuts, el pa ja està.',
+]
+
+const FITXERS = [
+  'Transcripció .txt',
+  'Lectura fàcil .pdf',
+  'Àudio .mp3',
+  'Vídeo .mp4',
+]
+
+/**
+ * Pantalla pública del contingut.
+ * @param {Object} props
+ * @param {Object} [props.projecte] — { titol, autor, durada, variant }
+ * @param {Function} [props.enAvisarError] — Callback "Avisa d'un error"
+ */
+function PaginaOberta({
+  projecte = {
+    titol: 'Pa de pagès amb la Carla',
+    autor: 'Carla',
+    durada: '2 min',
+    variant: 'Central',
+  },
+  enAvisarError,
+}) {
+  const [mode, setMode] = useState('subtitols')
+
+  return (
+    <div className="pagina-oberta" data-tema="clar">
+      {/* Barra: logo + mida i contrast */}
+      <header className="pagina-oberta__barra">
+        <Logo />
+        <Button className="pagina-oberta__contrast" aria-label="Mida del text i contrast">
+          Aa <span>Mida i contrast</span>
+        </Button>
+      </header>
+
+      {/* Reproductor amb subtítols */}
+      <ReproductorVideo />
+
+      {/* Contingut */}
+      <main className="pagina-oberta__contingut">
+        <div className="pagina-oberta__capcalera">
+          <h1 className="pagina-oberta__titol">{projecte.titol}</h1>
+          <p className="pagina-oberta__meta">
+            {projecte.autor} · {projecte.durada}
+          </p>
+        </div>
+
+        {/* Variant de la veu */}
+        <div className="pagina-oberta__variant">
+          <span className="pagina-oberta__variant-etiqueta">Variant de la veu</span>
+          <span className="pagina-oberta__variant-valor">{projecte.variant}</span>
+        </div>
+
+        {/* Marca IA + avís d'error */}
+        <div className="pagina-oberta__marca-ia">
+          <p>
+            Subtítols, veu i versió fàcil fets amb IA i revisats per{' '}
+            {projecte.autor}. Si veus o sents alguna cosa que no està bé,
+            avisa-la: marcarem el moment del vídeo.
+          </p>
+          <Button className="pagina-oberta__avisar" onPress={enAvisarError}>
+            Avisa d'un error
+          </Button>
+        </div>
+
+        {/* Bloc segons el mode triat */}
+        {mode === 'subtitols' && (
+          <section className="pagina-oberta__bloc" aria-label="Transcripció">
+            <h2 className="pagina-oberta__bloc-titol">Transcripció</h2>
+            <p className="pagina-oberta__bloc-text">{TRANSCRIPCIO}</p>
+          </section>
+        )}
+
+        {(mode === 'escolta' || mode === 'audio') && (
+          <section
+            className="pagina-oberta__bloc"
+            aria-label={mode === 'audio' ? 'Només àudio' : 'Escolta-ho'}
+          >
+            <h2 className="pagina-oberta__bloc-titol">
+              {mode === 'audio' ? 'Només àudio' : 'Escolta-ho'}
+            </h2>
+            <div className="pagina-oberta__audio" role="group" aria-label="Reproductor d'àudio">
+              <span className="pagina-oberta__audio-play" aria-hidden="true">▶</span>
+              <div className="pagina-oberta__audio-pista" aria-hidden="true">
+                <span className="pagina-oberta__audio-nivell" />
+              </div>
+              <span className="pagina-oberta__audio-temps">00:12 / 02:04</span>
+            </div>
+            {mode === 'escolta' && (
+              <p className="pagina-oberta__bloc-text">{TRANSCRIPCIO}</p>
+            )}
+          </section>
+        )}
+
+        {mode === 'facil' && (
+          <section className="pagina-oberta__bloc" aria-label="Versió fàcil">
+            <h2 className="pagina-oberta__bloc-titol">Versió fàcil</h2>
+            <ul className="pagina-oberta__facil">
+              {TEXT_FACIL.map((frase, i) => (
+                <li key={i}>{frase}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Baixa-ho */}
+        <section className="pagina-oberta__baixa" aria-label="Baixa-ho">
+          <h2 className="pagina-oberta__bloc-titol">Baixa-ho</h2>
+          <div className="pagina-oberta__fitxers">
+            {FITXERS.map((f) => (
+              <Button key={f} className="pagina-oberta__fitxer">
+                {f}
+              </Button>
+            ))}
+          </div>
+          <p className="pagina-oberta__nota">
+            La Carla permet baixar el vídeo. Si no ho permetés, només hi hauria el
+            text i l'àudio.
+          </p>
+        </section>
+      </main>
+
+      {/* Dock "Com ho vols" */}
+      <div className="pagina-oberta__dock">
+        <DockComHoVols mode={mode} enCanviarMode={setMode} />
+      </div>
+    </div>
+  )
+}
+
+export default PaginaOberta

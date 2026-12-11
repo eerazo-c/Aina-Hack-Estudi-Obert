@@ -1,0 +1,101 @@
+/* Targeta d'un projecte individual.
+   Estil: contorn, cantonades rodones, icona de mode (Parla/Signa/Escriu) + títol + estat. */
+.projecte-card {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+  padding: var(--espai-4) var(--espai-6);
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-cos);
+}
+
+.projecte-card:hover {
+  border-color: var(--color-text-secundari);
+  box-shadow: var(--shadow);
+}
+
+.projecte-card:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+/* Icona del mode (Parla, Signa, Escriu) */
+.projecte-card__mode {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.projecte-card__mode--parla {
+  background: color-mix(in srgb, var(--color-parla) 15%, transparent);
+  color: var(--color-parla);
+}
+
+.projecte-card__mode--signa {
+  background: color-mix(in srgb, var(--color-signa) 15%, transparent);
+  color: var(--color-signa);
+}
+
+.projecte-card__mode--escriu {
+  background: color-mix(in srgb, var(--color-escriu) 15%, transparent);
+  color: var(--color-escriu);
+}
+
+/* Contingut principal */
+.projecte-card__cos {
+  flex: 1;
+  min-width: 0;
+}
+
+.projecte-card__titol {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-l);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Estat del projecte */
+.projecte-card__estat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-1);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+}
+
+.projecte-card__estat--correcte {
+  color: var(--color-parla);
+}
+
+.projecte-card__estat--revisar {
+  color: var(--color-signa);
+}
+
+.projecte-card__estat--esborrany {
+  color: var(--color-text-secundari);
+  font-style: italic;
+}
+
+/* Data */
+.projecte-card__data {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
