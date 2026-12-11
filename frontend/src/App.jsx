@@ -5,6 +5,7 @@ import { useState } from 'react'
 import Portada from './pantalles/Portada'
 import Projectes from './pantalles/Projectes'
 import Parla from './pantalles/Parla'
+import Signa from './pantalles/Signa'
 import Publicar from './pantalles/Publicar'
 import PaginaOberta from './pantalles/PaginaOberta'
 import './App.css'
@@ -29,7 +30,13 @@ function App() {
   }
 
   const gestionaSeleccionarProjecte = (projecte) => {
-    gestionaCanviPantalla('parla', projecte)
+    // Els projectes de Signa obren el flux Signa; la resta, el de Parla.
+    const desti = projecte?.mode === 'signa' ? 'signa' : 'parla'
+    gestionaCanviPantalla(desti, projecte)
+  }
+
+  const gestionaCompletaSigna = () => {
+    gestionaCanviPantalla('publicar', projecteSeleccionat)
   }
 
   const gestionaNovaProjecte = () => {
@@ -61,6 +68,12 @@ function App() {
           onCanviaPantalla={gestionaCanviPantalla}
           projecteTitol={projecteSeleccionat?.titol || 'Projecte nou'}
           onCompleta={gestionaCompletaParla}
+        />
+      )}
+      {pantalla === 'signa' && (
+        <Signa
+          onCanviaPantalla={gestionaCanviPantalla}
+          onCompleta={gestionaCompletaSigna}
         />
       )}
       {pantalla === 'publicar' && (

@@ -1,0 +1,305 @@
+/* SignaEditor: frases amb signes + selector de dubtes + partitura.
+   El color de marca del recorregut Signa és el blau (--color-signa). */
+.signa-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-6);
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Capçalera */
+.signa-editor__cap {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  flex-wrap: wrap;
+}
+
+.signa-editor__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-1);
+  font-weight: 600;
+  color: var(--color-signa);
+  margin: 0;
+}
+
+.signa-editor__revisar {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-signa);
+  background: color-mix(in srgb, var(--color-signa) 12%, transparent);
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+
+.signa-editor__espai {
+  flex: 1;
+}
+
+.signa-editor__accio {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.signa-editor__accio:hover {
+  background: var(--color-superficie);
+}
+
+.signa-editor__accio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Frases */
+.signa-editor__frases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+}
+
+.signa-editor__frase {
+  display: flex;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+}
+
+.signa-editor__temps {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-signa);
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.signa-editor__frase-cos {
+  flex: 1;
+}
+
+.signa-editor__frase-text {
+  font-family: var(--font-cos);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-3);
+  line-height: 1.3;
+}
+
+/* Xips de signes */
+.signa-editor__signes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-2);
+}
+
+.signa-editor__xip {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+.signa-editor__xip--dubte {
+  border-color: var(--color-signa);
+  background: color-mix(in srgb, var(--color-signa) 10%, transparent);
+  color: var(--color-signa);
+  cursor: pointer;
+}
+
+.signa-editor__xip--dubte:hover {
+  background: color-mix(in srgb, var(--color-signa) 18%, transparent);
+}
+
+.signa-editor__xip[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Selector de dubte */
+.signa-editor__dubte {
+  padding: var(--espai-4);
+  border: 2px solid var(--color-signa);
+  border-radius: var(--radi-s);
+  background: var(--color-fons);
+}
+
+.signa-editor__dubte-titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-signa);
+  margin: 0 0 2px;
+}
+
+.signa-editor__dubte-desc {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0 0 var(--espai-3);
+}
+
+.signa-editor__opcions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-2);
+}
+
+.signa-editor__opcio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-superficie);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.signa-editor__opcio:hover {
+  border-color: var(--color-signa);
+  background: color-mix(in srgb, var(--color-signa) 8%, transparent);
+}
+
+.signa-editor__opcio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.signa-editor__opcio-glosa {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.signa-editor__opcio-conf {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  color: var(--color-text-secundari);
+}
+
+.signa-editor__opcio--altre {
+  justify-content: center;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-signa);
+}
+
+/* Partitura */
+.signa-editor__partitura {
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+}
+
+.signa-editor__partitura-cap {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  margin: 0 0 var(--espai-1);
+}
+
+.signa-editor__pista {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+}
+
+.signa-editor__pista-nom {
+  width: 90px;
+  flex-shrink: 0;
+  font-family: var(--font-cos);
+  font-size: 13px;
+  color: var(--color-text-secundari);
+}
+
+.signa-editor__peces {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.signa-editor__peca {
+  width: 22px;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-text) 22%, transparent);
+}
+
+.signa-editor__peca--veu {
+  background: color-mix(in srgb, var(--color-signa) 45%, transparent);
+}
+
+.signa-editor__peca--facil {
+  background: color-mix(in srgb, var(--color-escriu) 70%, transparent);
+}
+
+/* Accions */
+.signa-editor__accions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.signa-editor__publica {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-signa);
+  color: var(--color-sobre-signa);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+}
+
+.signa-editor__publica:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  opacity: 0.95;
+}
+
+.signa-editor__publica[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Responsiu */
+@media (max-width: 640px) {
+  .signa-editor__frase-text {
+    font-size: 20px;
+  }
+  .signa-editor__titol {
+    font-size: var(--tipus-titol-2);
+  }
+}

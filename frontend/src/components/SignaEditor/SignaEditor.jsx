@@ -1,0 +1,202 @@
+/* Editor de signes del mode Signa (04.4.6_Signa_Editor · 95:1702 del Figma).
+   Frases amb els signes reconeguts (glosses), selector per als dubtosos i
+   partitura de les tres versions (subtítols, veu, fàcil). */
+
+import { useState } from 'react'
+import { Button } from 'react-aria-components'
+import './SignaEditor.css'
+
+/* Frases d'exemple amb els signes reconeguts. */
+const FRASES_EXEMPLE = [
+  { id: 1, inici: '00:00', text: 'Bon dia.', signes: [{ id: 's1', glosa: 'BON-DIA' }] },
+  {
+    id: 2,
+    inici: '00:01',
+    text: 'Avui us explico com arribar al mercat.',
+    signes: [
+      { id: 's2', glosa: 'AVUI' },
+      { id: 's3', glosa: 'EXPLICAR' },
+      {
+        id: 's4',
+        glosa: 'CAMÍ',
+        alternatives: [
+          { glosa: 'CAMÍ', confianca: 0.62 },
+          { glosa: 'CARRER', confianca: 0.21 },
+          { glosa: 'ARRIBAR', confianca: 0.09 },
+        ],
+      },
+      { id: 's5', glosa: 'MERCAT' },
+    ],
+  },
+  {
+    id: 3,
+    inici: '00:09',
+    text: 'El mercat obre de dilluns a dissabte.',
+    signes: [
+      { id: 's6', glosa: 'MERCAT' },
+      { id: 's7', glosa: 'OBRIR' },
+      { id: 's8', glosa: 'DILLUNS' },
+      { id: 's9', glosa: 'DISSABTE' },
+    ],
+  },
+]
+
+/* Un signe reconegut (xip). Si té alternatives, mostra "?" i obre el selector. */
+function XipSigne({ signe, enTriar }) {
+  const dubte = Boolean(signe.alternatives)
+  return (
+    <Button
+      className={`signa-editor__xip ${dubte ? 'signa-editor__xip--dubte' : ''}`}
+      onPress={() => dubte && enTriar(signe.id)}
+      aria-label={dubte ? `Signe dubtós ${signe.glosa}, obre opcions` : signe.glosa}
+    >
+      {signe.glosa}
+      {dubte && <span aria-hidden="true"> ?</span>}
+    </Button>
+  )
+}
+
+/**
+ * Editor de signes del mode Signa.
+ * @param {Object} props
+ * @param {Function} [props.onDescripcio] — Callback del botó "Descripció"
+ * @param {Function} [props.onPublicar] — Callback per continuar a publicar
+ * @param {Array} [props.frases] — Frases amb signes
+ */
+function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE }) {
+  const [frasesLocal, setFrasesLocal] = useState(frases)
+  const [signeActiu, setSigneActiu] = useState(null)
+
+  const perRevisar = frasesLocal.reduce(
+    (n, f) => n + f.signes.filter((s) => s.alternatives).length,
+    0,
+  )
+
+  // Tria una alternativa per a un signe dubtós
+  const gestionaTriar = (signeId, glosa) => {
+    setFrasesLocal((prev) =>
+      prev.map((f) => ({
+        ...f,
+        signes: f.signes.map((s) =>
+          s.id === signeId ? { ...s, glosa, alternatives: undefined } : s,
+        ),
+      })),
+    )
+    setSigneActiu(null)
+  }
+
+  // Signe actiu (el que té obert el selector)
+  let signeObj = null
+  for (const f of frasesLocal) {
+    const s = f.signes.find((x) => x.id === signeActiu)
+    if (s) {
+      signeObj = s
+      break
+    }
+  }
+
+  return (
+    <div className="signa-editor">
+      {/* Capçalera */}
+      <header className="signa-editor__cap">
+        <h1 className="signa-editor__titol">Signes</h1>
+        <span className="signa-editor__revisar">
+          {perRevisar} per revisar · Següent N
+        </span>
+        <span className="signa-editor__espai" />
+        <Button className="signa-editor__accio">Desfés</Button>
+        <Button className="signa-editor__accio" onPress={onDescripcio}>
+          Descripció
+        </Button>
+      </header>
+
+      {/* Frases */}
+      <ul className="signa-editor__frases">
+        {frasesLocal.map((frase) => (
+          <li key={frase.id} className="signa-editor__frase">
+            <span className="signa-editor__temps">{frase.inici}</span>
+            <div className="signa-editor__frase-cos">
+              <p className="signa-editor__frase-text">{frase.text}</p>
+              <div className="signa-editor__signes" aria-label="Signes reconeguts">
+                {frase.signes.map((signe) => (
+                  <XipSigne key={signe.id} signe={signe} enTriar={setSigneActiu} />
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {/* Selector de signe dubtós */}
+      {signeObj && signeObj.alternatives && (
+        <div className="signa-editor__dubte" role="group" aria-label="Quin signe és">
+          <p className="signa-editor__dubte-titol">Quin signe és? · 00:05</p>
+          <p className="signa-editor__dubte-desc">
+            No n'estem segurs. Mira el fragment i tria'n un, o escriu-lo tu.
+          </p>
+          <div className="signa-editor__opcions">
+            {signeObj.alternatives.map((alt, i) => (
+              <Button
+                key={alt.glosa}
+                className="signa-editor__opcio"
+                onPress={() => gestionaTriar(signeObj.id, alt.glosa)}
+                aria-label={`Tria ${alt.glosa}, ${Math.round(alt.confianca * 100)} per cent`}
+              >
+                <span className="signa-editor__opcio-glosa">{alt.glosa}</span>
+                <span className="signa-editor__opcio-conf">
+                  {Math.round(alt.confianca * 100)}%{i === 0 ? ' · la més probable' : ''}
+                </span>
+              </Button>
+            ))}
+            <Button
+              className="signa-editor__opcio signa-editor__opcio--altre"
+              onPress={() => gestionaTriar(signeObj.id, 'ALTRES')}
+            >
+              No és cap d'aquests
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Partitura de les tres versions */}
+      <div className="signa-editor__partitura" aria-hidden="true">
+        <p className="signa-editor__partitura-cap">
+          Partitura · les tres versions, frase a frase
+        </p>
+        <div className="signa-editor__pista">
+          <span className="signa-editor__pista-nom">Subtítols</span>
+          <span className="signa-editor__peces">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <span key={i} className="signa-editor__peca" />
+            ))}
+          </span>
+        </div>
+        <div className="signa-editor__pista">
+          <span className="signa-editor__pista-nom">Veu</span>
+          <span className="signa-editor__peces">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <span key={i} className="signa-editor__peca signa-editor__peca--veu" />
+            ))}
+          </span>
+        </div>
+        <div className="signa-editor__pista">
+          <span className="signa-editor__pista-nom">Fàcil</span>
+          <span className="signa-editor__peces">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="signa-editor__peca signa-editor__peca--facil" />
+            ))}
+          </span>
+        </div>
+      </div>
+
+      {/* Accions */}
+      <div className="signa-editor__accions">
+        <Button className="signa-editor__publica" onPress={onPublicar}>
+          Continua a publicar
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+export default SignaEditor

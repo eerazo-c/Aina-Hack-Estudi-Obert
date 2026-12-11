@@ -5,19 +5,26 @@ import { Button } from 'react-aria-components'
 import './ParlaProcessant.css'
 
 /**
- * Pantalla de processament mentre s'analitza l'àudio.
+ * Pantalla de processament mentre s'analitza el contingut.
  * @param {Object} props
  * @param {Function} [props.onCompletat] — Callback quan acaba el processament
  * @param {Function} [props.onCancela] — Callback quan es cancel·la
+ * @param {string} [props.titol] — Títol del procés
+ * @param {string} [props.desc] — Descripció del procés
+ * @param {Array<{titol: string, icona: string}>} [props.passos] — Passos del procés
  */
-function ParlaProcessant({ onCompletat, onCancela }) {
-  const [pasActual, setPasActual] = useState(0)
-
-  const passos = [
+function ParlaProcessant({
+  onCompletat,
+  onCancela,
+  titol = 'Estem escoltant el teu vídeo',
+  desc = 'Trigarà uns 40 segons. Pots tancar aquesta pestanya: ho desem tot.',
+  passos = [
     { titol: 'Escoltant la veu', icona: '🎙' },
     { titol: 'Escriptura dels subtítols', icona: '✍' },
     { titol: 'Preparant la veu en central', icona: '🔊' },
-  ]
+  ],
+}) {
+  const [pasActual, setPasActual] = useState(0)
 
   // Simula el procés (en realitat vindrà del backend)
   useEffect(() => {
@@ -44,12 +51,8 @@ function ParlaProcessant({ onCompletat, onCancela }) {
       </div>
 
       {/* Títol i descripció */}
-      <h2 className="parla-processant__titol">
-        Estem escoltant el teu vídeo
-      </h2>
-      <p className="parla-processant__desc">
-        Trigarà uns 40 segons. Pots tancar aquesta pestanya: ho desem tot.
-      </p>
+      <h2 className="parla-processant__titol">{titol}</h2>
+      <p className="parla-processant__desc">{desc}</p>
 
       {/* Passos del procés */}
       <div className="parla-processant__passos" role="status" aria-live="polite">
