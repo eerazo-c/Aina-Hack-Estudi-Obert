@@ -7,15 +7,10 @@ per un doble i l'API treballa amb una SQLite en memòria.
 import json
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
 
 import app.processos.signa as modul_signa
 import app.sign_language.prediccio as prediccio
-from app.dades import Base, Segment, desar_segments, obtenir_bd
-from app.main import app
+from app.dades import Segment, desar_segments
 from app.processos.signa import (
     MISSATGE_SENSE_MODEL,
     processar_signa,
@@ -67,31 +62,6 @@ RESULTAT = {
         },
     ],
 }
-
-
-@pytest.fixture
-def entorn():
-    """Client de l'API amb una base de dades SQLite en memòria i sessió per omplir-la."""
-    motor = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(bind=motor)
-    sessio = sessionmaker(bind=motor, autoflush=False)
-
-    def _bd():
-        bd = sessio()
-        try:
-            yield bd
-        finally:
-            bd.close()
-
-    app.dependency_overrides[obtenir_bd] = _bd
-    try:
-        yield TestClient(app), sessio
-    finally:
-        app.dependency_overrides.clear()
 
 
 def _crea_projecte_signa(client) -> str:

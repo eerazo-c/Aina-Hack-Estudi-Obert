@@ -1,0 +1,197 @@
+"""Proves de la publicació: subtítols, Pàgina Oberta amb QR i les rutes /publica i /p."""
+
+import app.dades as dades
+from app.dades import Projecte, Sortida, desar_segments
+from app.sortides import publica_projecte
+from app.sortides.pagina_oberta import genera_pagina_oberta
+from app.sortides.subtitols import (
+    formata_temps,
+    genera_srt,
+    genera_vtt,
+    parteix_en_dues_linies,
+)
+
+SEGMENTS = [
+    {"id": 1, "inici": 0.0, "fi": 2.5, "text": "Bon dia a tothom.", "dubte": None},
+    {"id": 2, "inici": 2.5, "fi": 4.25, "text": "   ", "dubte": None},
+    {
+        "id": 3,
+        "inici": 61.5,
+        "fi": 64.0,
+        "text": "Això és el pa de pagès, fet amb massa mare i molta paciència.",
+        "dubte": None,
+    },
+]
+
+
+def test_formata_temps_en_srt_i_vtt():
+    assert formata_temps(0) == "00:00:00,000"
+    assert formata_temps(61.5, separador=".") == "00:01:01.500"
+    assert formata_temps(3725.049) == "01:02:05,049"
+
+
+def test_parteix_els_texts_llargs_en_dues_linies():
+    assert parteix_en_dues_linies("Bon dia") == "Bon dia"
+
+    llarg = "Això és el pa de pagès, fet amb massa mare i molta paciència."
+    dues = parteix_en_dues_linies(llarg)
+
+    assert dues.count("\n") == 1
+    assert dues.replace("\n", " ") == llarg
+    assert "\n" not in parteix_en_dues_linies("x" * 60)  # sense espais no es talla
+
+
+def test_genera_srt_amb_temps_i_sense_segments_buits():
+    srt = genera_srt(SEGMENTS)
+
+    assert srt.startswith("1\n00:00:00,000 --> 00:00:02,500\nBon dia a tothom.\n")
+    assert "\n2\n" in srt
+    assert "00:01:01,500 --> 00:01:04,000" in srt
+    assert "3\n" not in srt  # només dos cues: el segment sense text no s'emet
+
+
+def test_genera_vtt_amb_capcalera_i_text_escapat():
+    vtt = genera_vtt([{"inici": 0.0, "fi": 1.0, "text": "5 < 6 & això"}])
+
+    assert vtt.startswith("WEBVTT")
+    assert "00:00:00.000 --> 00:00:01.000" in vtt
+    assert "5 &lt; 6 &amp; això" in vtt
+
+
+def test_la_pagina_escapa_el_text_de_l_usuari_i_porta_el_qr(tmp_path):
+    ruta = genera_pagina_oberta(
+        tmp_path,
+        "<script>alert('x')</script>",
+        SEGMENTS,
+        "http://exemple.test/p/abc",
+        variant="central",
+        veu="matxa",
+        video="video.mp4",
+        subtitols="subtitols.vtt",
+    )
+
+    html = ruta.read_text(encoding="utf-8")
+    assert "&lt;script&gt;" in html
+    assert "<script>" not in html
+    assert (tmp_path / "qr.svg").is_file()
+    assert 'src="subtitols.vtt"' in html
+    assert 'src="video.mp4"' in html
+    assert "Això és el pa de pagès" in html
+
+
+def test_publica_genera_els_fitxers_i_les_sortides(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+
+    bd = sessio()
+    projecte = Projecte(id="p1", titol="Prova", mode="parla", estat="llest")
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(
+        bd, projecte, SEGMENTS, ["srt", "vtt", "audio"], variant="central", veu="matxa"
+    )
+
+    assert set(generades) == {"srt", "vtt", "pagina_oberta"}
+    assert pendents == ["audio"]
+    tipus = {sortida.tipus for sortida in bd.query(Sortida).filter(Sortida.projecte_id == "p1")}
+    assert tipus == {"srt", "vtt", "pagina_oberta"}
+
+    carpeta = dades.directori_publicat("p1")
+    assert (carpeta / "index.html").is_file()
+    assert (carpeta / "subtitols.srt").is_file()
+    assert (carpeta / "subtitols.vtt").is_file()
+    assert (carpeta / "qr.svg").is_file()
+    bd.close()
+
+
+def _crea_projecte_amb_segments(client, sessio) -> str:
+    """Crea un projecte per l'API i hi desa els segments de prova."""
+    resposta = client.post("/api/projectes", json={"mode": "parla", "titol": "Prova publicació"})
+    assert resposta.status_code == 201
+    projecte_id = resposta.json()["id"]
+    bd = sessio()
+    try:
+        desar_segments(bd, projecte_id, SEGMENTS)
+    finally:
+        bd.close()
+    return projecte_id
+
+
+def test_api_publica_encua_i_retorna_202(entorn, monkeypatch):
+    client, sessio = entorn
+    projecte_id = _crea_projecte_amb_segments(client, sessio)
+    encuats = []
+
+    class CuaFalsa:
+        def enqueue(self, funcio, *args):
+            encuats.append((funcio.__name__, args))
+
+    monkeypatch.setattr("app.rutes.projectes.obtenir_cua", lambda: CuaFalsa())
+
+    resposta = client.post(
+        f"/api/projectes/{projecte_id}/publica",
+        json={"sortides": ["srt", "vtt"], "variant": "central", "veu": "matxa"},
+    )
+
+    assert resposta.status_code == 202
+    assert resposta.json() == {"estat": "processant"}
+    assert encuats == [("publicar_projecte", (projecte_id, ["srt", "vtt"], "central", "matxa"))]
+
+
+def test_api_publica_valida_les_sortides(entorn):
+    client, sessio = entorn
+    projecte_id = _crea_projecte_amb_segments(client, sessio)
+
+    for cos in ({}, {"sortides": ["mp3"]}):
+        resposta = client.post(f"/api/projectes/{projecte_id}/publica", json=cos)
+        assert resposta.status_code == 400
+        assert "error" in resposta.json()
+
+
+def test_api_publica_sense_segments(entorn):
+    client, _sessio = entorn
+    resposta = client.post("/api/projectes", json={"mode": "parla", "titol": "Buit"})
+    projecte_id = resposta.json()["id"]
+
+    resposta = client.post(f"/api/projectes/{projecte_id}/publica", json={"sortides": ["srt"]})
+
+    assert resposta.status_code == 400
+    assert "segments" in resposta.json()["error"]
+
+
+def test_api_publica_projecte_inexistent(entorn):
+    client, _sessio = entorn
+    resposta = client.post("/api/projectes/que-no-existeix/publica", json={"sortides": ["srt"]})
+    assert resposta.status_code == 404
+
+
+def test_la_pagina_publicada_es_serveix_amb_els_seus_fitxers(entorn, tmp_path, monkeypatch):
+    client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    projecte_id = _crea_projecte_amb_segments(client, sessio)
+
+    assert client.get(f"/p/{projecte_id}").status_code == 404
+
+    bd = sessio()
+    try:
+        projecte = bd.query(Projecte).filter(Projecte.id == projecte_id).first()
+        publica_projecte(bd, projecte, SEGMENTS, ["srt", "vtt"], variant="balear")
+    finally:
+        bd.close()
+
+    pagina = client.get(f"/p/{projecte_id}")
+    assert pagina.status_code == 200
+    assert "Prova publicació" in pagina.text
+    assert "balear" in pagina.text
+
+    subtitols = client.get(f"/p/{projecte_id}/subtitols.vtt")
+    assert subtitols.status_code == 200
+    assert subtitols.headers["content-type"].startswith("text/vtt")
+    assert subtitols.text.startswith("WEBVTT")
+
+    qr = client.get(f"/p/{projecte_id}/qr.svg")
+    assert qr.status_code == 200
+    assert qr.headers["content-type"].startswith("image/svg+xml")
+
+    assert client.get(f"/p/{projecte_id}/fitxer-estrany").status_code == 404
