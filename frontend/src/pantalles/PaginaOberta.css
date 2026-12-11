@@ -372,4 +372,21 @@
   font-weight: 600;
   color: var(--color-text);
   margin: 0;
+
+/* Enllaç a la pàgina pública: només apareix quan el projecte ja s'ha publicat. */
+.pagina-oberta__enllac {
+  margin-left: auto;
+  margin-right: 12px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  text-decoration: underline;
+}
+
+.pagina-oberta__enllac:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 }

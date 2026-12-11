@@ -1,6 +1,10 @@
-/* Pantalla de publicar amb react-aria-components per accessibilitat. */
+/* Pantalla de publicar: tria de sortides, variant i veu del projecte obert.
+   Construeix el cos que espera POST /api/projectes/{id}/publica i continua cap a
+   la Pàgina Oberta. Si el backend encara no té la ruta, ho diu en català i deixa
+   seguir perquè la demo no es quedi aquí. */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Button } from 'react-aria-components'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import BarraPassos from '../components/BarraPassos/BarraPassos'
 import PublicarCap from '../components/PublicarCap/PublicarCap'
@@ -9,36 +13,116 @@ import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
 import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
+import { obtenirSegments, obtenirVeus, publicarProjecte } from '../api'
 import './Publicar.css'
+
+/* Cada casella del formulari es tradueix a les claus de `sortides` del contracte. */
+const SORTIDES_CONTRACTE = {
+  subtitols: ['srt', 'vtt'],
+  veu: ['audio'],
+  lectura_facil: ['lectura_facil'],
+}
 
 /**
  * Pantalla de publicació del projecte.
  * @param {Object} props
  * @param {Function} [props.enCanviaPantalla] — Callback per navegar
- * @param {Object} [props.projecte] — Objecte del projecte actual
+ * @param {Object} [props.projecte] — Projecte obert (el desa useProjecte)
+ * @param {Function} [props.enProjecteActualitzat] — Callback amb l'estat després de publicar
  */
-function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
+function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   const [provaOberta, setProvaOberta] = useState(false)
   const [variant, setVariant] = useState('central')
   const [veu, setVeu] = useState('veu-1')
+  const [veus, setVeus] = useState(null)
   const [sortides, setSortides] = useState({
-    subtítols: true,
+    subtitols: true,
     veu: true,
     lectura_facil: false,
-    video_vertical: false,
-    pagina_oberta: true,
   })
+  const [avis, setAvis] = useState(null)
+  const [publicant, setPublicant] = useState(false)
+  // Frases pendents de revisar: es desa amb el projecte al qual pertany.
+  const [dubtesDesats, setDubtesDesats] = useState({ projecteId: null, quants: null })
+
+  const projecteId = projecte?.id
+
+  /* Compta els segments amb dubte del projecte obert. */
+  useEffect(() => {
+    if (!projecteId) return undefined
+    let vigent = true
+    obtenirSegments(projecteId)
+      .then((segments) => {
+        if (!vigent) return
+        setDubtesDesats({
+          projecteId,
+          quants: segments.filter((segment) => segment.dubte).length,
+        })
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [projecteId])
+
+  const dubtes = dubtesDesats.projecteId === projecteId ? dubtesDesats.quants : null
+
+  /* Les veus són del backend (GET /api/veus). Mentre no hi siguin, el selector
+     fa servir les veus d'exemple i no es bloqueja res. */
+  useEffect(() => {
+    let vigent = true
+    obtenirVeus()
+      .then((llista) => {
+        if (vigent && Array.isArray(llista) && llista.length) setVeus(llista)
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [])
 
   const gestionaCanviaSortida = (id, checked) => {
     setSortides((prev) => ({ ...prev, [id]: checked }))
   }
 
-  const gestionaPublica = () => {
-    console.log('Publicant amb sortides:', sortides)
-    enCanviaPantalla?.('pagina_oberta')
+  const gestionaCanviVariant = (nouVariant) => {
+    setVariant(nouVariant)
+    // En canviar de variant, la veu passa a la primera que en tingui.
+    const primera = veus?.find((v) => v.variant === nouVariant)
+    if (primera) setVeu(primera.id)
+  }
+
+  const sortidesTriades = () =>
+    Object.entries(SORTIDES_CONTRACTE).flatMap(([casella, claus]) =>
+      sortides[casella] ? claus : [],
+    )
+
+  const gestionaPublica = async () => {
+    setAvis(null)
+    if (!projecteId) {
+      setAvis('No hi ha cap projecte obert. Torna a crear-lo des de Parla, Signa o Escriu.')
+      return
+    }
+    const triades = sortidesTriades()
+    if (triades.length === 0) {
+      setAvis('Tria almenys una sortida per publicar.')
+      return
+    }
+
+    setPublicant(true)
+    try {
+      await publicarProjecte(projecteId, { sortides: triades, variant, veu })
+      enProjecteActualitzat?.({ estat: 'publicat', variant, veu })
+      enCanviaPantalla?.('pagina_oberta')
+    } catch (error) {
+      setAvis(`No hem pogut publicar el projecte. ${error.message || ''}`.trim())
+    } finally {
+      setPublicant(false)
+    }
   }
 
   const gestionaProva = () => setProvaOberta(true)
+  const gestionaSegueixSensePublicar = () => enCanviaPantalla?.('pagina_oberta')
 
   return (
     <div className="publicar" data-tema="clar">
@@ -49,25 +133,47 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
         <BarraPassos pasActual="publica" />
 
         {/* Capçalera */}
-        <PublicarCap titol="Com vols arribar?" desc="Ja hem marcat el que funciona per a més gent. Pots canviar-ho." />
+        <PublicarCap
+          titol="Com vols arribar?"
+          desc={
+            projecte?.titol
+              ? `Projecte «${projecte.titol}». Ja hem marcat el que funciona per a més gent: pots canviar-ho.`
+              : 'Ja hem marcat el que funciona per a més gent. Pots canviar-ho.'
+          }
+        />
 
-        {/* Avís de dubtes pendents */}
-        <div className="publicar__avís" role="alert">
-          <span>⚠️</span>
-          <p>Queden 3 frases per revisar</p>
-          <p>Pots publicar igualment, però et recomanem revisar-les.</p>
-        </div>
+        {/* Avís de dubtes pendents (dels segments reals) */}
+        {dubtes > 0 && (
+          <div className="publicar__avís" role="alert">
+            <span>⚠️</span>
+            <p>
+              Queden {dubtes} {dubtes === 1 ? 'frase' : 'frases'} per revisar
+            </p>
+            <p>Pots publicar igualment, però et recomanem revisar-les.</p>
+          </div>
+        )}
+
+        {/* Error de publicació */}
+        {avis && (
+          <div className="publicar__avís" role="alert">
+            <span>⚠️</span>
+            <p>{avis}</p>
+            <Button className="publicar__segueix" onPress={gestionaSegueixSensePublicar}>
+              Vés a la Pàgina Oberta igualment
+            </Button>
+          </div>
+        )}
 
         {/* Llista de sortides */}
         <section className="publicar__sortides" aria-label="Sortides disponibles">
           <h2 className="sr-only">Tria quines sortides vols</h2>
 
           <SortidaCheckbox
-            id="subtítols"
+            id="subtitols"
             titol="Subtítols per a persones sordes"
             desc="Segueixen la norma UNE 153010: dues línies, ritme de lectura i sons entre claudàtors."
-            checked={sortides.subtítols}
-            onCheckedChange={(checked) => gestionaCanviaSortida('subtítols', checked)}
+            checked={sortides.subtitols}
+            onCheckedChange={(checked) => gestionaCanviaSortida('subtitols', checked)}
           />
 
           <SortidaCheckbox
@@ -86,13 +192,7 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
             onCheckedChange={(checked) => gestionaCanviaSortida('lectura_facil', checked)}
           />
 
-          <SortidaCheckbox
-            id="video_vertical"
-            titol="Vídeo vertical per a xarxes"
-            desc="Format 9:16 amb subtítols grans."
-            checked={sortides.video_vertical}
-            onCheckedChange={(checked) => gestionaCanviaSortida('video_vertical', checked)}
-          />
+          {/* El vídeo vertical (9:16) és F14 i queda fora de l'abast de la demo. */}
         </section>
 
         {/* Tria de variant i veu (F08) */}
@@ -101,7 +201,8 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
           <SelectorVeu
             variant={variant}
             veu={veu}
-            enCanviarVariant={setVariant}
+            veus={veus ?? undefined}
+            enCanviarVariant={gestionaCanviVariant}
             enCanviarVeu={setVeu}
           />
         </section>
@@ -110,7 +211,11 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
         <Informe />
 
         {/* Accions */}
-        <PublicarAccions enPremerProva={gestionaProva} enPremerPublica={gestionaPublica} />
+        <PublicarAccions
+          enPremerProva={gestionaProva}
+          enPremerPublica={gestionaPublica}
+          publicant={publicant}
+        />
       </main>
 
       {/* Diàleg "Prova-ho com…" */}

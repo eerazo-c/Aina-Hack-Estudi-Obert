@@ -3,17 +3,29 @@
    informació del projecte, transcripció/versió fàcil/àudio segons el mode,
    descàrregues i el dock "Com ho vols".
    Al producte final la genera el backend com a HTML estàtic (GET /p/{id});
-   aquí la reproduïm com a pantalla React per al demo. */
+   aquí la reproduïm com a pantalla React i, si hi ha projecte, n'ensenya les
+   dades reals (títol, transcripció dels segments i variant triada). */
 
-import { useState } from 'react'
-import { Button } from 'react-aria-components'
+import { useEffect, useState } from 'react'
+import { Button, Link } from 'react-aria-components'
 import Logo from '../components/Logo/Logo'
 import ReproductorVideo from '../components/ReproductorVideo/ReproductorVideo'
 import DockComHoVols from '../components/DockComHoVols/DockComHoVols'
 import DialogAvisError from '../components/DialogAvisError/DialogAvisError'
+import { obtenirSegments, urlPaginaOberta } from '../api'
 import './PaginaOberta.css'
 
-/* Textos d'exemple del projecte "Pa de pagès amb la Carla". */
+/* Nom del mode del projecte, per a la línia d'informació. */
+const NOMS_MODE = { parla: 'Parla', signa: 'Signa', escriu: 'Escriu' }
+
+/* Data de creació en format curt (o null si no es pot llegir). */
+function dataCurta(valor) {
+  if (!valor) return null
+  const data = new Date(valor)
+  return Number.isNaN(data.getTime()) ? null : data.toLocaleDateString('ca-ES')
+}
+
+/* Textos d'exemple mentre no hi ha segments (projecte d'exemple "Pa de pagès amb la Carla"). */
 const TRANSCRIPCIO =
   "Bon dia, sóc la Carla. Treballo al forn de Cal Puig, a Vic. Avui us ensenyo " +
   "com fem el pa de pagès. Primer barregem 1 kg de farina amb l'aigua. I ara la " +
@@ -54,17 +66,67 @@ function PaginaOberta({
     variant: 'Central',
   },
   teVideo = true,
-  enAvisarError,
 }) {
   const [mode, setMode] = useState('subtitols')
   const [avisObert, setAvisObert] = useState(false)
   const [avisEnviat, setAvisEnviat] = useState(null)
+
+  const projecteId = projecte?.id
+  const publicat = Boolean(projecteId && projecte.estat === 'publicat')
+
+  /* La transcripció surt dels segments reals del projecte. Es desa amb el
+     projecte al qual pertany per no ensenyar mai el text d'un altre. */
+  const [transcripcioDesada, setTranscripcioDesada] = useState({
+    projecteId: null,
+    text: null,
+  })
+
+  useEffect(() => {
+    if (!projecteId) return undefined
+    let vigent = true
+    obtenirSegments(projecteId)
+      .then((segments) => {
+        if (!vigent) return
+        const text = segments
+          .map((segment) => (segment.text || '').trim())
+          .filter(Boolean)
+          .join(' ')
+        setTranscripcioDesada({ projecteId, text: text || null })
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [projecteId])
+
+  const transcripcio =
+    transcripcioDesada.projecteId === projecteId ? transcripcioDesada.text : null
+
+  const textTranscripcio = transcripcio || TRANSCRIPCIO
+  // Línia d'informació: dades reals si hi ha projecte; si no, les de l'exemple.
+  const meta = projecte?.mode
+    ? [NOMS_MODE[projecte.mode] || projecte.mode, dataCurta(projecte.creat_el)]
+        .filter(Boolean)
+        .join(' · ')
+    : `${projecte.autor} · ${projecte.durada}`
+  const variant = projecte?.variant || 'Central'
+  const autor = projecte?.autor || "la persona que l'ha publicat"
 
   return (
     <div className="pagina-oberta" data-tema="clar">
       {/* Barra: logo + mida i contrast */}
       <header className="pagina-oberta__barra">
         <Logo />
+        {publicat && (
+          <Link
+            className="pagina-oberta__enllac"
+            href={urlPaginaOberta(projecteId)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Obre la pàgina pública
+          </Link>
+        )}
         <Button className="pagina-oberta__contrast" aria-label="Mida del text i contrast">
           Aa <span>Mida i contrast</span>
         </Button>
@@ -104,7 +166,7 @@ function PaginaOberta({
         <div className="pagina-oberta__capcalera">
           <h1 className="pagina-oberta__titol">{projecte.titol}</h1>
           <p className="pagina-oberta__meta">
-            {projecte.autor} · {projecte.durada}
+            {meta}
             {!teVideo ? ' · Sense vídeo' : ''}
           </p>
         </div>
@@ -112,14 +174,14 @@ function PaginaOberta({
         {/* Variant de la veu */}
         <div className="pagina-oberta__variant">
           <span className="pagina-oberta__variant-etiqueta">Variant de la veu</span>
-          <span className="pagina-oberta__variant-valor">{projecte.variant}</span>
+          <span className="pagina-oberta__variant-valor">{variant}</span>
         </div>
 
         {/* Marca IA + avís d'error */}
         <div className="pagina-oberta__marca-ia">
           <p>
             Subtítols, veu i versió fàcil fets amb IA i revisats per{' '}
-            {projecte.autor}. Si veus o sents alguna cosa que no està bé,
+            {autor}. Si veus o sents alguna cosa que no està bé,
             avisa-la: marcarem el moment del vídeo.
           </p>
           <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
@@ -131,7 +193,7 @@ function PaginaOberta({
         {avisEnviat && (
           <div className="pagina-oberta__avis-enviat" role="status">
             <p className="pagina-oberta__avis-enviat-titol">
-              Gràcies! Avís enviat a {projecte.autor}.
+              Gràcies! Avís enviat a {autor}.
             </p>
             <p className="pagina-oberta__avis-enviat-detall">
               Minut {avisEnviat.minut} · {avisEnviat.motiu}
@@ -148,7 +210,7 @@ function PaginaOberta({
             <h2 className="pagina-oberta__bloc-titol">
               {teVideo ? 'Transcripció' : 'Llegeix-ho'}
             </h2>
-            <p className="pagina-oberta__bloc-text">{TRANSCRIPCIO}</p>
+            <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
           </section>
         )}
 
@@ -168,7 +230,7 @@ function PaginaOberta({
               <span className="pagina-oberta__audio-temps">00:12 / 02:04</span>
             </div>
             {mode === 'escolta' && (
-              <p className="pagina-oberta__bloc-text">{TRANSCRIPCIO}</p>
+              <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
             )}
           </section>
         )}

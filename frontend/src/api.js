@@ -21,7 +21,8 @@ async function envia(ruta, { metode = 'GET', cos, esFormData = false } = {}) {
   const resposta = await fetch(`${BASE}${ruta}`, opcions)
 
   if (!resposta.ok) {
-    let missatge = `Error ${resposta.status}`
+    // El backend respon {"error": "..."} en català; si no hi és, missatge genèric.
+    let missatge = `No s'ha pogut completar la petició (error ${resposta.status}).`
     try {
       const dades = await resposta.json()
       if (dades && dades.error) missatge = dades.error
@@ -116,4 +117,11 @@ export function arreglarIndicador(projecteId, indicador) {
   return envia(`/api/projectes/${projecteId}/informe/${indicador}/arregla`, {
     metode: 'POST',
   })
+}
+
+/* --- Pàgina Oberta --- */
+
+/** URL pública del projecte: el backend la genera com a HTML estàtic a /p/{id}. */
+export function urlPaginaOberta(projecteId) {
+  return `${BASE}/p/${projecteId}`
 }

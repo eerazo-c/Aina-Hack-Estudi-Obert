@@ -20,7 +20,7 @@ function App() {
   const [pantalla, setPantalla] = useState('portada')
   // El projecte obert es conserva entre pantalles: Parla o Signa hi desen el
   // projecte que crea l'API i Publicar el torna a llegir per publicar-lo.
-  const { projecte, desaProjecte } = useProjecte()
+  const { projecte, desaProjecte, actualitzaProjecte } = useProjecte()
 
   const gestionaCanviPantalla = (novaPantalla, nouProjecte) => {
     if (nouProjecte) desaProjecte(nouProjecte)
@@ -134,6 +134,7 @@ function App() {
         <Publicar
           enCanviaPantalla={gestionaCanviPantalla}
           projecte={projecte}
+          enProjecteActualitzat={actualitzaProjecte}
         />
       )}
       {pantalla === 'pagina_oberta' && (
