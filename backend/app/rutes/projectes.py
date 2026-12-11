@@ -21,7 +21,9 @@ from app.dades import (
 )
 from app.processos.parla import obtenir_segments_prova
 from app.processos.signa import text_de_glosa
+from app.sortides import TIPUS_PERMESOS
 from app.treballador import obtenir_cua, processar_projecte
+from app.treballador import publicar_projecte as encuar_publicacio
 
 enrutador = APIRouter(prefix="/api/projectes", tags=["projectes"])
 
@@ -30,6 +32,8 @@ MISSATGES_ESTAT = {
     "encuat": (0, 2, "En cua per processar"),
     "processant": (1, 2, "Processant el fitxer"),
     "llest": (2, 2, "Processament completat"),
+    "publicant": (2, 3, "Publicant les sortides"),
+    "publicat": (3, 3, "Projecte publicat"),
 }
 
 
@@ -80,6 +84,14 @@ class PeticioTriarSigne(BaseModel):
     """Glosa triada per a un signe dubtós."""
 
     triat: str = Field(..., min_length=1)
+
+
+class PeticioPublicar(BaseModel):
+    """Sortides i veu triades per publicar el projecte."""
+
+    sortides: list[str] = Field(default_factory=list)
+    variant: str | None = None
+    veu: str | None = None
 
 
 def _obtenir_projecte_o_404(bd: Session, projecte_id: str) -> Projecte:
@@ -317,4 +329,55 @@ def triar_signe(
     bd.commit()
     bd.refresh(signe)
     return signe_a_diccionari(signe)
+
+
+@enrutador.post(
+    "/{projecte_id}/publica",
+    response_model=RespostaPujada,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def publicar(
+    projecte_id: str,
+    peticio: PeticioPublicar,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Encuara la generació de les sortides i de la Pàgina Oberta (respon 202)."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+
+    tipus = list(dict.fromkeys(peticio.sortides))
+    if not tipus:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cal triar almenys una sortida per publicar.",
+        )
+    desconegudes = sorted(set(tipus) - set(TIPUS_PERMESOS))
+    if desconegudes:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Sortides no vàlides: {', '.join(desconegudes)}.",
+        )
+
+    if not _segments_desats(bd, projecte_id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El projecte encara no té segments per publicar.",
+        )
+
+    projecte.estat = "publicant"
+    projecte.missatge_error = None
+    bd.commit()
+
+    try:
+        cua = obtenir_cua()
+        cua.enqueue(encuar_publicacio, projecte.id, tipus, peticio.variant, peticio.veu)
+    except Exception as error:
+        projecte.estat = "error"
+        projecte.missatge_error = "No s'ha pogut encuar la publicació a Redis."
+        bd.commit()
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="No s'ha pogut encuar la publicació del projecte.",
+        ) from error
+
+    return RespostaPujada(estat="processant")
 
