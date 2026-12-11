@@ -1,0 +1,11 @@
+/* Contenedor principal de la pantalla Projectes. */
+.projectes {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
+
+.projectes main {
+  flex: 1;
+}

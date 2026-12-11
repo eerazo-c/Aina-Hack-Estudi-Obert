@@ -1,25 +1,46 @@
-/* App principal: carrega la Pantalla Portada (Landing).
-   Aquí es pot afegir navegació amb react-router quan calgui. */
+/* App principal: gestiona la navegació entre pantalles (Portada → Projectes). */
 
+import { useState } from 'react'
 import Portada from './pantalles/Portada'
+import Projectes from './pantalles/Projectes'
 import './App.css'
 
 function App() {
-  const gestionaEndavant = () => {
-    // Més endavant: navegar a /projectes
-    console.log('Endavant → anar a projectes')
+  const [pantalla, setPantalla] = useState('portada')
+
+  const gestionaCanviPantalla = (novaPantalla) => {
+    setPantalla(novaPantalla)
   }
 
-  const gestionaReprodueix = () => {
-    // Més endavant: obrir un vídeo demo
-    console.log('Reprodueix → obrir vídeo demo')
+  const gestionaEndavant = () => {
+    setPantalla('projectes')
+  }
+
+  const gestionaSeleccionarProjecte = (titol) => {
+    console.log(`Projecte seleccionat: ${titol}`)
+  }
+
+  const gestionaNovaProjecte = () => {
+    console.log('Nova projecte → obrir modal de creació')
   }
 
   return (
-    <Portada
-      enPremerEndavant={gestionaEndavant}
-      enPremerReprodueix={gestionaReprodueix}
-    />
+    <>
+      {pantalla === 'portada' && (
+        <Portada
+          enCanviarPantalla={gestionaCanviPantalla}
+          enPremerEndavant={gestionaEndavant}
+          enPremerReprodueix={gestionaEndavant}
+        />
+      )}
+      {pantalla === 'projectes' && (
+        <Projectes
+          enCanviarPantalla={gestionaCanviPantalla}
+          enSeleccionarProjecte={gestionaSeleccionarProjecte}
+          enNovaProjecte={gestionaNovaProjecte}
+        />
+      )}
+    </>
   )
 }
 
