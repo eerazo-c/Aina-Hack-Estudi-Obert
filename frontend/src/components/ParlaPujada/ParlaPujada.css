@@ -17,6 +17,22 @@
   background: var(--color-fons);
 }
 
+/* Input de fitxer amagat */
+.parla-pujada__input-amagat {
+  display: none;
+}
+
+/* Label del fitxer (wraps the Button) */
+.parla-pujada__fitxer-label {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.parla-pujada__fitxer-label:hover .boto {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
 .parla-pujada__circ {
   width: 120px;
   height: 120px;

@@ -1,6 +1,8 @@
-/* Pantalla de gravació amb la càmera: vídeo en directe + controls + temporitzador. */
+/* Pantalla de gravació amb la càmera, adaptada a react-aria-components.
+   Accessible amb controls de vídeo per a lectors de pantalla. */
 
 import { useState, useCallback, useRef } from 'react'
+import { Button } from 'react-aria-components'
 import './ParlaGravacio.css'
 
 /**
@@ -131,48 +133,48 @@ function ParlaGravacio({ enEnvia, enTorna }) {
       {/* Controls */}
       <div className="parla-gravacio__controls" role="toolbar" aria-label="Controls de gravació">
         {!enregistrant && !gravacio && (
-          <button
+          <Button
             className="parla-gravacio__control parla-gravacio__control--enregistra"
-            onClick={gestionaInicia}
+            onPress={gestionaInicia}
             aria-label="Inicia la gravació"
           >
             {'●'}
-          </button>
+          </Button>
         )}
         {enregistrant && (
           <>
-            <button
+            <Button
               className="parla-gravacio__control"
-              onClick={gestionaTorna}
+              onPress={gestionaTorna}
               aria-label="Atura i torna"
             >
               ⏹
-            </button>
-            <button
+            </Button>
+            <Button
               className="parla-gravacio__control parla-gravacio__control--enregistra"
-              onClick={gestionaAtura}
+              onPress={gestionaAtura}
               aria-label="Atura la gravació"
             >
               ■
-            </button>
+            </Button>
           </>
         )}
         {gravacio && (
           <>
-            <button
+            <Button
               className="parla-gravacio__control"
-              onClick={gestionaTorna}
+              onPress={gestionaTorna}
               aria-label="Torna a gravar"
             >
               ↺
-            </button>
-            <button
+            </Button>
+            <Button
               className="parla-gravacio__control parla-gravacio__control--enregistra"
-              onClick={gestionaEnvia}
+              onPress={gestionaEnvia}
               aria-label="Envia la gravació"
             >
               →
-            </button>
+            </Button>
           </>
         )}
       </div>

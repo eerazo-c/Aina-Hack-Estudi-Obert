@@ -66,6 +66,7 @@
 
 .parla-gravacio__control:focus-visible {
   box-shadow: var(--anell-focus);
+  outline: none;
 }
 
 .parla-gravacio__control--enregistra {
@@ -80,6 +81,12 @@
 .parla-gravacio__control--enregistra:hover {
   background: #e04a2a;
   border-color: #e04a2a;
+  transform: scale(1.05);
+}
+
+.parla-gravacio__control--enregistra:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
 }
 
 /* Temporitzador */

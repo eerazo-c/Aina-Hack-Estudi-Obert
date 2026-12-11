@@ -68,16 +68,23 @@
   border: 1px solid var(--color-vora);
   border-radius: var(--radi-s);
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .parla-editor__frase:hover {
   border-color: var(--color-text-secundari);
+  background: var(--color-fons);
+}
+
+.parla-editor__frase:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
 }
 
 .parla-editor__frase--activa {
   border-color: var(--color-parla);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-parla) 30%, transparent);
+  background: var(--color-superficie);
 }
 
 .parla-editor__frase__temps {
@@ -104,7 +111,79 @@
 }
 
 /* Editable */
-.parla-editor__input {
+/* Botons de la partitura */
+.parla-editor__botó__desa {
+  padding: 12px 24px;
+  border-radius: 20px 0 20px 20px;
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.parla-editor__botó__desa:hover {
+  background: #e04a2a;
+  transform: translateY(-2px);
+}
+
+.parla-editor__botó__desa:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+.parla-editor__botó__publica {
+  padding: 12px 24px;
+  border-radius: 20px 0 20px 20px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 600;
+  border: 2px solid var(--color-vora);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.parla-editor__botó__publica:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+  transform: translateY(-2px);
+}
+
+.parla-editor__botó__publica:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+/* Botó del vídeo */
+.parla-editor__video__control {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.parla-editor__video__control:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+}
+
+.parla-editor__video__control:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+/* Input de text editable */
+.parla-editor__input input {
   width: 100%;
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-m);
@@ -118,7 +197,7 @@
   transition: border-color 0.2s;
 }
 
-.parla-editor__input:focus {
+.parla-editor__input input:focus {
   outline: none;
   border-color: var(--color-parla);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-parla) 30%, transparent);

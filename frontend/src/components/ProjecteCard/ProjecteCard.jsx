@@ -1,5 +1,6 @@
-/* Targeta d'un projecte individual: mode + títol + estat + data. */
+/* Targeta d'un projecte individual: mode + títol + estat + data, adaptada a react-aria-components. */
 
+import { Button } from 'react-aria-components'
 import './ProjecteCard.css'
 
 /* Icones de mode (SVG inline, estil Lucide) */
@@ -67,9 +68,9 @@ function ProjecteCard({ projecte, enSeleccionar }) {
   }
 
   return (
-    <button
+    <Button
       className="projecte-card"
-      onClick={() => enSeleccionar?.(projecte)}
+      onPress={() => enSeleccionar?.(projecte)}
       aria-label={`Obrir projecte "${projecte.titol}"`}
     >
       {/* Icona del mode */}
@@ -89,7 +90,7 @@ function ProjecteCard({ projecte, enSeleccionar }) {
       <time className="projecte-card__data" dateTime={projecte.data}>
         {projecte.data}
       </time>
-    </button>
+    </Button>
   )
 }
 

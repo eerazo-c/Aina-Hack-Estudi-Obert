@@ -1,15 +1,25 @@
-/* Botó "Nova projecte" amb contorn puntejat. */
+/* Botó "Nova projecte" amb contorn puntejat, adaptat a react-aria-components. */
 
+import { Button } from 'react-aria-components'
 import './BotoNova.css'
 
+/**
+ * Botó "Nova projecte" amb react-aria per accessibilitat.
+ * @param {Object} props
+ * @param {Function} [props.enPremer] — Callback quan es prem
+ */
 function BotoNova({ enPremer }) {
   return (
-    <button className="boto-nova" onClick={enPremer}>
+    <Button
+      className="boto-nova"
+      onPress={enPremer}
+      aria-label="Crear un nou projecte"
+    >
       <span className="boto-nova__icona" aria-hidden="true">
         +
       </span>
       Nova projecte
-    </button>
+    </Button>
   )
 }
 

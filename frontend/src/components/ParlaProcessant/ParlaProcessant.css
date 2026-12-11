@@ -99,16 +99,21 @@
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-m);
   color: var(--color-text-secundari);
-  background: none;
+  background: var(--color-fons);
   border: 1px solid var(--color-vora);
   border-radius: var(--radi-s);
   padding: var(--espai-2) var(--espai-4);
   cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
   margin-top: var(--espai-4);
 }
 
 .parla-processant__cancela:hover {
   border-color: var(--color-text-secundari);
   color: var(--color-text);
+  background: var(--color-superficie);
+}
+
+.parla-processant__cancela:focus-visible {
+  box-shadow: var(--anell-focus);
 }

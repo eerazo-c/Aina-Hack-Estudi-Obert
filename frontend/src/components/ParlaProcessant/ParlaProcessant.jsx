@@ -1,6 +1,7 @@
-/* Pantalla de processament: animació + missatge + passos en curs. */
+/* Pantalla de processament: animació + missatge + passos en curs, adaptada a react-aria-components. */
 
 import { useState, useEffect } from 'react'
+import { Button } from 'react-aria-components'
 import './ParlaProcessant.css'
 
 /**
@@ -72,9 +73,9 @@ function ParlaProcessant({ onCompletat, onCancela }) {
       </div>
 
       {/* Botó cancel·la */}
-      <button className="parla-processant__cancela" onClick={onCancela}>
+      <Button className="parla-processant__cancela" onPress={onCancela}>
         Cancel·la
-      </button>
+      </Button>
       <p style={{ fontSize: '15px', color: 'var(--color-text-secundari)', margin: '0' }}>
         El que ja està fet es desa.
       </p>

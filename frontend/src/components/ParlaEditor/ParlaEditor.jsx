@@ -1,6 +1,8 @@
-/* Editor de subtítols: vídeo a l'esquerra, frases a la dreta, edició inline. */
+/* Editor de subtítols, adaptat a react-aria-components.
+   Accessible amb camp de text i botons per a lectors de pantalla. */
 
 import { useState } from 'react'
+import { Button, TextField } from 'react-aria-components'
 import './ParlaEditor.css'
 
 /* Dades d'exemple de subtítols (del Figma: "Aquesta frase arriba així · 00:09") */
@@ -57,25 +59,15 @@ function ParlaEditor({ onDesa, onPublicar, frases = FRASES_EXEMPLE }) {
             marginTop: '16px',
             alignItems: 'center',
           }}
+          role="toolbar"
+          aria-label="Controls del vídeo"
         >
-          <button
-            style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              border: '2px solid var(--color-vora)',
-              background: 'var(--color-fons)',
-              color: 'var(--color-text)',
-              fontSize: '20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
+          <Button
+            className="parla-editor__video__control"
             aria-label="Reprodueix"
           >
             ▶
-          </button>
+          </Button>
           <span style={{ fontFamily: 'var(--font-cos)', fontSize: '15px', color: 'var(--color-text-secundari)' }}>
             00:00 / 02:04
           </span>
@@ -96,16 +88,26 @@ function ParlaEditor({ onDesa, onPublicar, frases = FRASES_EXEMPLE }) {
           <div
             key={frase.id}
             className={`parla-editor__frase ${fraseActiva === frase.id ? 'parla-editor__frase--activa' : ''}`}
+            role="button"
+            tabIndex={0}
             onClick={() => gestionaSeleccionaFrase(frase.id)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                gestionaSeleccionaFrase(frase.id)
+              }
+            }}
+            aria-label={fraseActiva === frase.id ? `Editant frase ${frase.inici.toFixed(1)}` : `Selecciona frase ${frase.inici.toFixed(1)}`}
+            aria-pressed={fraseActiva === frase.id}
           >
             <div className="parla-editor__frase__temps">
               {formataTemp(frase.inici)} · {formataTemp(frase.fi)}
             </div>
             {fraseActiva === frase.id ? (
-              <textarea
+              <TextField
                 className="parla-editor__input"
                 value={frase.text}
-                onChange={(e) => gestionaCanviaText(frase.id, e.target.value)}
+                onChange={(nouText) => gestionaCanviaText(frase.id, nouText)}
                 aria-label={`Edita el text de la frase ${frase.inici.toFixed(1)}`}
               />
             ) : (
@@ -121,38 +123,18 @@ function ParlaEditor({ onDesa, onPublicar, frases = FRASES_EXEMPLE }) {
 
         {/* Botons d'acció */}
         <div style={{ display: 'flex', gap: '16px', marginTop: '24px', flexWrap: 'wrap' }}>
-          <button
-            onClick={onDesa}
-            style={{
-              padding: '12px 24px',
-              borderRadius: '20px 0 20px 20px',
-              background: 'var(--color-parla)',
-              color: 'var(--color-sobre-parla)',
-              fontFamily: 'var(--font-cos)',
-              fontSize: '17px',
-              fontWeight: 600,
-              border: 'none',
-              cursor: 'pointer',
-            }}
+          <Button
+            onPress={onDesa}
+            className="parla-editor__botó__desa"
           >
             Desa els canvis
-          </button>
-          <button
-            onClick={onPublicar}
-            style={{
-              padding: '12px 24px',
-              borderRadius: '20px 0 20px 20px',
-              background: 'var(--color-fons)',
-              color: 'var(--color-text)',
-              fontFamily: 'var(--font-cos)',
-              fontSize: '17px',
-              fontWeight: 600,
-              border: '2px solid var(--color-vora)',
-              cursor: 'pointer',
-            }}
+          </Button>
+          <Button
+            onPress={onPublicar}
+            className="parla-editor__botó__publica"
           >
             Publica directament
-          </button>
+          </Button>
         </div>
       </div>
     </div>
