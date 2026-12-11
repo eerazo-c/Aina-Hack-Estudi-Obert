@@ -1,0 +1,88 @@
+/* Barra superior fixa a la part alta de la pàgina.
+   Conté el logo, navegació i accions principals. */
+.barra-superior {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px var(--espai-8) 22px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--color-fons);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.barra-superior__esquerra {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+}
+
+.barra-superior__dreta {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+}
+
+/* Illa de navegació: conté els enllaços */
+.barra-superior__illa {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.barra-superior__illa:hover,
+.barra-superior__illa[aria-selected='true'] {
+  background: var(--color-fons);
+  color: var(--color-text);
+}
+
+.barra-superior__illa--actiu {
+  color: var(--color-text);
+  background: var(--color-fons);
+}
+
+/* Enllaços de navegació */
+.barra-superior__enllaç {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.barra-superior__enllaç:hover {
+  background: var(--color-superficie);
+  color: var(--color-text);
+}
+
+/* Responsiu: a mòbil, només logo */
+@media (max-width: 768px) {
+  .barra-superior__dreta {
+    display: none;
+  }
+
+  .barra-superior__illa {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}

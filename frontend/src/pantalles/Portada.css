@@ -1,0 +1,12 @@
+/* Contenedor principal de la Portada. */
+.portada {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
+
+/* Main ocupa l'espai restant per empujar el footer */
+.portada main {
+  flex: 1;
+}

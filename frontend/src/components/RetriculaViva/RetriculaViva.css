@@ -1,0 +1,79 @@
+/* Retícula viva: quadrats i quarts de cercle animats.
+   Decoratiu: mai essencial per a la comprensió. */
+.retacula-viva {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  opacity: 0.4;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Mòdul quadrat */
+.retacula-viva__mòdul {
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  border: 2px solid var(--color-vora);
+  background: var(--color-superficie);
+  opacity: 0.3;
+  animation: pulsar 4s ease-in-out infinite;
+}
+
+/* Mòdul quart (quart de cercle) */
+.retacula-viva__quart {
+  width: 96px;
+  height: 96px;
+  border-radius: 0 28px 28px 0;
+  border-left: 2px solid var(--color-vora);
+  border-top: 2px solid var(--color-vora);
+  border-bottom: 2px solid var(--color-vora);
+  background: var(--color-superficie);
+  opacity: 0.3;
+  animation: pulsar 4s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+/* Mòdul corall (variació de color) */
+.retacula-viva__mòdul--parla {
+  border-color: var(--color-parla);
+  background: color-mix(in srgb, var(--color-parla) 15%, transparent);
+  opacity: 0.2;
+}
+
+/* Mòdul blau */
+.retacula-viva__mòdul--signa {
+  border-color: var(--color-signa);
+  background: color-mix(in srgb, var(--color-signa) 15%, transparent);
+  opacity: 0.2;
+}
+
+/* Mòdul menta */
+.retacula-viva__mòdul--escriu {
+  border-color: var(--color-escriu);
+  background: color-mix(in srgb, var(--color-escriu) 15%, transparent);
+  opacity: 0.2;
+}
+
+@keyframes pulsar {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.05);
+  }
+}
+
+/* Responsiu: amagar a mòbil */
+@media (max-width: 768px) {
+  .retacula-viva {
+    display: none;
+  }
+}
