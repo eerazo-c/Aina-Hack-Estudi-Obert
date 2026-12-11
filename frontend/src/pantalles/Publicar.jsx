@@ -5,6 +5,7 @@ import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import BarraPassos from '../components/BarraPassos/BarraPassos'
 import PublicarCap from '../components/PublicarCap/PublicarCap'
 import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
+import Informe from '../components/Informe/Informe'
 import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
 import './Publicar.css'
 
@@ -90,6 +91,9 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
             onCheckedChange={(checked) => gestionaCanviaSortida('video_vertical', checked)}
           />
         </section>
+
+        {/* Informe d'accessibilitat */}
+        <Informe />
 
         {/* Accions */}
         <PublicarAccions enPremerProva={gestionaProva} enPremerPublica={gestionaPublica} />
