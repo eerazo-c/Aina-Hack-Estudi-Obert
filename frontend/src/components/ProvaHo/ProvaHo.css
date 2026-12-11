@@ -179,4 +179,13 @@
   font-size: 15px;
   color: var(--color-text-secundari);
   margin: 0;
+
+/* Diverses línies de subtítol reals, una sota l'altra dins del vídeo. */
+.prova-ho__subtitols {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
 }

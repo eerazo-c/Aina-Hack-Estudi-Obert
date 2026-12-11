@@ -42,21 +42,26 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   })
   const [avis, setAvis] = useState(null)
   const [publicant, setPublicant] = useState(false)
-  // Frases pendents de revisar: es desa amb el projecte al qual pertany.
-  const [dubtesDesats, setDubtesDesats] = useState({ projecteId: null, quants: null })
+  // Dubtes i textos reals del projecte, desats amb el projecte al qual pertanyen.
+  const [segmentsDesats, setSegmentsDesats] = useState({
+    projecteId: null,
+    quants: null,
+    frases: [],
+  })
 
   const projecteId = projecte?.id
 
-  /* Compta els segments amb dubte del projecte obert. */
+  /* Compta els segments amb dubte i guarda els textos per a «Prova-ho com». */
   useEffect(() => {
     if (!projecteId) return undefined
     let vigent = true
     obtenirSegments(projecteId)
       .then((segments) => {
         if (!vigent) return
-        setDubtesDesats({
+        setSegmentsDesats({
           projecteId,
           quants: segments.filter((segment) => segment.dubte).length,
+          frases: segments.map((segment) => (segment.text || '').trim()).filter(Boolean),
         })
       })
       .catch(() => {})
@@ -65,7 +70,8 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     }
   }, [projecteId])
 
-  const dubtes = dubtesDesats.projecteId === projecteId ? dubtesDesats.quants : null
+  const dubtes = segmentsDesats.projecteId === projecteId ? segmentsDesats.quants : null
+  const frases = segmentsDesats.projecteId === projecteId ? segmentsDesats.frases : []
 
   /* Les veus són del backend (GET /api/veus). Mentre no hi siguin, el selector
      fa servir les veus d'exemple i no es bloqueja res. */
@@ -219,7 +225,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
       </main>
 
       {/* Diàleg "Prova-ho com…" */}
-      <ProvaHo obert={provaOberta} enTancar={() => setProvaOberta(false)} />
+      <ProvaHo obert={provaOberta} enTancar={() => setProvaOberta(false)} frases={frases} />
     </div>
   )
 }
