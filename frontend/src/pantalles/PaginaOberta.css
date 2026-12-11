@@ -241,6 +241,29 @@
   margin: var(--espai-3) 0 0;
 }
 
+/* Confirmació d'avís enviat */
+.pagina-oberta__avis-enviat {
+  padding: var(--espai-3) var(--espai-4);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-escriu) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-escriu) 45%, transparent);
+}
+
+.pagina-oberta__avis-enviat-titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 2px;
+}
+
+.pagina-oberta__avis-enviat-detall {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
 /* Dock fix a baix */
 .pagina-oberta__dock {
   position: sticky;

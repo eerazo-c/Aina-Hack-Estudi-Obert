@@ -10,6 +10,7 @@ import { Button } from 'react-aria-components'
 import Logo from '../components/Logo/Logo'
 import ReproductorVideo from '../components/ReproductorVideo/ReproductorVideo'
 import DockComHoVols from '../components/DockComHoVols/DockComHoVols'
+import DialogAvisError from '../components/DialogAvisError/DialogAvisError'
 import './PaginaOberta.css'
 
 /* Textos d'exemple del projecte "Pa de pagès amb la Carla". */
@@ -55,6 +56,8 @@ function PaginaOberta({
   enAvisarError,
 }) {
   const [mode, setMode] = useState('subtitols')
+  const [avisObert, setAvisObert] = useState(false)
+  const [avisEnviat, setAvisEnviat] = useState(null)
 
   return (
     <div className="pagina-oberta" data-tema="clar">
@@ -91,10 +94,22 @@ function PaginaOberta({
             {projecte.autor}. Si veus o sents alguna cosa que no està bé,
             avisa-la: marcarem el moment del vídeo.
           </p>
-          <Button className="pagina-oberta__avisar" onPress={enAvisarError}>
+          <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
             Avisa d'un error
           </Button>
         </div>
+
+        {/* Confirmació d'avís enviat */}
+        {avisEnviat && (
+          <div className="pagina-oberta__avis-enviat" role="status">
+            <p className="pagina-oberta__avis-enviat-titol">
+              Gràcies! Avís enviat a {projecte.autor}.
+            </p>
+            <p className="pagina-oberta__avis-enviat-detall">
+              Minut {avisEnviat.minut} · {avisEnviat.motiu}
+            </p>
+          </div>
+        )}
 
         {/* Bloc segons el mode triat */}
         {mode === 'subtitols' && (
@@ -157,6 +172,15 @@ function PaginaOberta({
       <div className="pagina-oberta__dock">
         <DockComHoVols mode={mode} enCanviarMode={setMode} />
       </div>
+
+      {/* Diàleg "Avisa d'un error" */}
+      <DialogAvisError
+        obert={avisObert}
+        minut="00:09"
+        frase="Avui us ensenyo com fem el pa de pagès."
+        enCancelar={() => setAvisObert(false)}
+        enEnviar={(avis) => setAvisEnviat(avis)}
+      />
     </div>
   )
 }
