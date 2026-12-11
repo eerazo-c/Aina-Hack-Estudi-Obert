@@ -10,7 +10,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 async function cridar(metode, ruta, cos) {
   const opcions = {
     metode,
-    capcases: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   };
   if (cos) {
     opcions.cos = JSON.stringify(cos);

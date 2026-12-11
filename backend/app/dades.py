@@ -15,7 +15,7 @@ def _conn():
     return conn
 
 
-def _carpeta_projecte(id_projecte):
+def carpeta_projecte(id_projecte):
     carpeta = REPO_RACI / "dades" / "projectes" / id_projecte
     carpeta.mkdir(parents=True, exist_ok=True)
     return carpeta
@@ -81,8 +81,8 @@ def llistar_projectes():
 
 def crear_projecte(id_projecte, mode, titol):
     from datetime import datetime, timezone
-    ruta_origen = str(_carpeta_projecte(id_projecte) / "origen")
-    _carpeta_projecte(id_projecte)
+    ruta_origen = str(carpeta_projecte(id_projecte) / "origen")
+    carpeta_projecte(id_projecte)
     conn = _conn()
     try:
         conn.execute(
@@ -117,8 +117,8 @@ def crear_segment(id_projecte, ordre, inici, fi, text, dubte=None):
     conn = _conn()
     try:
         cursor = conn.execute(
-            "INSERT INTO segments (projecte_id, ordre, inici, fi, text, dubte, editat) VALUES (?,?,?,?,?, ?)",
-            (id_projecte, ordre, inici, fi, text, dubte),
+            "INSERT INTO segments (projecte_id, ordre, inici, fi, text, dubte, editat) VALUES (?,?,?,?,?,?,?)",
+            (id_projecte, ordre, inici, fi, text, dubte, 0),
         )
         conn.commit()
         return obtenir_segment(cursor.lastrowid)
