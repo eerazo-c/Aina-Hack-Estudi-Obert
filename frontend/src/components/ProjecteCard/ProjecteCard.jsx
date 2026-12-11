@@ -38,13 +38,10 @@ function IconaEscriu() {
 /**
  * Targeta d'un projecte individual.
  * @param {Object} props
- * @param {string} props.titol — Títol del projecte
- * @param {string} props.mode — 'parla' | 'signa' | 'escriu'
- * @param {string} [props.estat='esborrany'] — 'correcte' | 'revisar' | 'esborrany'
- * @param {string} props.data — Data de creació (format curt)
- * @param {Function} [props.enSeleccionar] — Callback quan es selecciona
+ * @param {Object} props.projecte — Objecte sencer del projecte { id, titol, mode, estat, data }
+ * @param {Function} [props.enSeleccionar] — Callback quan es selecciona: (projecte) => void
  */
-function ProjecteCard({ titol, mode, estat = 'esborrany', data, enSeleccionar }) {
+function ProjecteCard({ projecte, enSeleccionar }) {
   const modeIcons = {
     parla: <IconaParla />,
     signa: <IconaSigna />,
@@ -72,25 +69,25 @@ function ProjecteCard({ titol, mode, estat = 'esborrany', data, enSeleccionar })
   return (
     <button
       className="projecte-card"
-      onClick={() => enSeleccionar?.(titol)}
-      aria-label={`Obrir projecte "${titol}"`}
+      onClick={() => enSeleccionar?.(projecte)}
+      aria-label={`Obrir projecte "${projecte.titol}"`}
     >
       {/* Icona del mode */}
-      <div className={`projecte-card__mode ${modeClasses[mode]}`} aria-hidden="true">
-        {modeIcons[mode]}
+      <div className={`projecte-card__mode ${modeClasses[projecte.mode]}`} aria-hidden="true">
+        {modeIcons[projecte.mode]}
       </div>
 
       {/* Contingut */}
       <div className="projecte-card__cos">
-        <h3 className="projecte-card__titol">{titol}</h3>
-        <span className={`projecte-card__estat ${estatClasses[estat]}`}>
-          {estatLabels[estat]}
+        <h3 className="projecte-card__titol">{projecte.titol}</h3>
+        <span className={`projecte-card__estat ${estatClasses[projecte.estat]}`}>
+          {estatLabels[projecte.estat]}
         </span>
       </div>
 
       {/* Data */}
-      <time className="projecte-card__data" dateTime={data}>
-        {data}
+      <time className="projecte-card__data" dateTime={projecte.data}>
+        {projecte.data}
       </time>
     </button>
   )

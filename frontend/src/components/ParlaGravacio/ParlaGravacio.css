@@ -1,0 +1,102 @@
+/* Pantalla de gravació: visualització de la càmera + controls (inici, pausa, atura). */
+.parla-gravacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espai-6);
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.parla-gravacio__video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--primitiu-tinta);
+  border-radius: var(--radi-m);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.parla-gravacio__video--placeholder {
+  color: var(--primitiu-boira);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espai-4);
+}
+
+.parla-gravacio__video--icona {
+  font-size: 64px;
+  opacity: 0.5;
+}
+
+/* Controls de gravació */
+.parla-gravacio__controls {
+  display: flex;
+  gap: var(--espai-4);
+  justify-content: center;
+  align-items: center;
+}
+
+.parla-gravacio__control {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.parla-gravacio__control:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+}
+
+.parla-gravacio__control:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+.parla-gravacio__control--enregistra {
+  width: 64px;
+  height: 64px;
+  background: var(--color-parla);
+  border-color: var(--color-parla);
+  color: var(--color-sobre-parla);
+  font-size: 28px;
+}
+
+.parla-gravacio__control--enregistra:hover {
+  background: #e04a2a;
+  border-color: #e04a2a;
+}
+
+/* Temporitzador */
+.parla-gravacio__temporitzador {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-l);
+  font-weight: 600;
+  color: var(--color-parla);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nota */
+.parla-gravacio__nota {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+  text-align: center;
+  max-width: 500px;
+  line-height: 1.4;
+}

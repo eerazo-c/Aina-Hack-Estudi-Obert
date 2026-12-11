@@ -8,7 +8,7 @@ import './LlistaProjectes.css'
  * Llista de projectes existents + botó per crear-ne un de nou.
  * @param {Object} props
  * @param {Array} [props.projectes] — Array de projectes per mostrar
- * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte
+ * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte (projecte) => void
  * @param {Function} [props.enNova] — Callback del botó "Nova projecte"
  */
 function LlistaProjectes({
@@ -33,10 +33,7 @@ function LlistaProjectes({
           projectes.map((projecte) => (
             <ProjecteCard
               key={projecte.id}
-              titol={projecte.titol}
-              mode={projecte.mode}
-              estat={projecte.estat}
-              data={projecte.data}
+              projecte={projecte}
               enSeleccionar={enSeleccionar}
             />
           ))

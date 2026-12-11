@@ -1,0 +1,17 @@
+/* Contenedor principal de la pantalla Parla. */
+.pantalla-parla {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
+
+.pantalla-parla main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-8);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--espai-8) var(--espai-4);
+}

@@ -1,0 +1,68 @@
+/* Zona de pujada d'àudio/vídeo: drag & drop + botons.
+   Estil: cercle puntejat central, botons "Tria un fitxer" i "Grava amb la càmera". */
+.parla-pujada {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espai-6);
+  padding: var(--espai-8);
+  background: var(--color-superficie);
+  border-radius: var(--radi-m);
+  border: 2px dashed var(--color-vora);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.parla-pujada:hover {
+  border-color: var(--color-text-secundari);
+  background: var(--color-fons);
+}
+
+.parla-pujada__circ {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px dashed var(--color-vora);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-fons);
+}
+
+.parla-pujada__circ--icona {
+  font-size: 48px;
+  color: var(--color-text-secundari);
+}
+
+.parla-pujada__titol {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-titol-1);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.parla-pujada__o {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 400;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.parla-pujada__accions {
+  display: flex;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.parla-pujada__nota {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  font-weight: 400;
+  color: var(--color-text-secundari);
+  text-align: center;
+  margin: 0;
+  max-width: 500px;
+  line-height: 1.4;
+}

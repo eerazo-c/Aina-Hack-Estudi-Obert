@@ -1,0 +1,46 @@
+/* Secció "Què passarà": 3 passos amb número + descripció.
+   Estil: targeta amb fons suau, números en cercle corall. */
+.parla-quina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+}
+
+.parla-quina__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-2);
+}
+
+.parla-quina__pas {
+  display: flex;
+  gap: var(--espai-4);
+  align-items: flex-start;
+}
+
+.parla-quina__num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.parla-quina__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--color-text);
+  margin: 0;
+  flex: 1;
+}

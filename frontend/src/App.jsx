@@ -1,27 +1,30 @@
-/* App principal: gestiona la navegació entre pantalles (Portada → Projectes). */
+/* App principal: gestiona la navegació entre pantalles (Portada → Projectes → Parla). */
 
 import { useState } from 'react'
 import Portada from './pantalles/Portada'
 import Projectes from './pantalles/Projectes'
+import Parla from './pantalles/Parla'
 import './App.css'
 
 function App() {
   const [pantalla, setPantalla] = useState('portada')
+  const [projecteSeleccionat, setProjecteSeleccionat] = useState(null)
 
-  const gestionaCanviPantalla = (novaPantalla) => {
+  const gestionaCanviPantalla = (novaPantalla, projecte) => {
+    if (projecte) setProjecteSeleccionat(projecte)
     setPantalla(novaPantalla)
   }
 
   const gestionaEndavant = () => {
-    setPantalla('projectes')
+    gestionaCanviPantalla('projectes')
   }
 
-  const gestionaSeleccionarProjecte = (titol) => {
-    console.log(`Projecte seleccionat: ${titol}`)
+  const gestionaSeleccionarProjecte = (projecte) => {
+    gestionaCanviPantalla('parla', projecte)
   }
 
   const gestionaNovaProjecte = () => {
-    console.log('Nova projecte → obrir modal de creació')
+    gestionaCanviPantalla('parla', { titol: 'Projecte nou', mode: 'parla' })
   }
 
   return (
@@ -38,6 +41,12 @@ function App() {
           enCanviarPantalla={gestionaCanviPantalla}
           enSeleccionarProjecte={gestionaSeleccionarProjecte}
           enNovaProjecte={gestionaNovaProjecte}
+        />
+      )}
+      {pantalla === 'parla' && (
+        <Parla
+          onCanviaPantalla={gestionaCanviPantalla}
+          projecteTitol={projecteSeleccionat?.titol || 'Projecte nou'}
         />
       )}
     </>
