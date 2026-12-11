@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.dades import inicialitzar_bd
+from app.dades import esborrar_pujades_antigues, inicialitzar_bd
 from app.rutes.projectes import enrutador as enrutador_projectes
 from app.sign_language.rutes import router as router_signa
 from app.treballador import obtenir_connexio_redis
@@ -18,6 +18,8 @@ from app.treballador import obtenir_connexio_redis
 async def cicle_vida(_app: FastAPI):
     """Inicialitza la base de dades i comprova l'entorn en arrencar el servidor."""
     inicialitzar_bd()
+    # Privacitat: els originals de més de 30 dies s'esborren en arrencar.
+    esborrar_pujades_antigues()
     yield
 
 

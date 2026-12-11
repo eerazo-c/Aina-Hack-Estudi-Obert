@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import shutil
+import time
 import uuid
 
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
@@ -13,6 +15,10 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 URL_BD_PER_DEFECTE = "sqlite:////app/data/ainahack.db"
 URL_BD = os.getenv("DATABASE_URL", URL_BD_PER_DEFECTE)
 DIRECTORI_PUJADES = Path(os.getenv("DIRECTORI_PUJADES", "/app/data/pujades"))
+
+# El consentiment de gravació promet que l'original s'esborra als 30 dies.
+DIES_CONSERVACIO_PUJADES = 30
+SEGONS_PER_DIA = 86400
 
 
 def _assegurar_directoris() -> None:
@@ -186,3 +192,37 @@ def obtenir_bd():
         yield bd
     finally:
         bd.close()
+
+
+def esborrar_pujades_antigues(dies: int = DIES_CONSERVACIO_PUJADES) -> list[str]:
+    """Esborra les pujades més antigues que `dies` i retorna els projectes afectats.
+
+    El consentiment de gravació promet que l'original s'esborra als 30 dies; això
+    ho compleix. Els segments i les sortides ja publicades es queden a la base de
+    dades i a `publicat/`: només desapareix el fitxer original que va pujar la persona.
+    """
+    if not DIRECTORI_PUJADES.is_dir():
+        return []
+
+    limit = time.time() - dies * SEGONS_PER_DIA
+    esborrats = [
+        carpeta.name
+        for carpeta in DIRECTORI_PUJADES.iterdir()
+        if carpeta.is_dir() and carpeta.stat().st_mtime < limit
+    ]
+    if not esborrats:
+        return []
+
+    for identificador in esborrats:
+        shutil.rmtree(DIRECTORI_PUJADES / identificador, ignore_errors=True)
+
+    # El projecte es queda, però ja no té fitxer d'origen: no s'hi pot tornar a processar.
+    bd = SessioLocal()
+    try:
+        bd.query(Projecte).filter(Projecte.id.in_(esborrats)).update(
+            {"ruta_fitxer": None}, synchronize_session=False
+        )
+        bd.commit()
+    finally:
+        bd.close()
+    return esborrats
