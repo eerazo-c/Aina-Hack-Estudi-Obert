@@ -6,6 +6,7 @@ import BarraPassos from '../components/BarraPassos/BarraPassos'
 import PublicarCap from '../components/PublicarCap/PublicarCap'
 import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
 import Informe from '../components/Informe/Informe'
+import ProvaHo from '../components/ProvaHo/ProvaHo'
 import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
 import './Publicar.css'
 
@@ -16,6 +17,7 @@ import './Publicar.css'
  * @param {Object} [props.projecte] — Objecte del projecte actual
  */
 function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
+  const [provaOberta, setProvaOberta] = useState(false)
   const [sortides, setSortides] = useState({
     subtítols: true,
     veu: true,
@@ -33,9 +35,7 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
     enCanviaPantalla?.('pagina_oberta')
   }
 
-  const gestionaProva = () => {
-    console.log('Provar:', sortides)
-  }
+  const gestionaProva = () => setProvaOberta(true)
 
   return (
     <div className="publicar" data-tema="clar">
@@ -98,6 +98,9 @@ function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
         {/* Accions */}
         <PublicarAccions enPremerProva={gestionaProva} enPremerPublica={gestionaPublica} />
       </main>
+
+      {/* Diàleg "Prova-ho com…" */}
+      <ProvaHo obert={provaOberta} enTancar={() => setProvaOberta(false)} />
     </div>
   )
 }
