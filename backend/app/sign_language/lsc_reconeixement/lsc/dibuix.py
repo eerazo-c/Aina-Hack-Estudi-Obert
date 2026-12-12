@@ -591,7 +591,7 @@ def panell(llenc, estudi, nom_persona, ara=0.0):
         _boto(llenc, x, y_botons + 168, AMPLE - MARGE, y_botons + 208, "Surt (Q)", ("tecla", ord("q")))
         return
     if estudi.estat == Estat.GRAVANT:
-        text, icona = "Para", "quadrat"
+        text, icona = "Fi del signe", "quadrat"
     elif estudi.estat == Estat.DESADA:
         text, icona = "Continua", None
     elif estudi.gravant:  # compte enrere o esperant que es col·loqui
@@ -607,8 +607,9 @@ def panell(llenc, estudi, nom_persona, ara=0.0):
           actiu=not estudi.gravant)
     # Ajuda de tecles al peu, en dues línies petites
     automatica = "sí" if estudi.parada_automatica else "no"
-    llenc.text("ESPAI comença / para  ·  fletxes canvien de signe", x, ALT - 48, TEXT_PETIT, GRIS)
-    llenc.text(f"A parada en baixar les mans: {automatica}  ·  Q surt", x, ALT - 28, TEXT_PETIT, GRIS)
+    llenc.text("ESPAI o Enter: comença / fi del signe  ·  fletxes canvien de signe",
+               x, ALT - 48, TEXT_PETIT, GRIS)
+    llenc.text(f"A parada automàtica: {automatica}  ·  Q surt", x, ALT - 28, TEXT_PETIT, GRIS)
     llenc.clic(X_PANELL, ALT - 32, AMPLE, ALT - 8, ("tecla", ord("a")))
 
 

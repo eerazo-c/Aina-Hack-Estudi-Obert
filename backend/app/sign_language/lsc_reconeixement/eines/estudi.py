@@ -13,7 +13,8 @@ Quan un signe té totes les repeticions surt «Fet! Següent: X»; quan estan to
 Si ja havies gravat, continues on ho havies deixat.
 
 Tecles:
-    ESPAI   comença / para / continua  P   prova-ho (reconèixer en lloc de desar)
+    ESPAI o Enter  comença / fi del signe / continua
+    P       prova-ho (reconèixer en lloc de desar)
     R       (al resultat d'una presa) esborra-la i torna-la a gravar
     G       revisa les preses           A   parada automàtica en baixar les mans (sí / no)
     V       veure el signe (YouTube)    C   comparteix (com eines/sincronitza.py)
@@ -221,7 +222,7 @@ def tecla(estudi, codi, ara, comparticio=None):
         elif codi in (ord("b"), ord("B")):
             estudi.demanar_esborrar_signe()
         return
-    if codi == ord(" "):
+    if codi in (ord(" "), 10, 13):  # ESPAI o Enter: comença / fi del signe / continua
         estudi.comenca_o_para(ara)  # al resultat d'una presa, «continua»
     elif codi in (ord("r"), ord("R")) and estudi.estat == Estat.DESADA:
         estudi.repetir_ultima(ara)
@@ -263,12 +264,15 @@ def main():
     estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses,
                     arguments.repeticions, parada_en_quiet=True)
     print(f"{persona.nom}: {len(glosses)} signes. Les preses es desen a {magatzem.punts}")
+    # Qui grava decideix quan s'acaba cada signe: el botó «Fi del signe» (ESPAI o Enter).
+    # Amb la tecla A es pot tornar a activar la parada automàtica.
+    estudi.parada_automatica = False
 
     camera = obrir_camera(arguments.video if arguments.video else arguments.camera)
     if camera is None:
         print(MISSATGE_SENSE_CAMERA, flush=True)
         return
-    print("Càmera oberta. Prem ESPAI per començar (Q per sortir).", flush=True)
+    print("Càmera oberta. ESPAI/Enter: comença i «Fi del signe». Q per sortir.", flush=True)
     detector_mans, detector_cos = crear_detectors()
     rellotge, suavitzador, revisio = Rellotge(), SuavitzadorMans(), Revisio()
     enquadrador = enquadrament.Enquadrador()
