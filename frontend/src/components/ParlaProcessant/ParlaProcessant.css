@@ -1,65 +1,71 @@
-/* Pantalla de processament: animació + missatge + passos en curs.
-   Estil: cercle animat + text central + llista de passos amb check. */
+/* Pantalla de processament: símbol, títol, passos i banda decorativa. */
 .parla-processant {
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--espai-6);
-  min-height: 300px;
+  gap: var(--espai-3);
+  min-height: calc(100vh - 140px);
+  padding: 48px 24px 180px;
   text-align: center;
-  padding: var(--espai-8);
+}
+
+.parla-processant--parla {
+  --mode-color: var(--color-parla);
+  --mode-text: var(--color-sobre-parla);
+}
+
+.parla-processant--signa {
+  --mode-color: var(--color-signa);
+  --mode-text: var(--color-sobre-signa);
 }
 
 .parla-processant__simbol {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--color-parla);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: pulsa 2s ease-in-out infinite;
+  width: 56px;
+  height: 56px;
+  color: var(--mode-color);
   flex-shrink: 0;
-}
-
-.parla-processant__simbol--icona {
-  font-size: 48px;
-  color: var(--color-sobre-parla);
-}
-
-@keyframes pulsa {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 0.8;
-  }
 }
 
 .parla-processant__titol {
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   color: var(--color-text);
-  margin: 0;
+  margin: var(--espai-2) 0 0;
 }
 
-.parla-processant__desc {
+.parla-processant__subtitol {
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 16px;
   color: var(--color-text-secundari);
-  margin: 0;
-  max-width: 400px;
+  margin: 0 0 var(--espai-4);
+  max-width: 520px;
+  line-height: 1.45;
+}
+
+.parla-processant__targeta {
+  width: 100%;
+  max-width: 520px;
+  padding: var(--espai-6);
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  text-align: left;
 }
 
 .parla-processant__passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--espai-3);
-  margin-top: var(--espai-4);
 }
 
 .parla-processant__pas {
@@ -67,53 +73,113 @@
   align-items: center;
   gap: var(--espai-3);
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+}
+
+.parla-processant__pas--fet {
   color: var(--color-text);
 }
 
-.parla-processant__pas--completat {
-  color: var(--color-parla);
-}
-
-.parla-processant__pas--actual {
-  color: var(--color-parla);
+.parla-processant__pas--actiu {
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .parla-processant__pas--pendent {
-  color: var(--color-text-secundari);
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
-.parla-processant__pas--icona {
-  width: 20px;
-  height: 20px;
-  display: flex;
+.parla-processant__icona {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--color-vora);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
   flex-shrink: 0;
 }
 
-/* Botó cancel·la */
-.parla-processant__cancela {
+.parla-processant__pas--fet .parla-processant__icona {
+  background: var(--mode-color);
+  border-color: var(--mode-color);
+  color: var(--mode-text);
+}
+
+.parla-processant__pas--actiu .parla-processant__icona {
+  border-color: var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 18%, transparent);
+}
+
+.parla-processant__spinner {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mode-color);
+  animation: batega 1.2s ease-in-out infinite;
+}
+
+@keyframes batega {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.parla-processant__estat {
+  margin: var(--espai-4) 0 0;
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 13px;
   color: var(--color-text-secundari);
-  background: var(--color-fons);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-s);
-  padding: var(--espai-2) var(--espai-4);
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s, background 0.2s;
-  margin-top: var(--espai-4);
 }
 
-.parla-processant__cancela:hover {
-  border-color: var(--color-text-secundari);
-  color: var(--color-text);
-  background: var(--color-superficie);
+/* Banda decorativa de la marca */
+.parla-processant__patro {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
 }
 
-.parla-processant__cancela:focus-visible {
-  box-shadow: var(--anell-focus);
+.parla-processant__forma {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.parla-processant__forma--color-0 { background: var(--color-parla); }
+.parla-processant__forma--color-1 { background: var(--color-signa); }
+.parla-processant__forma--color-2 { background: var(--color-escriu); }
+.parla-processant__forma--color-3 { background: var(--primitiu-tinta); }
+
+.parla-processant__forma--cercle { border-radius: 50%; }
+.parla-processant__forma--quart { border-radius: 0 100% 0 0; }
+.parla-processant__forma--quadrat { border-radius: 4px; }
+
+.parla-processant__forma:nth-child(3n) {
+  width: 88px;
+  height: 88px;
+}
+
+.parla-processant__forma:nth-child(4n) {
+  width: 44px;
+  height: 44px;
+}
+
+@media (max-width: 700px) {
+  .parla-processant {
+    padding: 32px 20px 140px;
+  }
+
+  .parla-processant__patro {
+    height: 90px;
+  }
 }

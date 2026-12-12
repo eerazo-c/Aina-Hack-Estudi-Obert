@@ -214,20 +214,12 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
         )}
 
         {pas === 'processant' && (
-          <>
-            <SignaCap desc="Estem mirant els teus signes..." />
-            <ParlaProcessant
-              titol="Estem mirant els teus signes"
-              desc="Trigarà uns 40 segons. Pots tancar aquesta pestanya: ho desem tot."
-              passos={[
-                { titol: 'Detectem les mans', icona: '✋' },
-                { titol: 'Reconeixem els signes', icona: '🤟' },
-                { titol: 'Escrivim els subtítols', icona: '✍' },
-              ]}
-              onCompletat={() => {}}
-              onCancela={() => setPas('pujada')}
-            />
-          </>
+          <ParlaProcessant
+            mode="signa"
+            titol="Estem mirant els teus signes"
+            passos={['Detectem les mans', 'Reconeixem els signes', 'Escrivim els subtítols']}
+            actiu={1}
+          />
         )}
 
         {pas === 'editor' && (

@@ -178,10 +178,14 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
         </main>
       ) : (
         <main>
-          {(pas === 'pujant' || pas === 'processant') && <>
-            <ParlaCap desc="Estem transcrivint el teu fitxer amb Whisper." />
-            <ParlaProcessant estat={pas === 'pujant' ? { estat: 'pujant', missatge: 'Pujant el fitxer…' } : estatProc} titol="Estem transcrivint el teu fitxer" />
-          </>}
+          {(pas === 'pujant' || pas === 'processant') && (
+            <ParlaProcessant
+              mode="parla"
+              titol="Estem escoltant el teu vídeo"
+              actiu={pas === 'pujant' ? 0 : 1}
+              estat={pas === 'pujant' ? { missatge: 'Pujant el fitxer…' } : estatProc}
+            />
+          )}
           {pas === 'editor' && <>
             <ParlaCap desc="Revisa i desa els subtítols abans de publicar." />
             <ParlaEditor
