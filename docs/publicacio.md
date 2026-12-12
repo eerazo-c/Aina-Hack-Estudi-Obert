@@ -49,6 +49,22 @@ fitxer ni sortir de la carpeta.
 
 ## La veu (F07): Matxa amb l'API d'Aina
 
+**Provat i funcionant** amb `https://hackathon-api.applied-intelligence.bsc.es/v1` (clau a
+`AINA_API_KEY` del `.env`):
+
+```
+GET  /models        → 16 models (matxa-tts-ca, whisper-large-v3-ca, catdecide-1, …)
+POST /audio/speech  → 200 audio/mpeg
+```
+
+Models de l'API que ens interessen:
+
+| Model | Per a què |
+|---|---|
+| `matxa-tts-ca` | Veu en català (F07) |
+| `whisper-large-v3-ca` | Transcripció de català → el pipeline real de Parla (F01) |
+| `catdecide-1` | Llenguatge clar → lectura fàcil (F09) |
+
 - **Endpoint:** `POST {MATXA_URL}` (per defecte
   `https://hackathon-api.applied-intelligence.bsc.es/v1/audio/speech`), format compatible
   amb l'API d'OpenAI: `{model, input, voice, response_format}` → bytes d'àudio.
