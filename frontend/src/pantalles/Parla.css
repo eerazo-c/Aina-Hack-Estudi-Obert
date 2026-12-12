@@ -15,3 +15,14 @@
   margin: 0 auto;
   padding: var(--espai-8) var(--espai-4);
 }
+
+.parla-flux, .parla-resultat { display: grid; gap: var(--espai-4); }
+.parla-flux label, .parla-parella { display: flex; gap: var(--espai-3); align-items: center; flex-wrap: wrap; }
+.parla-flux input:not([type="file"]), .parla-parella input { min-height: var(--mida-objectiu-minim); padding: var(--espai-2); border: 1px solid var(--color-vora); border-radius: var(--radi-s); background: var(--color-fons); color: var(--color-text); }
+.parla-drop { padding: var(--espai-8); border: 2px dashed var(--color-vora); border-radius: var(--radi-m); }
+.parla-exporta { display: flex; gap: var(--espai-4); }
+.parla-exporta a { color: var(--color-enllac); }
+.parla-segments { display: grid; gap: var(--espai-2); padding: 0; list-style: none; }
+.parla-segment button { width: 100%; display: grid; gap: var(--espai-2); padding: var(--espai-4); text-align: left; color: var(--color-text); background: var(--color-superficie); border: 1px solid var(--color-vora); border-radius: var(--radi-s); }
+.parla-segment--actiu button { outline: 3px solid var(--color-parla); }
+.parla-segment small { color: var(--color-text-secundari); }

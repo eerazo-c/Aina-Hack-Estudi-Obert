@@ -9,6 +9,7 @@ from typing import Literal
 import unicodedata
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -31,7 +32,8 @@ MISSATGES_ESTAT = {
 class PeticioCrearProjecte(BaseModel):
     """Dades d'entrada per crear un projecte nou."""
 
-    titol: str = Field(..., min_length=1)
+    titol: str | None = Field(default=None, min_length=1)
+    nom: str | None = Field(default=None, min_length=1)
     mode: Literal["parla", "signa", "escriu"] = "parla"
     glossari: dict[str, str] | None = None
 
@@ -88,7 +90,7 @@ def crear_projecte(
     bd: Session = Depends(obtenir_bd),
 ):
     """Crea un nou projecte a SQLite amb estat inicial 'creat'."""
-    titol_net = peticio.titol.strip()
+    titol_net = (peticio.titol or peticio.nom or "").strip()
     if not titol_net:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -225,7 +227,16 @@ def obtenir_segments(
             return resultat["segments"]
         return resultat
 
-    return obtenir_segments_prova()
+    return []
+
+
+@enrutador.get("/{projecte_id}/audio")
+def obtenir_audio(projecte_id: str, bd: Session = Depends(obtenir_bd)):
+    """Serveix l'àudio original perquè es pugui reproduir al navegador."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    if not projecte.ruta_fitxer or not Path(projecte.ruta_fitxer).is_file():
+        raise HTTPException(status_code=404, detail="No s'ha trobat l'àudio del projecte.")
+    return FileResponse(projecte.ruta_fitxer, filename=Path(projecte.ruta_fitxer).name)
 
 
 def _sanititzar_nom_fitxer(titol: str) -> str:
