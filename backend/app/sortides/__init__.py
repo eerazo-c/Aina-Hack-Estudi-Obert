@@ -9,6 +9,8 @@ from pathlib import Path
 
 from app.clients import matxa
 from app.dades import desar_sortida, directori_publicat
+from app.sortides.lectura_facil import NOM_AUDIO as NOM_LECTURA_AUDIO
+from app.sortides.lectura_facil import genera_lectura_facil
 from app.sortides.pagina_oberta import genera_pagina_oberta
 from app.sortides.subtitols import genera_srt, genera_vtt
 from app.sortides.veu import NOM_FITXER as NOM_VEU
@@ -59,7 +61,7 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
         nom_video = "video.mp4"
 
     # Veu (F07): es genera amb Matxa si el servei està configurat; si no, queda pendent.
-    pendents = [sortida for sortida in ("video", "lectura_facil") if sortida in tipus]
+    pendents = ["video"] if "video" in tipus else []
     nom_veu = None
     if "audio" in tipus:
         if matxa.esta_configurat():
@@ -74,6 +76,25 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
         else:
             pendents.append("audio")
 
+    # Lectura fàcil (F09): el text en frases curtes i, si hi ha veu, el seu àudio.
+    frases_facils = None
+    nom_lectura_audio = None
+    if "lectura_facil" in tipus:
+        try:
+            ruta, frases_facils = genera_lectura_facil(segments, carpeta)
+            desar_sortida(bd, projecte.id, "lectura_facil", ruta, variant, veu)
+            generades.append("lectura_facil")
+            if matxa.esta_configurat():
+                try:
+                    audio_facil = genera_veu([{"text": frase} for frase in frases_facils], carpeta,
+                                             variant, veu, nom_fitxer=NOM_LECTURA_AUDIO)
+                    nom_lectura_audio = audio_facil.name
+                except ValueError as error:
+                    print(f"No s'ha pogut generar l'àudio de la lectura fàcil: {error}")
+        except ValueError as error:
+            print(f"No s'ha pogut fer la lectura fàcil: {error}")
+            pendents.append("lectura_facil")
+
     ruta_index = genera_pagina_oberta(
         carpeta,
         projecte.titol,
@@ -84,6 +105,8 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
         video=nom_video,
         subtitols="subtitols.vtt" if "vtt" in generades else None,
         audio=nom_veu,
+        lectura_facil=frases_facils,
+        lectura_facil_audio=nom_lectura_audio,
     )
     desar_sortida(bd, projecte.id, "pagina_oberta", ruta_index, variant, veu)
     generades.append("pagina_oberta")

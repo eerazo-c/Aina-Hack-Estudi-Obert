@@ -203,6 +203,69 @@ def test_cada_variant_del_catala_te_la_seva_veu(monkeypatch):
     assert veu._veu_per_variant("balear") == "7"
 
 
+def test_frases_curtes_talla_els_textos_llargs():
+    from app.sortides.lectura_facil import frases_curtes
+
+    llarg = ("El mercat municipal obrirà els diumenges a partir del gener, d'acord amb la "
+             "resolució aprovada pel ple, amb l'objectiu de dinamitzar el comerç de proximitat.")
+    frases = frases_curtes(llarg, maxim=8)
+
+    assert len(frases) >= 3
+    assert all(len(frase.split()) <= 10 for frase in frases)
+
+
+def test_genera_lectura_facil_amb_el_model(monkeypatch, tmp_path):
+    from app.sortides import lectura_facil
+
+    monkeypatch.setattr("app.clients.aina.chat",
+                        lambda *_a, **_k: "1. El mercat obrirà els diumenges.\n2. Comença al gener.")
+
+    ruta, frases = lectura_facil.genera_lectura_facil(SEGMENTS, tmp_path)
+
+    assert frases == ["El mercat obrirà els diumenges.", "Comença al gener."]
+    assert ruta.read_text(encoding="utf-8").splitlines() == frases
+
+
+def test_genera_lectura_facil_si_el_model_falla(monkeypatch, tmp_path):
+    from app.sortides import lectura_facil
+
+    def peta(*_args, **_kwargs):
+        raise ValueError("API morta")
+
+    monkeypatch.setattr("app.clients.aina.chat", peta)
+
+    ruta, frases = lectura_facil.genera_lectura_facil(SEGMENTS, tmp_path)
+
+    assert frases and ruta.is_file()
+
+
+def test_publica_lectura_facil_amb_text_i_audio(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/tts")
+    monkeypatch.setattr("app.clients.aina.chat", lambda *_a, **_k: "Bon dia a tothom.\nAixò és pa de pagès.")
+    monkeypatch.setattr("app.clients.matxa.sintetitza",
+                        lambda text, veu=None, variant=None: b"ID3")
+
+    bd = sessio()
+    projecte = Projecte(id="p4", titol="Amb lectura fàcil", mode="parla", estat="llest")
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(bd, projecte, SEGMENTS, ["lectura_facil"])
+
+    assert "lectura_facil" in generades and not pendents
+    carpeta = dades.directori_publicat("p4")
+    assert (carpeta / "lectura_facil.txt").read_text(encoding="utf-8").splitlines() == [
+        "Bon dia a tothom.", "Això és pa de pagès.",
+    ]
+    assert (carpeta / "lectura_facil.mp3").is_file()
+    html = (carpeta / "index.html").read_text(encoding="utf-8")
+    assert "Versió fàcil" in html and 'src="lectura_facil.mp3"' in html
+    assert "lectura_facil" in {s.tipus for s in bd.query(Sortida).filter_by(projecte_id="p4")}
+    bd.close()
+
+
 def _crea_projecte_amb_segments(client, sessio) -> str:
     """Crea un projecte per l'API i hi desa els segments de prova."""
     resposta = client.post("/api/projectes", json={"mode": "parla", "titol": "Prova publicació"})

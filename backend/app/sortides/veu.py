@@ -38,8 +38,9 @@ def text_per_llegir(segments) -> str:
     return " ".join(tros for tros in trossos if tros)
 
 
-def genera_veu(segments, carpeta, variant: str | None = None, veu: str | None = None) -> Path:
-    """Escriu `veu.mp3` a `carpeta` i el retorna. Llança ValueError si no es pot."""
+def genera_veu(segments, carpeta, variant: str | None = None, veu: str | None = None,
+               nom_fitxer: str = NOM_FITXER) -> Path:
+    """Escriu l'àudio a `carpeta` i el retorna. Llança ValueError si no es pot."""
     text = text_per_llegir(segments)
     if not text:
         raise ValueError("No hi ha text als segments per generar la veu.")
@@ -47,6 +48,6 @@ def genera_veu(segments, carpeta, variant: str | None = None, veu: str | None = 
     audio = matxa.sintetitza(text, _veu_per_variant(variant, veu), variant)
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
-    ruta = carpeta / NOM_FITXER
+    ruta = carpeta / nom_fitxer
     ruta.write_bytes(audio)
     return ruta

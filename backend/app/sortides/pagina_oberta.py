@@ -47,14 +47,21 @@ def _bloc_mitjans(video: str | None, subtitols: str | None) -> str:
     )
 
 
-def _bloc_lectura_facil(frases) -> str:
-    """Versió de lectura fàcil en frases curtes (si se n'ha generat)."""
+def _bloc_lectura_facil(frases, audio: str | None = None) -> str:
+    """Versió de lectura fàcil en frases curtes (i el seu àudio, si n'hi ha)."""
     if not frases:
         return ""
     elements = "".join(f"<li>{escape(frase)}</li>" for frase in frases)
+    reproductor = ""
+    if audio:
+        reproductor = (
+            f'<audio class="veu" controls preload="metadata" src="{escape(audio)}">'
+            'El teu navegador no pot reproduir aquest àudio.</audio>'
+        )
     return (
         '<section class="bloc" aria-labelledby="titol-facil">'
         '<h2 id="titol-facil">Versió fàcil</h2>'
+        f"{reproductor}"
         f'<ul class="facil">{elements}</ul>'
         "</section>"
     )
@@ -91,7 +98,8 @@ def genera_pagina_oberta(carpeta: Path, titol: str, segments, url_publica: str, 
                          variant: str | None = None, veu: str | None = None,
                          video: str | None = None, subtitols: str | None = None,
                          audio: str | None = None,
-                         lectura_facil: list[str] | None = None) -> Path:
+                         lectura_facil: list[str] | None = None,
+                         lectura_facil_audio: str | None = None) -> Path:
     """Escriu index.html i qr.svg a `carpeta` i retorna la ruta de l'HTML."""
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -156,7 +164,7 @@ a:focus-visible, video:focus-visible {{ outline: 3px solid var(--color-focus); o
 <h2 id="titol-transcripcio">Transcripció</h2>
 <p>{escape(transcripcio)}</p>
 </section>
-{_bloc_lectura_facil(lectura_facil)}
+{_bloc_lectura_facil(lectura_facil, lectura_facil_audio)}
 {_bloc_qr(url_publica)}
 <p class="peu">Subtítols, veu i versió fàcil fets amb IA i revisats per qui ha publicat
 aquest contingut. Si hi veus o hi sents alguna cosa que no està bé, avisa-ho.</p>
