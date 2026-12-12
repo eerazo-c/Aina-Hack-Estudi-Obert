@@ -22,14 +22,14 @@ from app.sign_language.processament import carrega_vocabulari, processa_carpeta,
 
 
 class ProvesPipeline(unittest.TestCase):
-    def test_vocabulari_te_vint_identificadors_i_carpetes_coincidents(self):
+    def test_vocabulari_i_carpetes_coincideixen(self):
         vocabulari = carrega_vocabulari()
         carpetes = {ruta.name for ruta in RUTA_CRUES.iterdir() if ruta.is_dir()}
-        self.assertEqual(len(vocabulari), 20)
+        self.assertGreaterEqual(len(vocabulari), 20)  # la mida acordada pot créixer
         self.assertTrue(all(identificador.startswith("LSC_") for identificador in vocabulari))
         self.assertEqual(set(vocabulari), carpetes)
-        self.assertEqual(vocabulari["LSC_BONA_NIT"], "Bona nit")
-        self.assertEqual(vocabulari["LSC_NOM"], "Nom")
+        self.assertEqual(vocabulari["LSC_DRETA"], "Dreta")
+        self.assertEqual(vocabulari["LSC_HOLA"], "Hola")
 
     def test_mediapipe_s_importa_i_inicialitza_a_docker(self):
         detector = mp.solutions.hands.Hands(static_image_mode=True, max_num_hands=2)
@@ -132,10 +132,17 @@ class ProvesPipeline(unittest.TestCase):
         self.assertEqual(resultat["segments"][0]["dubte"], "confianca_baixa")
 
     def test_api_estat_retorna_el_vocabulari_i_cap_model(self):
-        resposta = TestClient(app).get("/api/signa/estat")
+        # Es força una carpeta de models buida: la prova no ha de dependre de si
+        # en aquest ordinador hi ha un model entrenat.
+        with tempfile.TemporaryDirectory() as directori, patch(
+            "app.sign_language.rutes.RUTA_MODELS", Path(directori)
+        ):
+            resposta = TestClient(app).get("/api/signa/estat")
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json()["codi_llengua"], "LSC")
-        self.assertEqual(len(resposta.json()["gravacions_per_signe"]), 20)
+        self.assertEqual(
+            len(resposta.json()["gravacions_per_signe"]), len(carrega_vocabulari())
+        )
         self.assertFalse(resposta.json()["model_disponible"])
 
     def test_api_consulta_vocabulari_catala(self):
@@ -144,7 +151,7 @@ class ProvesPipeline(unittest.TestCase):
         dades = resposta.json()
         self.assertEqual(dades["codi_llengua"], "LSC")
         self.assertEqual(dades["nom_llengua"], "Llengua de Signes Catalana")
-        self.assertEqual(len(dades["signes"]), 20)
+        self.assertEqual(len(dades["signes"]), len(carrega_vocabulari()))
         self.assertIn({"id": "LSC_ADEU", "text": "Adéu"}, dades["signes"])
 
     def test_api_rebutja_format_no_valid(self):
@@ -152,7 +159,10 @@ class ProvesPipeline(unittest.TestCase):
         self.assertEqual(resposta.status_code, 400)
 
     def test_api_sense_model_retorna_no_disponible(self):
-        resposta = TestClient(app).post("/api/signa/prediccions", files={"fitxer": ("mostra.mp4", b"video", "video/mp4")})
+        with patch("app.sign_language.rutes.ReconeixedorLSC",
+                   side_effect=FileNotFoundError("El model LSC encara no està entrenat.")):
+            resposta = TestClient(app).post("/api/signa/prediccions",
+                                            files={"fitxer": ("mostra.mp4", b"video", "video/mp4")})
         self.assertEqual(resposta.status_code, 503)
 
 

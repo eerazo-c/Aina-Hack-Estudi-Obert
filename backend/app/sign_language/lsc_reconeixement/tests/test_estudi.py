@@ -176,6 +176,55 @@ def test_parada_automatica_en_baixar_les_mans(tmp_path):
     assert estudi.estat == Estat.DESADA and estudi.fetes("SI") == 2
 
 
+def test_parada_en_quiet_amb_les_mans_aturades(tmp_path):
+    """Signes continus (HOLA, MERCAT): si les mans s'aturen amb el signe fet, s'acaba sola."""
+    estudi = Estudi(Magatzem(tmp_path), Album(), "jon", ["SI"], 2, parada_en_quiet=True)
+    temps = Temps(estudi)
+    estudi.comenca_o_para(temps.ara)
+    for _ in range(int(round((config.COMPTE_ENRERE_S + 0.1) * 30))):
+        temps.ara += 1 / 30
+        fila = np.zeros(config.MIDA_FOTOGRAMA, np.float32)
+        fila[Y_CANELL_DRET] = 0.5
+        estudi.actualitzar(fotograma_fals(True, fila=fila), True, temps.ara)
+    for i in range(30):  # 1 s movent el canell: això és el signe
+        temps.ara += 1 / 30
+        fila = np.zeros(config.MIDA_FOTOGRAMA, np.float32)
+        fila[Y_CANELL_DRET] = 0.4 if i % 2 else 0.9
+        estudi.actualitzar(fotograma_fals(True, fila=fila), True, temps.ara)
+    assert estudi.estat == Estat.GRAVANT
+    temps.passar(config.TEMPS_QUIET_FINAL_S + 0.2, mans=True)  # deixa les mans quietes
+    assert estudi.estat == Estat.DESADA and estudi.fetes("SI") == 1
+
+
+def test_sense_moure_les_mans_no_es_guarda_res(tmp_path):
+    """Si no s'ha mogut res, deixar les mans quietes no ha de desar una presa buida."""
+    estudi = Estudi(Magatzem(tmp_path), Album(), "jon", ["SI"], 2, parada_en_quiet=True)
+    temps = Temps(estudi)
+    estudi.comenca_o_para(temps.ara)
+    temps.passar(config.COMPTE_ENRERE_S + 0.1, mans=True)
+    temps.passar(config.TEMPS_QUIET_FINAL_S + 1.0, mans=True)
+    assert estudi.estat == Estat.GRAVANT and estudi.fetes("SI") == 0
+
+
+def test_amb_moviment_no_s_atura_per_quietud(tmp_path):
+    """Mentre les mans es mouen (signe continu) no s'atura: cal parar o baixar-les."""
+    estudi = Estudi(Magatzem(tmp_path), Album(), "jon", ["SI"], 2, parada_en_quiet=True)
+    temps = Temps(estudi)
+    estudi.comenca_o_para(temps.ara)
+    for _ in range(int(round((config.COMPTE_ENRERE_S + 0.1) * 30))):
+        temps.ara += 1 / 30
+        fila = np.zeros(config.MIDA_FOTOGRAMA, np.float32)
+        fila[Y_CANELL_DRET] = 0.5
+        estudi.actualitzar(fotograma_fals(True, fila=fila), True, temps.ara)
+    assert estudi.estat == Estat.GRAVANT
+    for i in range(90):  # 3 s movent el canell amunt i avall
+        temps.ara += 1 / 30
+        fila = np.zeros(config.MIDA_FOTOGRAMA, np.float32)
+        fila[Y_CANELL_DRET] = 0.4 if i % 2 else 0.9
+        estudi.actualitzar(fotograma_fals(True, fila=fila), True, temps.ara)
+    assert estudi.estat == Estat.GRAVANT
+
+
 def test_cancel_lar_el_compte_enrere(tmp_path):
     estudi = estudi_nou(tmp_path)
     temps = Temps(estudi)

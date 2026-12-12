@@ -13,7 +13,8 @@ Quan un signe té totes les repeticions surt «Fet! Següent: X»; quan estan to
 Si ja havies gravat, continues on ho havies deixat.
 
 Tecles:
-    ESPAI   comença / para / continua  P   prova-ho (reconèixer en lloc de desar)
+    ESPAI o Enter  comença / fi del signe / continua
+    P       prova-ho (reconèixer en lloc de desar)
     R       (al resultat d'una presa) esborra-la i torna-la a gravar
     G       revisa les preses           A   parada automàtica en baixar les mans (sí / no)
     V       veure el signe (YouTube)    C   comparteix (com eines/sincronitza.py)
@@ -25,6 +26,7 @@ Les dades es desen a dades/ (vegeu el LLEGEIX-ME, «On es guarden les dades»).
 import argparse
 import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
@@ -43,6 +45,68 @@ from lsc.sincronitzacio import sincronitzar  # noqa: E402
 from lsc.suavitzat import SuavitzadorMans  # noqa: E402
 
 NOM_FINESTRA = "Estudi LSC"
+
+# La càmera pot trigar a donar el primer fotograma (permís acabat de concedir,
+# càmera ocupada un moment). S'espera una mica abans de rendir-se.
+INTENTS_CAMERA = 25      # 25 intents de 0,2 s = 5 segons
+ESPERA_CAMERA_S = 0.2
+ESPERA_PRIMERA_IMATGE_S = 5.0
+MAXIM_CAMERES_A_PROVAR = 4
+
+MISSATGE_SENSE_CAMERA = (
+    "No s'ha pogut llegir cap càmera.\n"
+    "  1. Comprova que la Terminal (o VS Code) tingui permís de càmera a\n"
+    "     Ajustos del Sistema > Privadesa i seguretat > Càmera.\n"
+    "  2. Si acabes de desconnectar el mòbil com a càmera, espera uns segons:\n"
+    "     macOS triga a tornar a exposar la càmera del portàtil.\n"
+    "  3. Comprova que cap altra aplicació (Zoom, Teams, FaceTime…) la faci servir."
+)
+
+
+def _primera_imatge(camera, espera):
+    """Primera imatge de la càmera, o None si no arriba dins de `espera` segons.
+
+    `read()` es pot bloquejar si el sistema no dona la càmera (permís denegat o una
+    altra aplicació fent-la servir): per això es fa en un fil amb un màxim de temps.
+    """
+    resultat = {}
+
+    def _llegeix():
+        try:
+            llegit, imatge = camera.read()
+            resultat["imatge"] = imatge if (llegit and camera.isOpened()) else None
+        except Exception:
+            resultat["imatge"] = None
+
+    fil = threading.Thread(target=_llegeix, daemon=True)
+    fil.start()
+    fil.join(espera)
+    return resultat.get("imatge")
+
+
+def obrir_camera(font=None):
+    """Obre la càmera i retorna-la amb la primera imatge ja llesta, o None.
+
+    font: None     prova les càmeres 0..3 i es queda la primera que doni imatge
+                   (en connectar o desconnectar el mòbil, macOS canvia els números).
+          número   aquesta càmera en concret.
+          text     un vídeo en lloc de la càmera.
+    """
+    if font is not None and not isinstance(font, int):
+        return cv2.VideoCapture(font)
+
+    for index in ([font] if font is not None else range(MAXIM_CAMERES_A_PROVAR)):
+        camera = cv2.VideoCapture(index)
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        imatge = _primera_imatge(camera, ESPERA_PRIMERA_IMATGE_S)
+        if imatge is not None:
+            alt, ample = imatge.shape[:2]
+            print(f"Càmera {index}: {ample}x{alt}", flush=True)
+            return camera
+        camera.release()
+        print(f"   (càmera {index}: sense imatge)", flush=True)
+    return None
 # Codis de les fletxes amb cv2.waitKeyEx (macOS, Linux i Windows en donen de diferents)
 ESQUERRA = {63234, 65361, 2424832}
 AMUNT = {63232, 65362, 2490368}
@@ -158,7 +222,7 @@ def tecla(estudi, codi, ara, comparticio=None):
         elif codi in (ord("b"), ord("B")):
             estudi.demanar_esborrar_signe()
         return
-    if codi == ord(" "):
+    if codi in (ord(" "), 10, 13):  # ESPAI o Enter: comença / fi del signe / continua
         estudi.comenca_o_para(ara)  # al resultat d'una presa, «continua»
     elif codi in (ord("r"), ord("R")) and estudi.estat == Estat.DESADA:
         estudi.repetir_ultima(ara)
@@ -188,7 +252,8 @@ def main():
     parser.add_argument("--esquerrana", action="store_true", help="la mà dominant és l'esquerra")
     parser.add_argument("--signes", help="fitxer amb una glosa per línia (per defecte, dades/signes.json)")
     parser.add_argument("--repeticions", type=int, default=config.REPETICIONS_PER_SIGNE, help="preses de cada signe")
-    parser.add_argument("--camera", type=int, default=0, help="número de càmera (0 = la del portàtil)")
+    parser.add_argument("--camera", type=int, default=None,
+                        help="número de càmera; per defecte, la primera que doni imatge")
     parser.add_argument("--video", help="fer servir un vídeo en lloc de la càmera (per provar)")
     parser.add_argument("--carpeta", default=str(ARREL / config.CARPETA_DADES), help="carpeta de dades")
     arguments = parser.parse_args()
@@ -196,13 +261,18 @@ def main():
     magatzem = Magatzem(arguments.carpeta)
     persona = magatzem.afegir_persona(arguments.persona, "esquerra" if arguments.esquerrana else "dreta")
     glosses = llegir_glosses(arguments.signes) if arguments.signes else magatzem.signes()
-    estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses, arguments.repeticions)
+    estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses,
+                    arguments.repeticions, parada_en_quiet=True)
     print(f"{persona.nom}: {len(glosses)} signes. Les preses es desen a {magatzem.punts}")
+    # Qui grava decideix quan s'acaba cada signe: el botó «Fi del signe» (ESPAI o Enter).
+    # Amb la tecla A es pot tornar a activar la parada automàtica.
+    estudi.parada_automatica = False
 
-    camera = cv2.VideoCapture(arguments.video if arguments.video else arguments.camera)
-    if not arguments.video:
-        camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    camera = obrir_camera(arguments.video if arguments.video else arguments.camera)
+    if camera is None:
+        print(MISSATGE_SENSE_CAMERA, flush=True)
+        return
+    print("Càmera oberta. ESPAI/Enter: comença i «Fi del signe». Q per sortir.", flush=True)
     detector_mans, detector_cos = crear_detectors()
     rellotge, suavitzador, revisio = Rellotge(), SuavitzadorMans(), Revisio()
     enquadrador = enquadrament.Enquadrador()
@@ -222,11 +292,18 @@ def main():
     cv2.namedWindow(NOM_FINESTRA, cv2.WINDOW_AUTOSIZE)
     cv2.setMouseCallback(NOM_FINESTRA, en_clicar)
 
+    intents_sense_imatge = 0
     while not estudi.sortir:
         llegit, imatge = camera.read()
         if not llegit:
-            print("No es pot llegir la càmera (o s'ha acabat el vídeo).")
+            # Pot ser un tall momentani: s'espera abans de donar-lo per perdut.
+            intents_sense_imatge += 1
+            if intents_sense_imatge <= INTENTS_CAMERA:
+                time.sleep(ESPERA_CAMERA_S)
+                continue
+            print(MISSATGE_SENSE_CAMERA)
             break
+        intents_sense_imatge = 0
         moment_ms = rellotge.ara()
         ara = moment_ms / 1000
         fotograma = analitzar_fotograma(imatge, moment_ms, detector_mans, detector_cos)

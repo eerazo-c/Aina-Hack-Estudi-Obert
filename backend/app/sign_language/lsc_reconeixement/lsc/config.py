@@ -86,7 +86,7 @@ PERCENTIL_MOLT_BE = 50          # com la meitat més semblant de les preses = «
 PERCENTIL_BE = 90               # fins al percentil 90 (per MARGE_BE) = «Bé»; més enllà, «Diferent»
 MARGE_BE = 1.2
 MARGE_MOLT_DIFERENT = 1.5       # en global, més enllà del percentil 90 per això: «La vols repetir?»
-TEMPS_RESULTAT_S = 2.5          # quanta estona es mostra el resultat d'una presa (ESPAI per continuar abans)
+TEMPS_RESULTAT_S = 1.5          # quanta estona es mostra el resultat d'una presa (ESPAI per continuar abans)
 
 # --- Mans a la pantalla (només el dibuix; vegeu suavitzat.py) ---
 SUAVITZAT_MANS = 0.5            # 0 = sense suavitzar, 0,9 = molt suau (però va més endarrere)
@@ -98,10 +98,13 @@ LLINDAR_POCA_LLUM = 60          # brillantor mitjana (0-255) per sota de la qual
 # --- Estudi de gravació (eines/estudi.py) ---
 FITXER_SIGNES_INICIALS = "signes_prova.txt"  # llista amb què comença dades/signes.json
 REPETICIONS_PER_SIGNE = 15
-COMPTE_ENRERE_S = 5           # segons de compte enrere després de Comença (temps per col·locar-se)
+COMPTE_ENRERE_S = 3           # segons de compte enrere després de Comença (temps per col·locar-se)
 ESPERA_MAXIMA_COL_LOCAR_S = 15  # si després del compte no s'està ben col·locat en aquest temps, es deixa estar
 PARADA_AUTOMATICA = True      # la presa s'atura sola quan les mans tornen a repòs (tecla A per canviar-ho)
 TEMPS_REPOS_PARADA_S = 1.0    # quanta estona les mans han d'estar en repòs per aturar-la
+# Signes continus (HOLA, MERCAT…): si les mans es queden quietes amb el signe fet,
+# la presa també s'atura. L'eina de gravació l'activa; el vídeo ja ho fa a segmentacio.py.
+PARADA_EN_QUIET = False
 TEMPS_DESCARTADA_S = 2.0      # quanta estona es mostra «Descartada: motiu»
 URL_VOCABULARI_LSC = "https://llengua.gencat.cat/ca/llengua_signes_catalana/recursos-i-activitats/vocabulari/"
 

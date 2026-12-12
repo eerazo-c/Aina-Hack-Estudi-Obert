@@ -33,8 +33,9 @@ Es un objeto JSON `clave → texto`:
   (se valida con `LSC_[A-Z0-9]+`; el `_` separa palabras).
 - **Valor:** el texto en catalán que se verá en los subtítulos.
 - Una **carpeta por identificador** en `data/raw/`.
-- **20 entradas**: los tests existentes cuentan 20. Si decides otro tamaño, hay que
-  ajustar `backend/app/sign_language/tests/test_pipeline.py` (3 asserts de `len(...) == 20`).
+- **Tamaño acordado: 30 signos.** El test del vocabulario comprueba que hay al menos 20 y que
+  las carpetas coinciden con el JSON; los dos tests de la API comparan con el propio fichero,
+  así que si añadís más signos **no hay que tocar los tests**.
 
 Datos que **ya fijan los tests** (no los cambies):
 
@@ -42,38 +43,22 @@ Datos que **ya fijan los tests** (no los cambies):
 { "LSC_ADEU": "Adéu", "LSC_BONA_NIT": "Bona nit", "LSC_NOM": "Nom" }
 ```
 
-Ejemplo de `data/vocabulari.json` alineado con la demo «Pa de pagès» (20 signos: cópialo tal
-cual y ajústalo si Isra cambia la lista):
+> **Ja està creat:** `backend/app/sign_language/data/vocabulari.json` té els **30 signes** i una
+> carpeta per signe a `data/raw/`. El vocabulari és d'**indicacions** (guion «Com arribar al
+> mercat»): els 12 de la demo són **HOLA, MERCAT, ANAR, ARRIBAR, DRETA, ESQUERRA, DAVANT,
+> GIRAR, CARRER, AQUÍ, GRÀCIES i ADÉU**. Atenció: **DRETA i ESQUERRA** són gairebé iguals i és
+> el parell que més es pot confondre; hi ha d'anar a la matriu de confusions de `avaluacio.json`.
+
+El fichero ya existe. Para **añadir un signo**, añade la clave y crea la carpeta (el script de
+abajo las crea todas de golpe):
 
 ```json
-{
-  "LSC_ADEU": "Adéu",
-  "LSC_AIGUA": "Aigua",
-  "LSC_BON_DIA": "Bon dia",
-  "LSC_BONA_NIT": "Bona nit",
-  "LSC_CASA": "Casa",
-  "LSC_COMPRAR": "Comprar",
-  "LSC_DINERS": "Diners",
-  "LSC_FARINA": "Farina",
-  "LSC_FORN": "Forn",
-  "LSC_GRACIES": "Gràcies",
-  "LSC_HOLA": "Hola",
-  "LSC_MERCAT": "Mercat",
-  "LSC_NOM": "Nom",
-  "LSC_PA": "Pa",
-  "LSC_PAGES": "Pagès",
-  "LSC_PASTAR": "Pastar",
-  "LSC_PREU": "Preu",
-  "LSC_SI": "Sí",
-  "LSC_TARONJA": "Taronja",
-  "LSC_UI": "Ui"
-}
+{ "LSC_PREU": "Preu", "LSC_TARONJA": "Taronja" }
 ```
 
-> **Recomendación:** alinea la lista con el guion de la demo («Pa de pagès»: PA, PAGES,
-> FORN, FARINA, MERCAT, COMPRAR, PREU…) para que el jurado entienda lo que se firma, y
-> revísala con personas signantes antes de grabar (`data/validacio_vocabulari.md`, todavía
-> pendiente de crear).
+> **Recomendación:** la lista va alineada con los dos guiones de la demo («Pa de pagès» y
+> «Com arribar al mercat»), para que el jurado entienda lo que se firma. Revísala con personas
+> signantes antes de grabar (`data/validacio_vocabulari.md`, todavía pendiente de crear).
 
 Crea el fichero y las carpetas de una vez:
 
@@ -134,10 +119,10 @@ python eines/estudi.py --persona eli --repeticions 15
 
 Tres cosas importantes:
 
-1. **Las glosses tienen que llevar el prefijo `LSC_`.** La herramienta arranca la lista desde
-   `signes_prova.txt` con `SI`, `NO`, `AIGUA`… y el entrenamiento solo acepta los identificadores
-   del vocabulario (`LSC_SI`, `LSC_NO`…). Edita `signes_prova.txt` (o `dades/signes.json` si ya
-   existe de una sesión anterior) **antes** de empezar.
+1. **Las glosses tienen que llevar el prefijo `LSC_`.** `signes_prova.txt` ya trae los ocho
+   signos de la demo con el prefijo (`LSC_PA`, `LSC_FARINA`…). Si ya habías abierto la
+   herramienta antes y tienes un `dades/signes.json` viejo con `SI`, `NO`, `AIGUA`…, bórralo
+   (o cambia esas glosses) antes de empezar.
 2. Se guarda en `lsc_reconeixement/dades/punts/<LSC_ID>/<persona>_<n>.npz` (y los vídeos en
    `dades/videos/`). Nada de eso va a git.
 3. Para entrenar desde ahí, dile dónde están los puntos:
@@ -146,7 +131,43 @@ Tres cosas importantes:
      --dades app/sign_language/lsc_reconeixement/dades/punts
    ```
 
-Dónde van los vídeos si grabas con la cámara del móvil:
+### Camí ràpid: grabar en tandas (recomanat si hi ha pressa)
+
+Grabar presa a presa té ~4,5 s de sobrecoste cada una (compte enrere + resultat). Amb 300
+tomas són casi mitja hora només d'esperes. Alternativa: **un vídeo per signe i persona**.
+
+1. Graba **un sol vídeo** de 30–60 s amb el signe repetit 10 vegades, **baixant les mans
+   entre repetició i repetició** (1 s n'hi ha prou).
+2. Parteix-lo en preses:
+
+```bash
+cd backend/app/sign_language/lsc_reconeixement
+.venv/bin/python eines/talla_en_tomes.py /ruta/al/video.mov LSC_MERCAT p01
+```
+
+Et diu quantes preses ha desat (`dades/punts/<GLOSA>/<persona>_NN.npz` + el seu vídeo) i
+quantes ha descartat i per què (massa curta, no es veuen bé les mans…).
+
+Temps real: **~1 minut per signe i persona** (un vídeo de 40 s). Els 9 signes del nucli que
+falten, amb dues persones, són ~15–20 min en total.
+
+### Montar una demo con las tomas que ya hay (sin grabar nada)
+
+Une varias tomas en un solo vídeo con pausas y ya tienes «alguien signando una frase»:
+
+```bash
+cd backend/app/sign_language/lsc_reconeixement
+.venv/bin/python eines/uneix_preses.py dades/demo.mp4 \
+  dades/videos/LSC_HOLA/p02_00.mp4 dades/videos/LSC_MERCAT/p02_00.mp4 \
+  dades/videos/LSC_TROBAR/p02_00.mp4 dades/videos/LSC_CASA/p02_00.mp4 \
+  dades/videos/LSC_ADEU/p02_00.mp4
+```
+
+El resultado se sube a la app (Signa) o se pasa por `eines/reconeixer.py`. Sirve para
+ensayar el flujo y para demos cortas; **ojo**: si las tomas están en el álbum, el modelo
+las acierta siempre. Para un número honesto, entrena sin esa persona (copia `dades/punts`
+sin sus `.npz` y pasa esa carpeta a `entrenament --dades`).
+
 
 ```text
 backend/app/sign_language/data/raw/
