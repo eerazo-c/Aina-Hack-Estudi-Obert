@@ -12,9 +12,9 @@
   flex-direction: column;
   gap: var(--espai-8);
   width: 100%;
-  max-width: 1000px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: var(--espai-8) var(--espai-4);
+  padding: 16px 24px 32px;
 }
 
 .pantalla-signa main.pantalla-captura,

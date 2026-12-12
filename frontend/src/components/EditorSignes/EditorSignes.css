@@ -1,0 +1,148 @@
+/* Editor de Signa: acento azul, glosas y selector de signos. */
+.editor-subtitols--signa .editor-subtitols__fila--activa {
+  background: var(--color-signa);
+  color: var(--color-sobre-signa);
+}
+
+.editor-subtitols--signa .editor-subtitols__boto--primer {
+  background: var(--color-signa);
+  color: var(--color-sobre-signa);
+}
+
+.editor-subtitols__input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-vora);
+  border-radius: 8px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+/* Gloses dels signes */
+.editor-signes__xips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.editor-signes__xip {
+  padding: 5px 12px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: default;
+}
+
+.editor-signes__xip--dubte {
+  border-color: var(--color-parla);
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  cursor: pointer;
+}
+
+.editor-signes__xip[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Targeta «Quin signe és?» */
+.editor-signes__dubte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+  padding: var(--espai-4);
+  border-radius: 12px;
+  background: var(--color-fons);
+  font-family: var(--font-cos);
+}
+
+.editor-signes__dubte strong {
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.editor-signes__dubte p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secundari);
+}
+
+.editor-signes__opcions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-2);
+  margin-top: var(--espai-2);
+}
+
+.editor-signes__opcio {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--color-superficie);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  cursor: pointer;
+  text-align: left;
+}
+
+.editor-signes__opcio--primera {
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+}
+
+.editor-signes__opcio[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.editor-signes__miniatura {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--primitiu-gris);
+  color: var(--primitiu-boira);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.editor-signes__opcio--primera .editor-signes__miniatura {
+  background: var(--primitiu-nit);
+}
+
+.editor-signes__opcio-cos {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.editor-signes__opcio-cos strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.editor-signes__opcio-cos span {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.editor-signes__opcio--altre {
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  font-size: 13px;
+  font-weight: 600;
+}

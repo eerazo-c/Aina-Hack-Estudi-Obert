@@ -10,7 +10,7 @@ import CapturaGravacio from '../components/CapturaGravacio/CapturaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
 import SimbolMarca from '../components/SimbolMarca/SimbolMarca'
-import SignaEditor from '../components/SignaEditor/SignaEditor'
+import EditorSignes from '../components/EditorSignes/EditorSignes'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
 import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSegment, actualitzarSigne, urlVideoProjecte } from '../api'
@@ -229,7 +229,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
                 ⚠️ {errorApi} Mostrem dades d'exemple.
               </p>
             )}
-            <SignaEditor
+            <EditorSignes
               frases={frases ?? undefined}
               enTriar={gestionaTriarSigne}
               enEditarText={gestionaEditarText}
