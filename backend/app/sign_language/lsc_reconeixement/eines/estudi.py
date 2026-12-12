@@ -49,45 +49,63 @@ NOM_FINESTRA = "Estudi LSC"
 # càmera ocupada un moment). S'espera una mica abans de rendir-se.
 INTENTS_CAMERA = 25      # 25 intents de 0,2 s = 5 segons
 ESPERA_CAMERA_S = 0.2
+ESPERA_PRIMERA_IMATGE_S = 5.0
+MAXIM_CAMERES_A_PROVAR = 4
 
 MISSATGE_SENSE_CAMERA = (
-    "No s'ha pogut llegir la càmera.\n"
+    "No s'ha pogut llegir cap càmera.\n"
     "  1. Comprova que la Terminal (o VS Code) tingui permís de càmera a\n"
     "     Ajustos del Sistema > Privadesa i seguretat > Càmera.\n"
-    "  2. Tanca del tot la terminal i torna-la a obrir (el permís només es demana un cop).\n"
+    "  2. Si acabes de desconnectar el mòbil com a càmera, espera uns segons:\n"
+    "     macOS triga a tornar a exposar la càmera del portàtil.\n"
     "  3. Comprova que cap altra aplicació (Zoom, Teams, FaceTime…) la faci servir."
 )
 
 
-def obrir_camera(font):
-    """Obre la càmera i espera la primera imatge sense quedar-se penjat.
+def _primera_imatge(camera, espera):
+    """Primera imatge de la càmera, o None si no arriba dins de `espera` segons.
 
     `read()` es pot bloquejar si el sistema no dona la càmera (permís denegat o una
-    altra aplicació fent-la servir). Per això es prova en un fil amb un màxim de 5 s:
-    si no arriba cap imatge es retorna None i qui crida ho explica.
+    altra aplicació fent-la servir): per això es fa en un fil amb un màxim de temps.
     """
-    camera = cv2.VideoCapture(font)
-    if not isinstance(font, int):
-        return camera  # és un vídeo: no hi ha res a esperar
+    resultat = {}
 
-    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-
-    estat = {"primera": False}
-
-    def _primera_imatge():
+    def _llegeix():
         try:
-            estat["primera"] = bool(camera.isOpened() and camera.read()[0])
+            llegit, imatge = camera.read()
+            resultat["imatge"] = imatge if (llegit and camera.isOpened()) else None
         except Exception:
-            estat["primera"] = False
+            resultat["imatge"] = None
 
-    fil = threading.Thread(target=_primera_imatge, daemon=True)
+    fil = threading.Thread(target=_llegeix, daemon=True)
     fil.start()
-    fil.join(INTENTS_CAMERA * ESPERA_CAMERA_S)
-    if not estat["primera"]:
-        print(f"   (càmera {font}: oberta={camera.isOpened()})", flush=True)
-        return None
-    return camera
+    fil.join(espera)
+    return resultat.get("imatge")
+
+
+def obrir_camera(font=None):
+    """Obre la càmera i retorna-la amb la primera imatge ja llesta, o None.
+
+    font: None     prova les càmeres 0..3 i es queda la primera que doni imatge
+                   (en connectar o desconnectar el mòbil, macOS canvia els números).
+          número   aquesta càmera en concret.
+          text     un vídeo en lloc de la càmera.
+    """
+    if font is not None and not isinstance(font, int):
+        return cv2.VideoCapture(font)
+
+    for index in ([font] if font is not None else range(MAXIM_CAMERES_A_PROVAR)):
+        camera = cv2.VideoCapture(index)
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        imatge = _primera_imatge(camera, ESPERA_PRIMERA_IMATGE_S)
+        if imatge is not None:
+            alt, ample = imatge.shape[:2]
+            print(f"Càmera {index}: {ample}x{alt}", flush=True)
+            return camera
+        camera.release()
+        print(f"   (càmera {index}: sense imatge)", flush=True)
+    return None
 # Codis de les fletxes amb cv2.waitKeyEx (macOS, Linux i Windows en donen de diferents)
 ESQUERRA = {63234, 65361, 2424832}
 AMUNT = {63232, 65362, 2490368}
@@ -233,7 +251,8 @@ def main():
     parser.add_argument("--esquerrana", action="store_true", help="la mà dominant és l'esquerra")
     parser.add_argument("--signes", help="fitxer amb una glosa per línia (per defecte, dades/signes.json)")
     parser.add_argument("--repeticions", type=int, default=config.REPETICIONS_PER_SIGNE, help="preses de cada signe")
-    parser.add_argument("--camera", type=int, default=0, help="número de càmera (0 = la del portàtil)")
+    parser.add_argument("--camera", type=int, default=None,
+                        help="número de càmera; per defecte, la primera que doni imatge")
     parser.add_argument("--video", help="fer servir un vídeo en lloc de la càmera (per provar)")
     parser.add_argument("--carpeta", default=str(ARREL / config.CARPETA_DADES), help="carpeta de dades")
     arguments = parser.parse_args()
