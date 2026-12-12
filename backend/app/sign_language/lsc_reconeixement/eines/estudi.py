@@ -60,20 +60,33 @@ MISSATGE_SENSE_CAMERA = (
 
 
 def obrir_camera(font):
-    """Obre la càmera i espera que doni el primer fotograma.
+    """Obre la càmera i espera la primera imatge sense quedar-se penjat.
 
-    Sense aquesta espera, si la càmera encara no respon el bucle sortia de cop i
-    la finestra es tancava amb un missatge que no deia què calia fer.
+    `read()` es pot bloquejar si el sistema no dona la càmera (permís denegat o una
+    altra aplicació fent-la servir). Per això es prova en un fil amb un màxim de 5 s:
+    si no arriba cap imatge es retorna None i qui crida ho explica.
     """
     camera = cv2.VideoCapture(font)
     if not isinstance(font, int):
         return camera  # és un vídeo: no hi ha res a esperar
+
     camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-    for _ in range(INTENTS_CAMERA):
-        if camera.isOpened() and camera.read()[0]:
-            return camera
-        time.sleep(ESPERA_CAMERA_S)
+
+    estat = {"primera": False}
+
+    def _primera_imatge():
+        try:
+            estat["primera"] = bool(camera.isOpened() and camera.read()[0])
+        except Exception:
+            estat["primera"] = False
+
+    fil = threading.Thread(target=_primera_imatge, daemon=True)
+    fil.start()
+    fil.join(INTENTS_CAMERA * ESPERA_CAMERA_S)
+    if not estat["primera"]:
+        print(f"   (càmera {font}: oberta={camera.isOpened()})", flush=True)
+        return None
     return camera
 # Codis de les fletxes amb cv2.waitKeyEx (macOS, Linux i Windows en donen de diferents)
 ESQUERRA = {63234, 65361, 2424832}
@@ -232,6 +245,10 @@ def main():
     print(f"{persona.nom}: {len(glosses)} signes. Les preses es desen a {magatzem.punts}")
 
     camera = obrir_camera(arguments.video if arguments.video else arguments.camera)
+    if camera is None:
+        print(MISSATGE_SENSE_CAMERA, flush=True)
+        return
+    print("Càmera oberta. Prem ESPAI per començar (Q per sortir).", flush=True)
     detector_mans, detector_cos = crear_detectors()
     rellotge, suavitzador, revisio = Rellotge(), SuavitzadorMans(), Revisio()
     enquadrador = enquadrament.Enquadrador()
