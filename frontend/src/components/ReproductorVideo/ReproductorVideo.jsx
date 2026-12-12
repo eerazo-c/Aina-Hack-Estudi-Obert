@@ -48,7 +48,13 @@ function ReproductorVideo({
       {/* Vídeo amb subtítol */}
       <div className="reproductor__video" role="region" aria-label="Vídeo del projecte">
         {urlVideo ? (
-          <video className="reproductor__real" controls preload="metadata" src={urlVideo}>
+          <video
+            className="reproductor__real"
+            controls
+            preload="metadata"
+            crossOrigin="anonymous"
+            src={urlVideo}
+          >
             {urlSubtitols ? (
               <track kind="subtitles" src={urlSubtitols} srcLang="ca" label="Català" default />
             ) : null}

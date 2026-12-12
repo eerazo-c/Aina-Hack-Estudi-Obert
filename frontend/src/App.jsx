@@ -46,6 +46,12 @@ function App() {
   }
 
   const gestionaSeleccionarProjecte = (projecteTriat) => {
+    // Un projecte ja publicat s'obre al resultat: enllaç, QR i descàrregues.
+    if (projecteTriat?.estat === 'publicat') {
+      desaProjecte(projecteTriat)
+      setPantalla('resultat')
+      return
+    }
     const desti =
       projecteTriat?.mode === 'signa'
         ? 'signa'
@@ -129,6 +135,7 @@ function App() {
       {pantalla === 'resultat' && (
         <Resultat
           projecte={projecte}
+          enCanviarPantalla={gestionaCanviPantalla}
           enTornar={() => gestionaCanviPantalla('publicar')}
           enNouProjecte={() => gestionaCanviPantalla('inici')}
           enVeurePagina={() => gestionaCanviPantalla('pagina_oberta')}

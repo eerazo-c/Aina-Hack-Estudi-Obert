@@ -11,6 +11,7 @@ import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
 import { obtenirSegments, obtenirVeus, publicarProjecte, obtenirInforme, arreglarIndicador } from '../api'
+import { llegeixPreferencies } from '../hooks/usePreferencies'
 import './Publicar.css'
 
 /* Cada casella del formulari es tradueix a les claus de `sortides` del contracte. */
@@ -30,9 +31,9 @@ const SORTIDES_CONTRACTE = {
  */
 function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   const [provaOberta, setProvaOberta] = useState(false)
-  const [variant, setVariant] = useState('central')
-  // Veu per defecte: la 0 és la de Matxa central (el selector s'ajusta quan arriben les veus reals).
-  const [veu, setVeu] = useState('0')
+  // Variant i veu de partida: les que s'han triat al perfil (es desen al navegador).
+  const [variant, setVariant] = useState(() => llegeixPreferencies().variant)
+  const [veu, setVeu] = useState(() => llegeixPreferencies().veu)
   const [veus, setVeus] = useState(null)
   const [sortides, setSortides] = useState({
     subtitols: true,

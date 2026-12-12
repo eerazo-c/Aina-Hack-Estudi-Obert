@@ -12,19 +12,26 @@ const VARIANTS = [
 ]
 
 const VEUS = [
-  { id: 'veu-1', nom: 'Veu 1' },
-  { id: 'veu-2', nom: 'Veu 2' },
+  { id: '0', nom: 'Veu 0', variant: null },
+  { id: '2', nom: 'Veu 2', variant: null },
 ]
 
 /**
- * Elecció "Com vols sonar?".
+ * Elecció «Com vols sonar?».
  * @param {Object} props
  * @param {string} props.variant — Variant triada
  * @param {string} props.veu — Veu triada
+ * @param {Array} [props.veus] — Veus del backend: [{ id, nom, variant, mostra_url }]
  * @param {Function} props.enCanviarVariant — Callback de variant
  * @param {Function} props.enCanviarVeu — Callback de veu
  */
-function EleccioVeu({ variant, veu, enCanviarVariant, enCanviarVeu }) {
+function EleccioVeu({ variant, veu, veus, enCanviarVariant, enCanviarVeu }) {
+  const disponibles = veus?.length ? veus : VEUS
+  // Només s'ofereixen les veus de la variant triada (les d'exemple valen per a totes).
+  const delVariant = disponibles.filter((v) => !v.variant || v.variant === variant)
+  const opcions = delVariant.length ? delVariant : disponibles
+  // Si la veu desada és d'una altra variant, es mostra la primera que hi ha.
+  const veuTriada = opcions.some((v) => v.id === veu) ? veu : opcions[0]?.id
   return (
     <div className="eleccio-veu">
       {/* Variant */}
@@ -53,20 +60,20 @@ function EleccioVeu({ variant, veu, enCanviarVariant, enCanviarVeu }) {
       <div className="eleccio-veu__bloc">
         <p className="eleccio-veu__etiqueta">Les veus</p>
         <div className="eleccio-veu__veus">
-          {VEUS.map((v) => (
+          {opcions.map((v) => (
             <div
               key={v.id}
               className={`eleccio-veu__veu ${
-                veu === v.id ? 'eleccio-veu__veu--triada' : ''
+                veuTriada === v.id ? 'eleccio-veu__veu--triada' : ''
               }`}
             >
               <Button
                 className="eleccio-veu__veu-tria"
                 onPress={() => enCanviarVeu(v.id)}
-                aria-pressed={veu === v.id}
+                aria-pressed={veuTriada === v.id}
               >
                 <span className="eleccio-veu__veu-nom">{v.nom}</span>
-                {veu === v.id && (
+                {veuTriada === v.id && (
                   <span className="eleccio-veu__veu-marca" aria-hidden="true">✓</span>
                 )}
               </Button>

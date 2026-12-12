@@ -66,7 +66,7 @@ function BotoPrincipal({
       aria-label={rest['aria-label'] || etiqueta}
       {...rest}
     >
-      {variant === 'secundari' && icona !== 'dreta' ? <IconaPlay /> : <IconaFletxaDreta />}
+      {variant === 'secundari' && icona === 'play' ? <IconaPlay /> : null}
       <span className="boto__etiqueta">{etiqueta}</span>
       <IconaFletxaDreta />
     </Button>

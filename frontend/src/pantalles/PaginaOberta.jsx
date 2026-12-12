@@ -25,6 +25,14 @@ function dataCurta(valor) {
   return Number.isNaN(data.getTime()) ? null : data.toLocaleDateString('ca-ES')
 }
 
+/* Segons → mm:ss, per citar el moment d'un avís. */
+function minutCurta(segons) {
+  const total = Math.max(0, Math.floor(Number(segons) || 0))
+  const minuts = String(Math.floor(total / 60)).padStart(2, '0')
+  const resta = String(total % 60).padStart(2, '0')
+  return `${minuts}:${resta}`
+}
+
 /* Textos d'exemple mentre no hi ha segments (projecte d'exemple "Pa de pagès amb la Carla"). */
 const TRANSCRIPCIO =
   "Bon dia, sóc la Carla. Treballo al forn de Cal Puig, a Vic. Avui us ensenyo " +
@@ -78,9 +86,10 @@ function PaginaOberta({
 
   /* La transcripció surt dels segments reals del projecte. Es desa amb el
      projecte al qual pertany per no ensenyar mai el text d'un altre. */
-  const [transcripcioDesada, setTranscripcioDesada] = useState({
+  const [segmentsDesats, setSegmentsDesats] = useState({
     projecteId: null,
     text: null,
+    primer: null,
   })
 
   useEffect(() => {
@@ -93,7 +102,10 @@ function PaginaOberta({
           .map((segment) => (segment.text || '').trim())
           .filter(Boolean)
           .join(' ')
-        setTranscripcioDesada({ projecteId, text: text || null })
+        const primer = segments[0]
+          ? { inici: segments[0].inici, text: (segments[0].text || '').trim() }
+          : null
+        setSegmentsDesats({ projecteId, text: text || null, primer })
       })
       .catch(() => {})
     return () => {
@@ -101,8 +113,11 @@ function PaginaOberta({
     }
   }, [projecteId])
 
-  const transcripcio =
-    transcripcioDesada.projecteId === projecteId ? transcripcioDesada.text : null
+  const dadesSegments =
+    segmentsDesats.projecteId === projecteId
+      ? segmentsDesats
+      : { text: null, primer: null }
+  const transcripcio = dadesSegments.text
 
   /* Lectura fàcil publicada: el backend la deixa a publicat/lectura_facil.txt. */
   const [facilDesat, setFacilDesat] = useState({ projecteId: null, frases: null })
@@ -140,6 +155,9 @@ function PaginaOberta({
     : `${projecte.autor} · ${projecte.durada}`
   const variant = projecte?.variant || 'Central'
   const autor = projecte?.autor || "la persona que l'ha publicat"
+  const minutAvis = minutCurta(dadesSegments.primer?.inici ?? 9)
+  const fraseAvis =
+    dadesSegments.primer?.text || 'Avui us ensenyo com fem el pa de pagès.'
 
   return (
     <div className="pagina-oberta" data-tema="clar">
@@ -352,8 +370,8 @@ function PaginaOberta({
       {/* Diàleg "Avisa d'un error" */}
       <DialogAvisError
         obert={avisObert}
-        minut="00:09"
-        frase="Avui us ensenyo com fem el pa de pagès."
+        minut={minutAvis}
+        frase={fraseAvis}
         enCancelar={() => setAvisObert(false)}
         enEnviar={(avis) => setAvisEnviat(avis)}
       />

@@ -1,12 +1,16 @@
 /* Pantalla d'onboarding (04.1.2 Benvinguda + 04.1.3 La teva veu).
    Pas 1: "Com treballes?" (amb so / sense so). Pas 2: "Com vols sonar?" (variant + veu). */
 
-import { useState } from 'react'
-import { Button } from 'react-aria-components'
+import { useEffect, useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
+import BotoPrincipal from '../components/BotoPrincipal/BotoPrincipal'
 import EleccioSo from '../components/EleccioSo/EleccioSo'
 import EleccioVeu from '../components/EleccioVeu/EleccioVeu'
+import { obtenirVeus } from '../api'
+import { usePreferencies } from '../hooks/usePreferencies'
 import './Onboarding.css'
+
+const TOTAL_PASSOS = 2
 
 /**
  * Pantalla d'onboarding (primera visita).
@@ -16,34 +20,76 @@ import './Onboarding.css'
  */
 function Onboarding({ onCanviaPantalla, onCompletat }) {
   const [pas, setPas] = useState(1)
-  const [so, setSo] = useState('amb-so')
-  const [variant, setVariant] = useState('central')
-  const [veu, setVeu] = useState('veu-1')
+  const { preferencies, canviaPreferencia } = usePreferencies()
+  const [veus, setVeus] = useState([])
+  const { so, variant, veu } = preferencies
+
+  // Les veus són les reals del backend; si no hi són, el selector mostra les d'exemple.
+  useEffect(() => {
+    let vigent = true
+    obtenirVeus()
+      .then((llista) => {
+        if (vigent) setVeus(Array.isArray(llista) ? llista : [])
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [])
 
   const acaba = () => onCompletat?.({ so, variant, veu })
 
+  // En canviar de variant es tria la primera veu d'aquella variant, si n'hi ha.
+  const canviaVariant = (novaVariant) => {
+    canviaPreferencia('variant')(novaVariant)
+    const primera = veus.find((v) => v.variant === novaVariant)
+    if (primera) canviaPreferencia('veu')(primera.id)
+  }
+
   return (
     <div className="onboarding" data-tema="clar">
-      <BarraSuperior variant="landing" enCanviarPantalla={onCanviaPantalla} />
+      <BarraSuperior
+        variant="landing"
+        mostraNavegacio={false}
+        enCanviarPantalla={onCanviaPantalla}
+      />
 
       <main className="onboarding__main">
+        <div
+          className="onboarding__progres"
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={TOTAL_PASSOS}
+          aria-valuenow={pas}
+          aria-label={`Pas ${pas} de ${TOTAL_PASSOS}`}
+        >
+          {Array.from({ length: TOTAL_PASSOS }, (_, index) => (
+            <span
+              key={index}
+              className={`onboarding__progres-tros${
+                index < pas ? ' onboarding__progres-tros--fet' : ''
+              }`}
+            />
+          ))}
+        </div>
+
         {pas === 1 && (
           <>
             <header className="onboarding__cap">
-              <p className="onboarding__pas">Pas 1 de 2 · Només t'ho preguntem una vegada</p>
+              <p className="onboarding__pas">
+                Pas 1 de {TOTAL_PASSOS} · Només t'ho preguntem una vegada
+              </p>
               <h1 className="onboarding__titol">Com treballes?</h1>
             </header>
 
-            <EleccioSo valor={so} enCanviar={setSo} />
+            <EleccioSo valor={so} enCanviar={canviaPreferencia('so')} />
 
             <div className="onboarding__peu">
               <p className="onboarding__peu-nota">
                 Mida, contrast, color i moviment. Ho pots canviar quan vulguis des
                 del botó Aa, a totes les pantalles.
               </p>
-              <Button className="onboarding__continua" onPress={() => setPas(2)}>
-                Continua
-              </Button>
+              <BotoPrincipal etiqueta="Continua" enPremer={() => setPas(2)} />
             </div>
           </>
         )}
@@ -51,24 +97,23 @@ function Onboarding({ onCanviaPantalla, onCompletat }) {
         {pas === 2 && (
           <>
             <header className="onboarding__cap">
-              <p className="onboarding__pas">Pas 2 de 2 · Ho pots canviar al teu perfil</p>
+              <p className="onboarding__pas">
+                Pas 2 de {TOTAL_PASSOS} · Ho pots canviar al teu perfil
+              </p>
               <h1 className="onboarding__titol">Com vols sonar?</h1>
             </header>
 
             <EleccioVeu
               variant={variant}
               veu={veu}
-              enCanviarVariant={setVariant}
-              enCanviarVeu={setVeu}
+              veus={veus}
+              enCanviarVariant={canviaVariant}
+              enCanviarVeu={canviaPreferencia('veu')}
             />
 
             <div className="onboarding__peu">
-              <Button className="onboarding__salta" onPress={acaba}>
-                Salta
-              </Button>
-              <Button className="onboarding__continua" onPress={acaba}>
-                Continua
-              </Button>
+              <BotoPrincipal variant="secundari" etiqueta="Salta" enPremer={acaba} />
+              <BotoPrincipal etiqueta="Continua" enPremer={acaba} />
             </div>
           </>
         )}

@@ -379,6 +379,7 @@
   font-weight: 600;
   color: var(--color-text);
   margin: 0;
+}
 
 /* Enllaç a la pàgina pública: només apareix quan el projecte ja s'ha publicat. */
 .pagina-oberta__enllac {
@@ -394,8 +395,6 @@
 .pagina-oberta__enllac:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-}
-
 }
 
 /* QR de la pàgina pública (el genera el backend en publicar). */

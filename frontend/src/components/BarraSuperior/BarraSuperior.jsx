@@ -94,6 +94,7 @@ function Utilitats({ enCanviarPantalla }) {
 function BarraSuperior({
   variant = 'app',
   mode = 'tothom',
+  mostraNavegacio = true,
   enCanviarPantalla,
   titolProjecte,
   pas = 0,
@@ -107,20 +108,22 @@ function BarraSuperior({
         <div className="barra-superior__illa">
           <Logo mode={mode} />
 
-          <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
-            <Button
-              className="barra-superior__nav-enllac"
-              onPress={() => desplaçaA('com-funciona')}
-            >
-              Com funciona
-            </Button>
-            <Button
-              className="barra-superior__nav-enllac"
-              onPress={() => desplaçaA('com-funciona')}
-            >
-              Per a qui
-            </Button>
-          </nav>
+          {mostraNavegacio && (
+            <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
+              <Button
+                className="barra-superior__nav-enllac"
+                onPress={() => desplaçaA('com-funciona')}
+              >
+                Com funciona
+              </Button>
+              <Button
+                className="barra-superior__nav-enllac"
+                onPress={() => desplaçaA('com-funciona')}
+              >
+                Per a qui
+              </Button>
+            </nav>
+          )}
 
           <span className="barra-superior__espai" aria-hidden="true" />
 
