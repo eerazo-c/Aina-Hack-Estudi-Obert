@@ -13,7 +13,7 @@ import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
 import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
-import { obtenirSegments, obtenirVeus, publicarProjecte } from '../api'
+import { obtenirSegments, obtenirVeus, publicarProjecte, obtenirInforme, arreglarIndicador } from '../api'
 import './Publicar.css'
 
 /* Cada casella del formulari es tradueix a les claus de `sortides` del contracte. */
@@ -72,6 +72,38 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
 
   const dubtes = segmentsDesats.projecteId === projecteId ? segmentsDesats.quants : null
   const frases = segmentsDesats.projecteId === projecteId ? segmentsDesats.frases : []
+
+  /* Informe d'accessibilitat: els indicadors els calcula el backend. */
+  const [informeDesat, setInformeDesat] = useState({ projecteId: null, indicadors: [] })
+
+  useEffect(() => {
+    if (!projecteId) return undefined
+    let vigent = true
+    obtenirInforme(projecteId)
+      .then((indicadors) => {
+        if (vigent) setInformeDesat({ projecteId, indicadors })
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [projecteId])
+
+  const informe = informeDesat.projecteId === projecteId ? informeDesat.indicadors : []
+
+  /* «Arregla-ho»: el backend genera el que falta i es torna a carregar l'informe. */
+  const gestionaArreglar = async (indicadors) => {
+    if (!projecteId || !indicadors?.length) return
+    setAvis(null)
+    try {
+      for (const indicador of indicadors) {
+        await arreglarIndicador(projecteId, indicador)
+      }
+      setInformeDesat({ projecteId, indicadors: await obtenirInforme(projecteId) })
+    } catch (error) {
+      setAvis(`No hem pogut arreglar-ho. ${error.message || ''}`.trim())
+    }
+  }
 
   /* Les veus són del backend (GET /api/veus). Mentre no hi siguin, el selector
      fa servir les veus d'exemple i no es bloqueja res. */
@@ -214,7 +246,10 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
         </section>
 
         {/* Informe d'accessibilitat */}
-        <Informe />
+        <Informe
+          indicadors={informe.length ? informe : undefined}
+          onArregla={gestionaArreglar}
+        />
 
         {/* Accions */}
         <PublicarAccions

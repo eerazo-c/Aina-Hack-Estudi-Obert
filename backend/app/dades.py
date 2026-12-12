@@ -118,6 +118,20 @@ class Sortida(Base):
     ruta = Column(String, nullable=False)
 
 
+class IndicadorInforme(Base):
+    """Un indicador de l'informe d'accessibilitat d'un projecte."""
+
+    __tablename__ = "indicadors_informe"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    projecte_id = Column(String, ForeignKey("projectes.id"), nullable=False, index=True)
+    indicador = Column(String, nullable=False)
+    abans = Column(Float, nullable=False, default=0.0)
+    despres = Column(Float, nullable=True)
+    arreglable = Column(Integer, nullable=False, default=0)
+    arreglat = Column(Integer, nullable=False, default=0)
+
+
 def desar_segments(bd, projecte_id: str, segments: list[dict]) -> list[Segment]:
     """Substitueix els segments del projecte pels que arriben del processament.
 

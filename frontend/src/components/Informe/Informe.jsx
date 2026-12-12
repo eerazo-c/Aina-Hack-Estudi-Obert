@@ -1,8 +1,8 @@
 /* Informe d'accessibilitat (F11 · 20:274 del Figma).
-   Set indicadors amb estat (Correcte / Revisa / Clar %) i un botó "Arregla-ho"
-   que corregeix els que es poden arreglar automàticament. */
+   Set indicadors amb estat (Correcte / Revisa) i un botó "Arregla-ho" que demana
+   al backend que generi el que falta (subtítols, veu, lectura fàcil). Els
+   indicadors que necessiten una persona no són arreglables i es queden a Revisa. */
 
-import { useState } from 'react'
 import { Button } from 'react-aria-components'
 import './Informe.css'
 
@@ -27,26 +27,16 @@ function IconaEstat({ estat }) {
 /**
  * Informe d'accessibilitat del projecte.
  * @param {Object} props
- * @param {Array} [props.indicadors] — Llista d'indicadors
- * @param {Function} [props.onArregla] — Callback en prémer "Arregla-ho"
+ * @param {Array} [props.indicadors] — Indicadors del backend (GET /informe)
+ * @param {Function} [props.onArregla] — Callback amb la llista d'indicadors a arreglar
  */
 function Informe({ indicadors = INDICADORS_INICIALS, onArregla }) {
-  const [llista, setLlista] = useState(indicadors)
-
-  const revisa = llista.filter((i) => i.estat === 'revisa')
-  const ok = llista.length - revisa.length
+  const llista = indicadors
+  const revisa = llista.filter((indicador) => indicador.estat === 'revisa')
+  const arreglables = revisa.filter((indicador) => indicador.arreglable !== false)
   const total = llista.length
   const totCorrecte = revisa.length === 0
-
-  // "Arregla-ho": els indicadors 'revisa' passen a 'correcte'
-  const arregla = () => {
-    setLlista((prev) =>
-      prev.map((i) =>
-        i.estat === 'revisa' ? { ...i, estat: 'correcte', valor: 'Correcte' } : i,
-      ),
-    )
-    onArregla?.()
-  }
+  const clau = (indicador) => indicador.id ?? indicador.indicador
 
   return (
     <section className="informe" aria-labelledby="informe-titol">
@@ -60,27 +50,30 @@ function Informe({ indicadors = INDICADORS_INICIALS, onArregla }) {
         >
           {totCorrecte
             ? `Tot correcte · ${total} de ${total}`
-            : `Revisa · ${ok} de ${total}`}
+            : `Revisa · ${total - revisa.length} de ${total}`}
         </span>
       </div>
 
       {/* Indicadors */}
       <ul className="informe__llista">
-        {llista.map((ind) => (
-          <li key={ind.id} className="informe__indicador">
-            <span className="informe__nom">{ind.nom}</span>
-            <span className={`informe__xip informe__xip--${ind.estat}`}>
-              <IconaEstat estat={ind.estat} />
-              {ind.valor}
+        {llista.map((indicador) => (
+          <li key={clau(indicador)} className="informe__indicador">
+            <span className="informe__nom">{indicador.nom}</span>
+            <span className={`informe__xip informe__xip--${indicador.estat}`}>
+              <IconaEstat estat={indicador.estat} />
+              {indicador.valor}
             </span>
           </li>
         ))}
       </ul>
 
-      {/* Arregla-ho */}
-      {!totCorrecte && (
-        <Button className="informe__arregla" onPress={arregla}>
-          Arregla-ho ({revisa.length})
+      {/* Arregla-ho: només el que el sistema pot fer sol */}
+      {arreglables.length > 0 && (
+        <Button
+          className="informe__arregla"
+          onPress={() => onArregla?.(arreglables.map(clau))}
+        >
+          Arregla-ho ({arreglables.length})
         </Button>
       )}
     </section>
