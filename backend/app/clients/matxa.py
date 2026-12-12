@@ -18,13 +18,20 @@ import httpx
 TEMPS_MAXIM_S = 60
 FORMAT_AUDIO = "mp3"
 FORMATS = ("openai", "simple")
+MODEL_PER_DEFECTE = "matxa-tts-ca"
+VEU_PER_DEFECTE = "0"
 MISSATGE_SENSE_CONFIGURAR = (
-    "La veu encara no està configurada: falten MATXA_URL i (si cal) MATXA_CLAU a l'entorn."
+    "La veu encara no està configurada: falten MATXA_URL i la clau (MATXA_CLAU o AINA_API_KEY)."
 )
 
 
 def _entorn(nom, per_defecte=""):
     return os.getenv(nom, per_defecte).strip()
+
+
+def _clau() -> str:
+    """Clau de l'API: MATXA_CLAU, o AINA_API_KEY/AI_API_KEY si no se n'ha posat cap."""
+    return (_entorn("MATXA_CLAU") or _entorn("AINA_API_KEY") or _entorn("AI_API_KEY"))
 
 
 def esta_configurat() -> bool:
@@ -60,12 +67,10 @@ def _construeix_peticio(text, veu, variant=None):
 
     cos = {
         "input": text,
-        "voice": veu or _entorn("MATXA_VEU", "central"),
+        "voice": veu or _entorn("MATXA_VEU", VEU_PER_DEFECTE),
         "response_format": FORMAT_AUDIO,
+        "model": _entorn("MATXA_MODEL", MODEL_PER_DEFECTE),
     }
-    model = _entorn("MATXA_MODEL")
-    if model:
-        cos["model"] = model
     return cos
 
 
@@ -78,7 +83,7 @@ def sintetitza(text: str, veu: str | None = None, variant: str | None = None) ->
         raise ValueError(MISSATGE_SENSE_CONFIGURAR)
 
     capçaleres = {"Accept": f"audio/{FORMAT_AUDIO}"}
-    clau = _entorn("MATXA_CLAU")
+    clau = _clau()
     if clau:
         capçaleres["Authorization"] = f"Bearer {clau}"
 
@@ -102,17 +107,36 @@ def sintetitza(text: str, veu: str | None = None, variant: str | None = None) ->
 
 
 def _main():
-    """Prova ràpida: .venv? No cal; dins del contenidor:
-    python -m app.clients.matxa "Bon dia" /tmp/prova.mp3 [--variant balear] [--veu nomVeu]
+    """Prova ràpida del servei de veu:
+
+    python -m app.clients.matxa "Bon dia" /app/data/prova.mp3 [--variant balear] [--veu 2]
+    python -m app.clients.matxa --mostra-veus /app/data   (una mostra de cada veu 0-7)
     """
     import argparse
+    from pathlib import Path
 
     parser = argparse.ArgumentParser(description="Genera un àudio amb Matxa per provar l'endpoint.")
-    parser.add_argument("text")
-    parser.add_argument("sortida", nargs="?", default="/tmp/matxa.mp3")
+    parser.add_argument("text", nargs="?", default="Bon dia, això és una prova de veu.")
+    parser.add_argument("sortida", nargs="?", default="/app/data/matxa.mp3")
     parser.add_argument("--variant", default=None)
     parser.add_argument("--veu", default=None)
+    parser.add_argument("--mostra-veus", action="store_true",
+                        help="desa una mostra de cada veu (0-7) per triar els dialectes")
     arguments = parser.parse_args()
+
+    if arguments.mostra_veus:
+        carpeta = Path(arguments.sortida)
+        if carpeta.suffix:
+            carpeta = carpeta.parent
+        for veu in range(8):
+            try:
+                audio = sintetitza(arguments.text, str(veu))
+            except ValueError as error:
+                raise SystemExit(f"Veu {veu}: {error}") from error
+            ruta = carpeta / f"veu_{veu}.mp3"
+            ruta.write_bytes(audio)
+            print(f"Desat {ruta} ({len(audio)} bytes)")
+        return
 
     try:
         audio = sintetitza(arguments.text, arguments.veu, arguments.variant)

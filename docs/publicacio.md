@@ -47,7 +47,35 @@ Les rutes només serveixen una **llista blanca** de noms (`index.html`, `subtito
 `subtitols.srt`, `video.mp4`, `qr.svg`, `lectura_facil.txt`): no es pot demanar cap altre
 fitxer ni sortir de la carpeta.
 
-## Variables d'entorn
+## La veu (F07): Matxa amb l'API d'Aina
+
+- **Endpoint:** `POST {MATXA_URL}` (per defecte
+  `https://hackathon-api.applied-intelligence.bsc.es/v1/audio/speech`), format compatible
+  amb l'API d'OpenAI: `{model, input, voice, response_format}` → bytes d'àudio.
+- **Model:** `matxa-tts-ca`. **Veus:** `"0"`–`"7"` (quatre dialectes, dues veus per dialecte;
+  l'ordre no és públic).
+- **Clau:** `MATXA_CLAU`, o `AINA_API_KEY` / `AI_API_KEY` si no se n'ha posat cap.
+- **Mapatge variant → veu:** `VEUS_PER_VARIANT` a `sortides/veu.py`
+  (central 0, balear 2, nord-occidental 4, valencià 6). Es pot canviar per entorn amb
+  `MATXA_VEU_CENTRAL`, `MATXA_VEU_BALEAR`, `MATXA_VEU_NORD_OCCIDENTAL`, `MATXA_VEU_VALENCIA`.
+- Si hi ha un **Matxa multiaccent local**, es pot apuntar amb `MATXA_URL_MULTIACCENT` i les
+  variants no centrals hi aniran.
+
+Provar el servei sense publicar res:
+
+```bash
+docker compose exec backend python -m app.clients.matxa "Bon dia" /app/data/prova.mp3
+open data/prova.mp3                       # és al volum, visible des de l'ordinador
+
+# Escoltar les vuit veus i decidir quin dialecte és cadascuna
+docker compose exec backend python -m app.clients.matxa --mostra-veus /app/data
+open data/veu_0.mp3 … data/veu_7.mp3
+```
+
+Quan `MATXA_URL` i la clau hi són, publicar genera `veu.mp3`, el desa a la taula `sortides` i
+la Pàgina Oberta en treu el reproductor. Si no hi són, la veu queda **pendent** i la
+publicació no falla.
+
 
 | Variable | Per defecte | Què fa |
 |---|---|---|

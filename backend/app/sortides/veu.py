@@ -9,15 +9,27 @@ from app.clients import matxa
 
 NOM_FITXER = "veu.mp3"
 
+# Matxa té 8 veus (0-7) repartides entre els quatre dialectes. L'ordre no és públic:
+# aquestes són les que fa servir el projecte per defecte i es poden canviar per entorn
+# amb MATXA_VEU_CENTRAL, MATXA_VEU_BALEAR, MATXA_VEU_NORD_OCCIDENTAL i MATXA_VEU_VALENCIA.
+# (Per triar-les, `python -m app.clients.matxa --mostra-veus /app/data` i escoltar.)
+VEUS_PER_VARIANT = {
+    "central": "0",
+    "balear": "2",
+    "nord-occidental": "4",
+    "valencia": "6",
+}
+
 
 def _veu_per_variant(variant: str | None, veu: str | None = None) -> str | None:
     """Veu concreta per a una variant del català (o la que arriba, o la per defecte)."""
     if veu:
         return veu
-    if variant:
-        nom = variant.upper().replace("-", "_")
-        return os.getenv(f"MATXA_VEU_{nom}", "").strip() or None
-    return None
+    if not variant:
+        return None
+    nom = variant.upper().replace("-", "_")
+    propia = os.getenv(f"MATXA_VEU_{nom}", "").strip()
+    return propia or VEUS_PER_VARIANT.get(variant)
 
 
 def text_per_llegir(segments) -> str:

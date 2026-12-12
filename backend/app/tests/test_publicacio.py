@@ -126,7 +126,8 @@ def test_publica_genera_la_veu_quan_matxa_esta_configurat(entorn, tmp_path, monk
                                            variant="balear", veu=None)
 
     assert "audio" in generades and "audio" not in pendents
-    assert crides == [("Bon dia a tothom. Això és el pa de pagès, fet amb massa mare i molta paciència.", None)]
+    # La variant balear resol la seva veu per defecte (2).
+    assert crides == [("Bon dia a tothom. Això és el pa de pagès, fet amb massa mare i molta paciència.", "2")]
     carpeta = dades.directori_publicat("p2")
     assert (carpeta / "veu.mp3").read_bytes() == b"ID3-audio-de-prova"
     assert 'src="veu.mp3"' in (carpeta / "index.html").read_text(encoding="utf-8")
@@ -186,6 +187,20 @@ def test_el_client_usa_l_endpoint_multiaccent_per_a_les_variants(monkeypatch):
 
     monkeypatch.delenv("MATXA_URL_MULTIACCENT")
     assert matxa._url("balear") == "https://central/tts"
+
+
+def test_cada_variant_del_catala_te_la_seva_veu(monkeypatch):
+    from app.sortides import veu
+
+    monkeypatch.delenv("MATXA_VEU_BALEAR", raising=False)
+    assert veu._veu_per_variant("central") == "0"
+    assert veu._veu_per_variant("balear") == "2"
+    assert veu._veu_per_variant("valencia") == "6"
+    assert veu._veu_per_variant(None) is None
+    assert veu._veu_per_variant("balear", "5") == "5"
+
+    monkeypatch.setenv("MATXA_VEU_BALEAR", "7")
+    assert veu._veu_per_variant("balear") == "7"
 
 
 def _crea_projecte_amb_segments(client, sessio) -> str:
