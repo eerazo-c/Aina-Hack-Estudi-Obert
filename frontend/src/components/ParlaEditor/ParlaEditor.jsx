@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, TextField, TextArea } from 'react-aria-components'
 import './ParlaEditor.css'
 
-function ParlaEditor({ frases = [], urlVideo, desant = false, onDesa, onPublicar }) {
+function ParlaEditor({ frases = [], urlVideo, urlAudio, desant = false, onDesa, onPublicar }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
   const [fraseActiva, setFraseActiva] = useState(0)
   const [canvisPendents, setCanvisPendents] = useState(false)
@@ -12,6 +12,7 @@ function ParlaEditor({ frases = [], urlVideo, desant = false, onDesa, onPublicar
   const [errorDesat, setErrorDesat] = useState(null)
   const historialRef = useRef([])
   const reproductorRef = useRef(null)
+  const reproductorAudioRef = useRef(null)
 
   const desfer = useCallback(() => {
     const anterior = historialRef.current.pop()
@@ -46,8 +47,9 @@ function ParlaEditor({ frases = [], urlVideo, desant = false, onDesa, onPublicar
 
   function gestionaSeleccionaFrase(index, inici) {
     setFraseActiva(index)
-    if (reproductorRef.current && Number.isFinite(Number(inici))) {
-      reproductorRef.current.currentTime = Number(inici)
+    const reproductor = reproductorRef.current || reproductorAudioRef.current
+    if (reproductor && Number.isFinite(Number(inici))) {
+      reproductor.currentTime = Number(inici)
     }
   }
 
@@ -83,6 +85,11 @@ function ParlaEditor({ frases = [], urlVideo, desant = false, onDesa, onPublicar
       <div className="parla-editor__previsualitzacio">
         {urlVideo ? (
           <video ref={reproductorRef} className="parla-editor__video" src={urlVideo} controls playsInline />
+        ) : urlAudio ? (
+          <div className="parla-editor__audio">
+            <p>Àudio original</p>
+            <audio ref={reproductorAudioRef} src={urlAudio} controls aria-label="Àudio original" />
+          </div>
         ) : (
           <div className="parla-editor__video parla-editor__video--placeholder">
             No hi ha vídeo per previsualitzar. Pots escoltar l’àudio al fitxer original.

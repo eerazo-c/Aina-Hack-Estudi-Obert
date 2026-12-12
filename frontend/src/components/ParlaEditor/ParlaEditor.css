@@ -34,6 +34,22 @@
   text-align: center;
 }
 
+.parla-editor__audio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espai-3);
+  aspect-ratio: 16 / 9;
+  padding: var(--espai-4);
+  border-radius: var(--radi-m);
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+}
+
+.parla-editor__audio audio {
+  width: 100%;
+}
+
 .parla-editor__tecles,
 .parla-editor__estat {
   color: var(--color-text-secundari);

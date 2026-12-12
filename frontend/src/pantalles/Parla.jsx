@@ -1,7 +1,7 @@
-/* Flux Parla: rep fitxer o gravació, encua el processament i obre l'editor amb dades reals. */
+/* Flux Parla: puja o grava, transcriu l’àudio i obre l’editor amb els segments reals. */
 
 import { useEffect, useState } from 'react'
-import { crearProjecte, editarSegment, obtenirEstat, obtenirSegments, pujaFitxer } from '../api.js'
+import { crearProjecte, editarSegment, obtenirEstat, obtenirSegments, obtenirUrlAudio, pujaFitxer } from '../api.js'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import ParlaCap from '../components/ParlaCap/ParlaCap'
 import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
@@ -12,7 +12,7 @@ import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
 import './Parla.css'
 
 function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onProjecteCreat, onCompleta }) {
-  const [pas, setPas] = useState('pujada')
+  const [pas, setPas] = useState(projecte?.id ? 'processant' : 'pujada')
   const [projecteActual, setProjecteActual] = useState(projecte)
   const [segments, setSegments] = useState([])
   const [fitxerActual, setFitxerActual] = useState(null)
@@ -20,8 +20,11 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
   const [estatProc, setEstatProc] = useState(null)
   const [error, setError] = useState(null)
   const [desant, setDesant] = useState(false)
+
   const fitxerEsVideo = fitxerActual?.type?.startsWith('video/')
     || /\.(mp4|mov|webm|m4v)$/i.test(fitxerActual?.name || '')
+  const urlOriginal = urlPrevisualitzacio
+    || (projecteActual?.id ? obtenirUrlAudio(projecteActual.id) : null)
 
   useEffect(() => () => {
     if (urlPrevisualitzacio) URL.revokeObjectURL(urlPrevisualitzacio)
@@ -32,7 +35,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
     setError(null)
     setFitxerActual(fitxer)
     setUrlPrevisualitzacio(URL.createObjectURL(fitxer))
-    setPas('processant')
+    setPas('pujant')
     try {
       let projecteCreat = projecteActual
       if (!projecteCreat?.id) {
@@ -41,6 +44,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
         onProjecteCreat?.(projecteCreat)
       }
       await pujaFitxer(projecteCreat.id, fitxer)
+      setPas('processant')
     } catch (err) {
       setError(err.message)
       setPas('pujada')
@@ -57,7 +61,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
         const resultat = await obtenirEstat(projecteActual.id)
         if (!actiu) return
         setEstatProc(resultat)
-        if (resultat.estat === 'llest') {
+        if (resultat.estat === 'llest' || resultat.estat === 'completat') {
           const segmentsCarregats = await obtenirSegments(projecteActual.id)
           if (actiu) {
             setSegments(segmentsCarregats)
@@ -92,12 +96,16 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
   }
 
   async function gestionaDesaEditor(segmentsNous) {
-    if (!projecteActual?.id) return
+    if (!projecteActual?.id) return false
     setDesant(true)
     setError(null)
     try {
       await Promise.all(segmentsNous.map(segment =>
-        desarSegment(projecteActual.id, segment),
+        editarSegment(projecteActual.id, segment.id, {
+          text: segment.text,
+          inici: segment.inici,
+          fi: segment.fi,
+        }),
       ))
       return true
     } catch (err) {
@@ -117,24 +125,25 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
       <BarraSuperior enCanviarPantalla={gestionaNavegacio} />
       <main>
         {error && <p className="parla__error" role="alert">{error}</p>}
-        {pas === 'pujada' && <>
+        {(pas === 'pujada' || pas === 'gravacio') && <>
           <ParlaCap desc="Puja un vídeo o un àudio, o grava’l ara amb la càmera." />
-          <ParlaPujada enTriaFitxer={gestionaFitxer} enGrava={() => setPas('gravacio')} />
+          {pas === 'pujada' ? (
+            <ParlaPujada enTriaFitxer={gestionaFitxer} enGrava={() => setPas('gravacio')} />
+          ) : (
+            <ParlaGravacio enEnvia={gestionaFitxer} enTorna={() => setPas('pujada')} />
+          )}
           <ParlaQuina />
         </>}
-        {pas === 'gravacio' && <>
-          <ParlaCap desc="Grava’t parlant davant la càmera. Podràs revisar la gravació abans d’enviar-la." />
-          <ParlaGravacio enEnvia={gestionaFitxer} enTorna={() => setPas('pujada')} />
-        </>}
-        {pas === 'processant' && <>
-          <ParlaCap desc="Estem transcrivint el teu fitxer." />
-          <ParlaProcessant estat={estatProc} titol="Estem transcrivint el teu fitxer" />
+        {(pas === 'pujant' || pas === 'processant') && <>
+          <ParlaCap desc="Estem transcrivint el teu fitxer amb Whisper." />
+          <ParlaProcessant estat={pas === 'pujant' ? { estat: 'pujant', missatge: 'Pujant el fitxer…' } : estatProc} titol="Estem transcrivint el teu fitxer" />
         </>}
         {pas === 'editor' && <>
           <ParlaCap desc="Revisa i desa els subtítols abans de publicar." />
           <ParlaEditor
             frases={segments}
-            urlVideo={fitxerEsVideo ? urlPrevisualitzacio : null}
+            urlVideo={fitxerEsVideo ? urlOriginal : null}
+            urlAudio={!fitxerEsVideo ? urlOriginal : null}
             desant={desant}
             onDesa={gestionaDesaEditor}
             onPublicar={gestionaPublicaEditor}
@@ -143,14 +152,6 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, onP
       </main>
     </div>
   )
-}
-
-async function desarSegment(idProjecte, segment) {
-  return editarSegment(idProjecte, segment.id, {
-    text: segment.text,
-    inici: segment.inici,
-    fi: segment.fi,
-  })
 }
 
 export default Parla

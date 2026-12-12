@@ -76,6 +76,14 @@ export function obtenirUrlExportacio(idProjecte, format = 'srt') {
   return `${API_URL}/api/projectes/${idProjecte}/exportar/${format}`;
 }
 
+export function obtenirUrlAudio(idProjecte) {
+  return `${API_URL}/api/projectes/${idProjecte}/audio`;
+}
+
+export function obtenirUrlSubtitols(idProjecte, format = 'srt') {
+  return obtenirUrlExportacio(idProjecte, format);
+}
+
 // ── Signes ───────────────────────────────────────────────────────────────────
 
 export async function editarSigne(idProjecte, idSigne, triat) {

@@ -56,6 +56,12 @@
   text-decoration: none;
 }
 
+.resultat__baixades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-3);
+}
+
 .resultat__baixa:focus-visible,
 .resultat__accions button:focus-visible {
   outline: 3px solid var(--anell-focus);

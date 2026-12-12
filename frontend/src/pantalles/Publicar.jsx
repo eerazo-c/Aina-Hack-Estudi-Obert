@@ -19,11 +19,11 @@ function Publicar({ enCanviaPantalla, projecte, onPublicar }) {
         <section className="publicar__sortides" aria-label="Format d’exportació">
           <h2>Format disponible</h2>
           <article className="publicar__format">
-            <h3>Subtítols SRT</h3>
-            <p>Fitxer de subtítols sincronitzat amb la transcripció que has revisat.</p>
+            <h3>Subtítols SRT i VTT</h3>
+            <p>Fitxers de subtítols sincronitzats amb la transcripció que has revisat.</p>
           </article>
           <p className="publicar__nota">
-            L’exportació de vídeo amb els subtítols incrustats encara no està connectada. Ara pots baixar el fitxer SRT.
+            Pots baixar els subtítols SRT o VTT. L’exportació de vídeo amb els subtítols incrustats encara no està connectada.
           </p>
         </section>
         {!projecte?.id && <p role="alert">No hi ha cap projecte transcrit per exportar.</p>}

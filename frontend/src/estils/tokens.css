@@ -55,8 +55,7 @@
   --mida-boto: 52px;
   --mida-simbol-gap: 6px;
 
-  /* --- Tipografia (estils de text de Figma). Les fonts es carreguen a base.css,
-     allotjades a /public/fonts perquè la demo funcioni sense xarxa. --- */
+  /* --- Tipografia (estils de text de Figma), amb alternativa del sistema. --- */
   --font-titols: "Funnel Display", system-ui, sans-serif;
   --font-cos: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 
