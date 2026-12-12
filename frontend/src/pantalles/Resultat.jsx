@@ -18,11 +18,19 @@ import './Resultat.css'
  * @param {Object} props
  * @param {Object} [props.projecte] — Projecte obert
  * @param {Function} [props.enCanviarPantalla] — Navegació de la barra
+ * @param {Function} [props.enEdita] — Obrir l'editor del projecte
  * @param {Function} [props.enTornar] — Tornar a publicar
  * @param {Function} [props.enNouProjecte] — Començar un projecte nou
  * @param {Function} [props.enVeurePagina] — Obrir la Pàgina Oberta
  */
-function Resultat({ projecte, enCanviarPantalla, enTornar, enNouProjecte, enVeurePagina }) {
+function Resultat({
+  projecte,
+  enCanviarPantalla,
+  enEdita,
+  enTornar,
+  enNouProjecte,
+  enVeurePagina,
+}) {
   const projecteId = projecte?.id
   const urlSrt = projecteId ? obtenirUrlSubtitols(projecteId, 'srt') : null
   const urlVtt = projecteId ? obtenirUrlSubtitols(projecteId, 'vtt') : null
@@ -87,7 +95,7 @@ function Resultat({ projecte, enCanviarPantalla, enTornar, enNouProjecte, enVeur
         mode={projecte?.mode || 'tothom'}
         titolProjecte={titol}
         pas={2}
-        enEdita={enTornar}
+        enEdita={enEdita}
         enComparteix={gestionaCopia}
         etiquetaComparteix={copiat ? 'Copiat!' : 'Comparteix'}
         enCanviarPantalla={enCanviarPantalla}

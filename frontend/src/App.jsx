@@ -75,6 +75,19 @@ function App() {
     gestionaCanviPantalla(desti, projecteTriat)
   }
 
+  // «Edita» del resultat: obre l'editor del mode, encara que el projecte estigui publicat.
+  const gestionaObrirEditor = (projecteTriat) => {
+    if (!projecteTriat?.id) return
+    const desti =
+      projecteTriat.mode === 'signa'
+        ? 'signa'
+        : projecteTriat.mode === 'escriu'
+          ? 'escriu'
+          : 'parla'
+    desaProjecte(projecteTriat)
+    setPantalla(desti)
+  }
+
   const gestionaCompletaSigna = () => gestionaCanviPantalla('publicar')
   const gestionaCompletaEscriu = () => gestionaCanviPantalla('publicar')
   const gestionaCompletaParla = () => gestionaCanviPantalla('publicar')
@@ -153,6 +166,7 @@ function App() {
         <Resultat
           projecte={projecte}
           enCanviarPantalla={gestionaCanviPantalla}
+          enEdita={() => gestionaObrirEditor(projecte)}
           enTornar={() => gestionaCanviPantalla('publicar')}
           enNouProjecte={() => gestionaCanviPantalla('inici')}
           enVeurePagina={() => gestionaCanviPantalla('pagina_oberta')}

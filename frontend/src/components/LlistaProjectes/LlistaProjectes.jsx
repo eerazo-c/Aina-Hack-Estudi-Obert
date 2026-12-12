@@ -11,8 +11,12 @@ const MODE_LABELS = { parla: 'Parla', signa: 'Signa', escriu: 'Escriu' }
 const ESTATS = {
   publicat: { etiqueta: '✓ Publicat', classe: 'publicat' },
   correcte: { etiqueta: '✓ Correcte', classe: 'publicat' },
-  error: { etiqueta: '! 1 dubte per revisar', classe: 'revisar' },
+  llest: { etiqueta: '✓ Llest', classe: 'publicat' },
+  error: { etiqueta: '! Error en processar', classe: 'revisar' },
   revisar: { etiqueta: '↺ Revisar', classe: 'revisar' },
+  processant: { etiqueta: '⏳ En curs', classe: 'esborrany' },
+  encuat: { etiqueta: '⏳ En cua', classe: 'esborrany' },
+  publicant: { etiqueta: '⏳ Publicant', classe: 'esborrany' },
 }
 
 /* Dies des de la data de creació, en català. */

@@ -1,5 +1,6 @@
 """Proves del processament Parla: talls per silenci i marques de dubte dels segments."""
 
+import pytest
 from pydub import AudioSegment
 from pydub.generators import Sine
 
@@ -56,6 +57,14 @@ def test_un_audio_net_no_te_cap_dubte(tmp_path, monkeypatch):
     resultat = transcripcio.transcriure_audio(str(_audio_amb_dos_trossos(tmp_path)))
 
     assert [segment["dubte"] for segment in resultat["segments"]] == [None, None]
+
+
+def test_un_fitxer_sense_audio_dona_un_error_clar(tmp_path):
+    ruta = tmp_path / "sense-audio.mp4"
+    ruta.write_bytes(b"")
+
+    with pytest.raises(ValueError, match="no té cap pista d'àudio"):
+        transcripcio.tallar_per_silencis(str(ruta))
 
 
 def test_el_glossari_s_aplica_al_text(tmp_path, monkeypatch):

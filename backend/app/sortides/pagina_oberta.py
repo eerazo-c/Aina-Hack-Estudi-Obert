@@ -4,6 +4,7 @@
 
 from html import escape
 from pathlib import Path
+from urllib.parse import urlparse
 
 # Mida del QR en píxels (escala de cada mòdul de segno).
 ESCALA_QR = 4
@@ -352,6 +353,8 @@ def genera_pagina_oberta(carpeta: Path, titol: str, segments, url_publica: str, 
     genera_qr(url_publica, carpeta / "qr.svg")
 
     transcripcio = _text_transcripcio(segments)
+    # Base relativa: el vídeo i el QR funcionen igual per localhost, LAN o túnel.
+    ruta_base = urlparse(url_publica).path.rstrip("/") + "/" or "/"
     etiquetes = []
     if variant:
         etiquetes.append(NOMS_VARIANT.get(variant, variant))
@@ -381,6 +384,7 @@ def genera_pagina_oberta(carpeta: Path, titol: str, segments, url_publica: str, 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{escape(titol)}</title>
+<base href="{escape(ruta_base)}">
 <style>{ESTILS}</style>
 </head>
 <body>
