@@ -11,29 +11,57 @@ import './Editor.css';
 export default function Editor() {
   const { id } = useParams();
   const navegar = useNavigate();
-  const { segments, actualitzarSegment, desat, carregant, error } = useProjecte(id);
+  const { segments, actualitzarSegment, desat, carregant, error, errorDesat } = useProjecte(id);
 
   const [indexActiu, setIndexActiu] = useState(0);
-  const [historial, setHistorial] = useState([]);
-  const textRef = useRef(null);
+  const historialRef = useRef([]);
   const segmentActiu = segments[indexActiu] || null;
 
-  // Guardar estat per a Ctrl+Z
-  const guardarEstat = useCallback(() => {
-    setHistorial(prev => [...prev.slice(-20), { ...segmentActiu }]);
-  }, [segmentActiu]);
-
-  // Actualitzar el text del segment (amb history tracking)
+  // Desa una còpia abans de cada canvi perquè Ctrl+Z també funcioni dins del camp.
   const gestionaCanviText = useCallback((nouText) => {
     if (segmentActiu) {
-      guardarEstat();
+      historialRef.current = [...historialRef.current.slice(-49), { ...segmentActiu }];
       actualitzarSegment(segmentActiu.id, { text: nouText });
     }
-  }, [segmentActiu, guardarEstat, actualitzarSegment]);
+  }, [segmentActiu, actualitzarSegment]);
+
+  const desfer = useCallback(() => {
+    const anterior = historialRef.current.pop();
+    if (!anterior) return;
+    actualitzarSegment(anterior.id, {
+      text: anterior.text,
+      inici: anterior.inici,
+      fi: anterior.fi,
+    });
+  }, [actualitzarSegment]);
+
+  useEffect(() => {
+    function gestionaTecla(esdeveniment) {
+      const esCampText = ['TEXTAREA', 'INPUT'].includes(esdeveniment.target.tagName);
+      if ((esdeveniment.ctrlKey || esdeveniment.metaKey) && esdeveniment.key.toLowerCase() === 'z') {
+        esdeveniment.preventDefault();
+        desfer();
+        return;
+      }
+      if (esCampText || esdeveniment.altKey || esdeveniment.ctrlKey || esdeveniment.metaKey) return;
+      if (esdeveniment.key.toLowerCase() === 'n') {
+        setIndexActiu(index => Math.min(index + 1, segments.length - 1));
+      } else if (esdeveniment.key.toLowerCase() === 'p') {
+        setIndexActiu(index => Math.max(index - 1, 0));
+      } else if (esdeveniment.key === 'Home') {
+        setIndexActiu(0);
+      } else if (esdeveniment.key === 'End') {
+        setIndexActiu(segments.length - 1);
+      }
+    }
+    window.addEventListener('keydown', gestionaTecla);
+    return () => window.removeEventListener('keydown', gestionaTecla);
+  }, [desfer, segments.length]);
 
   return (
     <div className="pantalla--editor">
-      <EditorCap desat={desat} onPublicar={() => navegar(`/publicar/${id}`)} />
+      <EditorCap desat={desat} enPublicar={() => navegar(`/publicar/${id}`)} />
+      {errorDesat && <p role="alert">No s’han pogut desar els canvis: {errorDesat}</p>}
       <div className="editor__timeline">
         {segments.map((seg, idx) => (
           <Marca
@@ -45,8 +73,13 @@ export default function Editor() {
           />
         ))}
       </div>
+      <ul className="editor__llegenda" aria-label="Significat dels marcadors">
+        <li><span className="editor__punt editor__punt--baix" /> Confiança baixa: revisa el text, especialment noms i termes tècnics.</li>
+        <li><span className="editor__punt editor__punt--audio" /> Àudio baix</li>
+        <li><span className="editor__punt editor__punt--soroll" /> Soroll</li>
+      </ul>
       {segmentActiu ? (
-        <div className="editor__content" ref={textRef}>
+        <div className="editor__content">
           <div className="editor__info">
             <span className="editor__num">Segment {indexActiu + 1}/{segments.length}</span>
             <span className="editor__temps">
@@ -58,13 +91,13 @@ export default function Editor() {
               </span>
             )}
           </div>
-          <label className="etiqueta" htmlFor="editor-text">Text</label>
+          <label className="etiqueta" htmlFor="editor-text">Text del subtítol</label>
           <textarea
             id="editor-text"
             className="campo campo--text-area"
             value={segmentActiu.text}
             onChange={e => gestionaCanviText(e.target.value)}
-            aria-label="Text del segment"
+            aria-label="Text del subtítol"
             autoFocus
           />
           <div className="editor__controls">
@@ -87,96 +120,30 @@ export default function Editor() {
           </div>
           <div className="editor__ajuda">
             <p>
-              <strong>Teclat:</strong> N = següent, P = anterior, Ctrl+Z = desfer, End = darrer, Home = primer
+              <strong>Teclat:</strong> N = següent, P = anterior, Ctrl+Z = desfer, End = darrer, Home = primer.
             </p>
           </div>
         </div>
       ) : (
         <p>No hi ha segments per editar.</p>
       )}
-      {!carregant && !error && (
-        <KeyboardListener
-          segments={segments}
-          indexActiu={indexActiu}
-          setIndexActiu={setIndexActiu}
-          historial={historial}
-          setHistorial={setHistorial}
-          actualitzarSegment={actualitzarSegment}
-          segmentActiu={segmentActiu}
-        />
-      )}
+      {carregant && <p role="status">Carregant segments…</p>}
+      {error && <p role="alert">No s’han pogut carregar els segments: {error}</p>}
     </div>
   );
 }
 
 // Capçalera: títol + indicador "Desat" + boto publicar.
-function EditorCap({ desat, onPublicar }) {
+function EditorCap({ desat, enPublicar }) {
   return (
     <div className="editor__cap">
       <h1>Editor de segments</h1>
       <div className="editor__cap_dreta">
-        <span className={`status--desat ${desat ? 'status--desat-ok' : ''}`}>
+        <span className={`status--desat ${desat ? 'status--desat-ok' : ''}`} role="status" aria-live="polite">
           {desat ? 'Desat' : 'Guardant...'}
         </span>
-        <button className="boto boto--secundari" onClick={onPublicar}>Publicar</button>
+        <button className="boto boto--secundari" onClick={enPublicar} disabled={!desat}>Publicar</button>
       </div>
     </div>
   );
 }
-
-// Listener global de teclat: Ctrl+Z, N, P, End, Home.
-function KeyboardListener({ segments, indexActiu, setIndexActiu, historial, setHistorial, actualitzarSegment, segmentActiu }) {
-  const guardarEstat = useCallback(() => {
-    setHistorial(prev => [...prev.slice(-20), { ...segmentActiu }]);
-  }, [segmentActiu, setHistorial]);
-
-  const desfer = useCallback(() => {
-    if (historial.length === 0) return;
-    const anterior = historial[historial.length - 1];
-    setHistorial(prev => prev.slice(0, -1));
-    if (anterior && anterior.id) {
-      actualitzarSegment(anterior.id, { text: anterior.text, inici: anterior.inici, fi: anterior.fi });
-    }
-  }, [historial, actualitzarSegment]);
-
-  useEffect(() => {
-    function gestionaTecla(e) {
-      // Ctrl+Z / Cmd+Z per desfer (fora del textarea)
-      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        desfer();
-        return;
-      }
-      // N = segment següent
-      if (e.key === 'n' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        setIndexActiu(prev => Math.min(prev + 1, segments.length - 1));
-        return;
-      }
-      // P = segment anterior
-      if (e.key === 'p' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        setIndexActiu(prev => Math.max(prev - 1, 0));
-        return;
-      }
-      // End = darrer
-      if (e.key === 'End' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        setIndexActiu(segments.length - 1);
-        return;
-      }
-      // Home = primer
-      if (e.key === 'Home' && !e.ctrlKey && !e.metaKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        setIndexActiu(0);
-        return;
-      }
-    }
-    window.addEventListener('keydown', gestionaTecla);
-    return () => window.removeEventListener('keydown', gestionaTecla);
-  }, [desfer, historial, segments.length, setIndexActiu, actualitzarSegment, segmentActiu]);
-
-  return null;
-}
-
-export { EditorCap, KeyboardListener };

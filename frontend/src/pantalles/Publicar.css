@@ -45,6 +45,42 @@
   gap: var(--espai-4);
 }
 
+.publicar__format {
+  padding: var(--espai-4) var(--espai-6);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-m);
+  background: var(--color-superficie);
+}
+
+.publicar__format h3,
+.publicar__format p {
+  margin: 0;
+}
+
+.publicar__nota {
+  color: var(--color-text-secundari);
+}
+
+.publicar__accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-3);
+}
+
+.publicar__accions button {
+  padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  background: var(--color-superficie);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.publicar__accions button:focus-visible {
+  outline: 3px solid var(--anell-focus);
+  outline-offset: 2px;
+}
+
 /* Tria de variant i veu */
 .publicar__veu {
   display: flex;

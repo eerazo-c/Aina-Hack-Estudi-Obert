@@ -11,6 +11,7 @@ import Signa from './pantalles/Signa'
 import Escriu from './pantalles/Escriu'
 import Publicar from './pantalles/Publicar'
 import PaginaOberta from './pantalles/PaginaOberta'
+import Resultat from './pantalles/Resultat'
 import './App.css'
 
 function App() {
@@ -65,9 +66,12 @@ function App() {
     gestionaCanviPantalla('parla', { titol: 'Projecte nou', mode: 'parla' })
   }
 
-  const gestionaCompletaParla = () => {
-    gestionaCanviPantalla('publicar', projecteSeleccionat)
+  const gestionaCompletaParla = (projecte = projecteSeleccionat) => {
+    if (projecte) setProjecteSeleccionat(projecte)
+    gestionaCanviPantalla('publicar', projecte)
   }
+
+  const gestionaProjecteCreat = (projecte) => setProjecteSeleccionat(projecte)
 
   return (
     <>
@@ -102,6 +106,8 @@ function App() {
         <Parla
           onCanviaPantalla={gestionaCanviPantalla}
           projecteTitol={projecteSeleccionat?.titol || 'Projecte nou'}
+          projecte={projecteSeleccionat}
+          onProjecteCreat={gestionaProjecteCreat}
           onCompleta={gestionaCompletaParla}
         />
       )}
@@ -121,6 +127,14 @@ function App() {
         <Publicar
           enCanviaPantalla={gestionaCanviPantalla}
           projecte={projecteSeleccionat}
+          onPublicar={() => gestionaCanviPantalla('resultat', projecteSeleccionat)}
+        />
+      )}
+      {pantalla === 'resultat' && (
+        <Resultat
+          projecte={projecteSeleccionat}
+          enTornar={() => gestionaCanviPantalla('publicar', projecteSeleccionat)}
+          enNouProjecte={() => gestionaCanviPantalla('inici')}
         />
       )}
       {pantalla === 'pagina_oberta' && (

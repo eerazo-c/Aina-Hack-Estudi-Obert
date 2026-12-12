@@ -1,7 +1,6 @@
 /* Barra de passos (Entrada → Revisa → Publica) adaptada a react-aria-components.
    Accessible amb labels clars per a lectors de pantalla. */
 
-import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import './BarraPassos.css'
 
 /* Icones de passos */

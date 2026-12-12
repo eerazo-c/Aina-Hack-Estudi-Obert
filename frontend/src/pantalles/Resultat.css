@@ -44,3 +44,39 @@
   font-size: var(--tipus-petit);
   color: var(--color-text-secundari);
 }
+
+.resultat__baixa {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: var(--espai-3) var(--espai-4);
+  border-radius: var(--radi-s);
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.resultat__baixa:focus-visible,
+.resultat__accions button:focus-visible {
+  outline: 3px solid var(--anell-focus);
+  outline-offset: 3px;
+}
+
+.resultat__nota {
+  color: var(--color-text-secundari);
+}
+
+.resultat__accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-3);
+}
+
+.resultat__accions button {
+  padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  background: var(--color-superficie);
+  color: var(--color-text);
+  cursor: pointer;
+}

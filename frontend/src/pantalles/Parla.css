@@ -15,3 +15,11 @@
   margin: 0 auto;
   padding: var(--espai-8) var(--espai-4);
 }
+
+.parla__error {
+  padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radi-s);
+  color: var(--color-error);
+  background: var(--color-superficie);
+}

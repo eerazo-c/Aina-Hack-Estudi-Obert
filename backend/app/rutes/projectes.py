@@ -42,6 +42,14 @@ class PeticioGlossari(BaseModel):
     glossari: dict[str, str]
 
 
+class PeticioEditarSegment(BaseModel):
+    """Camps editables d'un segment de transcripció."""
+
+    text: str | None = None
+    inici: float | None = Field(default=None, ge=0)
+    fi: float | None = Field(default=None, ge=0)
+
+
 class RespostaProjecte(BaseModel):
     """Representació d'un projecte retornada per l'API."""
 
@@ -226,6 +234,48 @@ def obtenir_segments(
         return resultat
 
     return obtenir_segments_prova()
+
+
+@enrutador.patch("/{projecte_id}/segments/{segment_id}")
+def editar_segment(
+    projecte_id: str,
+    segment_id: int,
+    peticio: PeticioEditarSegment,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Desa els canvis d'un segment dins del resultat persistent del projecte."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    if projecte.estat != "llest" or not projecte.resultat_json:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El projecte encara no té segments editables.",
+        )
+
+    camps = peticio.model_dump(exclude_unset=True)
+    if not camps:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Indica com a mínim un camp per actualitzar.",
+        )
+
+    resultat = json.loads(projecte.resultat_json)
+    segments = resultat.get("segments", []) if isinstance(resultat, dict) else resultat
+    segment = next(
+        (element for element in segments if str(element.get("id")) == str(segment_id)),
+        None,
+    )
+    if segment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No s'ha trobat el segment sol·licitat.",
+        )
+
+    segment.update(camps)
+    segment["editat"] = True
+    segment["dubte"] = None
+    projecte.resultat_json = json.dumps(resultat, ensure_ascii=False)
+    bd.commit()
+    return segment
 
 
 def _sanititzar_nom_fitxer(titol: str) -> str:

@@ -1,143 +1,138 @@
-/* Editor de subtítols, adaptat a react-aria-components.
-   Accessible amb camp de text i botons per a lectors de pantalla. */
+/* Editor de subtítols del mode Parla: previsualització, marques, edició i desat. */
 
-import { useState } from 'react'
-import { Button, TextField } from 'react-aria-components'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Button, TextField, TextArea } from 'react-aria-components'
 import './ParlaEditor.css'
 
-/* Dades d'exemple de subtítols (del Figma: "Aquesta frase arriba així · 00:09") */
-const FRASES_EXEMPLE = [
-  { id: 1, inici: 0.0, fi: 3.2, text: "Benvinguts i benvingudes a la nostra botiga de pa de pagès.", dubte: null },
-  { id: 2, inici: 3.5, fi: 7.8, text: "Avui us ensenyem com fem el pa amb massa mare.", dubte: null },
-  { id: 3, inici: 8.0, fi: 12.3, text: "La masa mare és el secret de tot.", dubte: "confianca_baixa" },
-  { id: 4, inici: 12.5, fi: 16.1, text: "Deixem levar la massa durant 12 hores a temperatura ambient.", dubte: null },
-  { id: 5, inici: 16.3, fi: 20.0, text: "Després el cremen a 250 graus durant 30 minuts.", dubte: null },
-]
-
-/**
- * Editor de subtítols del mode Parla.
- * @param {Object} props
- * @param {Function} [props.onDesa] — Callback quan es desa l'edició
- * @param {Function} [props.onPublicar] — Callback per publicar directament
- * @param {Array} [props.frases] — Array de frases amb text i dubte
- */
-function ParlaEditor({ onDesa, onPublicar, frases = FRASES_EXEMPLE }) {
+function ParlaEditor({ frases = [], urlVideo, desant = false, onDesa, onPublicar }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
-  const [fraseActiva, setFraseActiva] = useState(null)
+  const [fraseActiva, setFraseActiva] = useState(0)
+  const [canvisPendents, setCanvisPendents] = useState(false)
+  const [quantitatHistorial, setQuantitatHistorial] = useState(0)
+  const [errorDesat, setErrorDesat] = useState(null)
+  const historialRef = useRef([])
+  const reproductorRef = useRef(null)
 
-  const formataTemp = (segons) => {
-    const mm = String(Math.floor(segons / 60)).padStart(2, '0')
-    const ss = String(Math.round(segons % 60)).padStart(2, '0')
-    return `${mm}:${ss}`
+  const desfer = useCallback(() => {
+    const anterior = historialRef.current.pop()
+    if (!anterior) return
+    setQuantitatHistorial(historialRef.current.length)
+    setFrasesLocal(anterior)
+    setCanvisPendents(true)
+  }, [])
+
+  useEffect(() => {
+    function gestionaTecla(esdeveniment) {
+      const esCampText = ['INPUT', 'TEXTAREA'].includes(esdeveniment.target.tagName)
+      if ((esdeveniment.ctrlKey || esdeveniment.metaKey) && esdeveniment.key.toLowerCase() === 'z') {
+        esdeveniment.preventDefault()
+        desfer()
+      } else if (!esCampText && !esdeveniment.ctrlKey && !esdeveniment.metaKey && !esdeveniment.altKey) {
+        if (esdeveniment.key.toLowerCase() === 'n') setFraseActiva(index => Math.min(index + 1, frasesLocal.length - 1))
+        if (esdeveniment.key.toLowerCase() === 'p') setFraseActiva(index => Math.max(index - 1, 0))
+      }
+    }
+    window.addEventListener('keydown', gestionaTecla)
+    return () => window.removeEventListener('keydown', gestionaTecla)
+  }, [desfer, frasesLocal.length])
+
+  function gestionaCanviaText(id, text) {
+    historialRef.current = [...historialRef.current.slice(-49), frasesLocal]
+    setQuantitatHistorial(historialRef.current.length)
+    setFrasesLocal(actuals => actuals.map(frase => frase.id === id ? { ...frase, text } : frase))
+    setCanvisPendents(true)
+    setErrorDesat(null)
   }
 
-  const gestionaCanviaText = (id, nouText) => {
-    setFrasesLocal((prev) =>
-      prev.map((f) => (f.id === id ? { ...f, text: nouText } : f))
-    )
+  function gestionaSeleccionaFrase(index, inici) {
+    setFraseActiva(index)
+    if (reproductorRef.current && Number.isFinite(Number(inici))) {
+      reproductorRef.current.currentTime = Number(inici)
+    }
   }
 
-  const gestionaSeleccionaFrase = (id) => {
-    setFraseActiva(fraseActiva === id ? null : id)
+  async function gestionaDesa() {
+    setErrorDesat(null)
+    try {
+      const resultat = await onDesa?.(frasesLocal)
+      if (resultat === false) throw new Error('No s’han pogut desar els canvis.')
+      setCanvisPendents(false)
+      return true
+    } catch (error) {
+      setErrorDesat(error.message)
+      return false
+    }
+  }
+
+  async function gestionaPublica() {
+    if (canvisPendents) {
+      const desat = await gestionaDesa()
+      if (!desat) return
+    }
+    onPublicar?.(frasesLocal)
+  }
+
+  function formataTemp(segons) {
+    const minuts = Math.floor(segons / 60).toString().padStart(2, '0')
+    const restant = Math.floor(segons % 60).toString().padStart(2, '0')
+    return `${minuts}:${restant}`
   }
 
   return (
-    <div className="parla-editor">
-      {/* Vídeo (esquerra) */}
-      <div>
-        <div className="parla-editor__video">
-          <span className="parla-editor__video--placeholder">
-            📹 Vídeo del projecte
-          </span>
-        </div>
-
-        {/* Controls del vídeo */}
-        <div
-          style={{
-            display: 'flex',
-            gap: '8px',
-            marginTop: '16px',
-            alignItems: 'center',
-          }}
-          role="toolbar"
-          aria-label="Controls del vídeo"
-        >
-          <Button
-            className="parla-editor__video__control"
-            aria-label="Reprodueix"
-          >
-            ▶
-          </Button>
-          <span style={{ fontFamily: 'var(--font-cos)', fontSize: '15px', color: 'var(--color-text-secundari)' }}>
-            00:00 / 02:04
-          </span>
-        </div>
+    <section className="parla-editor" aria-label="Editor de subtítols">
+      <div className="parla-editor__previsualitzacio">
+        {urlVideo ? (
+          <video ref={reproductorRef} className="parla-editor__video" src={urlVideo} controls playsInline />
+        ) : (
+          <div className="parla-editor__video parla-editor__video--placeholder">
+            No hi ha vídeo per previsualitzar. Pots escoltar l’àudio al fitxer original.
+          </div>
+        )}
+        <p className="parla-editor__tecles"><strong>Dreceres:</strong> N = següent, P = anterior, Ctrl+Z = desfer.</p>
       </div>
 
-      {/* Partitura (dreta) */}
       <div className="parla-editor__partitura">
-        <h2 className="parla-editor__partitura__cap">Subtítols</h2>
-
-        {/* Avís d'audiència */}
-        <div className="parla-editor__avís" role="alert">
-          ⚠️ Aquest contingut pot generar reaccions intensas. Si ho necessites, pots fer una pausa.
-        </div>
-
-        {/* Frases */}
-        {frasesLocal.map((frase) => (
-          <div
-            key={frase.id}
-            className={`parla-editor__frase ${fraseActiva === frase.id ? 'parla-editor__frase--activa' : ''}`}
-            role="button"
-            tabIndex={0}
-            onClick={() => gestionaSeleccionaFrase(frase.id)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                gestionaSeleccionaFrase(frase.id)
-              }
-            }}
-            aria-label={fraseActiva === frase.id ? `Editant frase ${frase.inici.toFixed(1)}` : `Selecciona frase ${frase.inici.toFixed(1)}`}
-            aria-pressed={fraseActiva === frase.id}
+        <h2 className="parla-editor__partitura__cap">Subtítols ({frasesLocal.length})</h2>
+        <ul className="parla-editor__llegenda" aria-label="Significat dels marcadors">
+          <li><span className="parla-editor__punt parla-editor__punt--dubte" /> Cal revisar</li>
+          <li><span className="parla-editor__punt parla-editor__punt--net" /> Sense avís</li>
+        </ul>
+        {frasesLocal.length === 0 && <p>No s’han trobat segments de subtítols.</p>}
+        {frasesLocal.map((frase, index) => (
+          <article
+            key={frase.id ?? index}
+            className={`parla-editor__frase ${index === fraseActiva ? 'parla-editor__frase--activa' : ''}`}
           >
-            <div className="parla-editor__frase__temps">
-              {formataTemp(frase.inici)} · {formataTemp(frase.fi)}
-            </div>
-            {fraseActiva === frase.id ? (
-              <TextField
-                className="parla-editor__input"
-                value={frase.text}
-                onChange={(nouText) => gestionaCanviaText(frase.id, nouText)}
-                aria-label={`Edita el text de la frase ${frase.inici.toFixed(1)}`}
+            <Button
+              className="parla-editor__frase__cap"
+              onPress={() => gestionaSeleccionaFrase(index, frase.inici)}
+              aria-current={index === fraseActiva ? 'true' : undefined}
+            >
+              <span className={`parla-editor__punt ${frase.dubte ? 'parla-editor__punt--dubte' : 'parla-editor__punt--net'}`} />
+              <span>{formataTemp(Number(frase.inici) || 0)} · {formataTemp(Number(frase.fi) || 0)}</span>
+              {frase.dubte && <span className="parla-editor__frase__avis">Revisa aquest fragment</span>}
+            </Button>
+            <TextField className="parla-editor__camp" aria-label={`Subtítol ${index + 1}`}>
+              <TextArea
+                value={frase.text || ''}
+                onChange={text => gestionaCanviaText(frase.id, text)}
+                rows={2}
               />
-            ) : (
-              <p className="parla-editor__frase__text">{frase.text}</p>
-            )}
-            {frase.dubte && (
-              <div className="parla-editor__frase__dubte">
-                ⚠️ Dubte: {frase.dubte === 'confianca_baixa' ? 'Confiança baixa en la transcripció' : frase.dubte}
-              </div>
-            )}
-          </div>
+            </TextField>
+          </article>
         ))}
 
-        {/* Botons d'acció */}
-        <div style={{ display: 'flex', gap: '16px', marginTop: '24px', flexWrap: 'wrap' }}>
-          <Button
-            onPress={onDesa}
-            className="parla-editor__botó__desa"
-          >
-            Desa els canvis
-          </Button>
-          <Button
-            onPress={onPublicar}
-            className="parla-editor__botó__publica"
-          >
-            Publica directament
-          </Button>
+        {errorDesat && <p className="parla-editor__error" role="alert">{errorDesat}</p>}
+        <p className="parla-editor__estat" role="status" aria-live="polite">
+          {desant ? 'Desant…' : canvisPendents ? 'Canvis pendents de desar' : 'Desat'}
+        </p>
+        <div className="parla-editor__accions">
+          <Button onPress={desfer} isDisabled={!quantitatHistorial}>Desfés</Button>
+          <Button onPress={gestionaDesa} isDisabled={desant || !canvisPendents}>Desa els canvis</Button>
+          <Button onPress={gestionaPublica} isDisabled={desant}>Continua a exportar</Button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 

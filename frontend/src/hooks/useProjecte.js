@@ -11,8 +11,9 @@ export function useProjecte(idProjecte) {
   const [projecte, setProjecte] = useState(null);
   const [segments, setSegments] = useState([]);
   const [desat, setDesat] = useState(true);
-  const [carregant, setCarregant] = useState(true);
+  const [carregant, setCarregant] = useState(Boolean(idProjecte));
   const [error, setError] = useState(null);
+  const [errorDesat, setErrorDesat] = useState(null);
 
   const debounceTimerRef = useRef(null);
   const segmentsActaulsRef = useRef([]);
@@ -20,7 +21,6 @@ export function useProjecte(idProjecte) {
   // Carregar segments en muntar
   useEffect(() => {
     if (!idProjecte) {
-      setCarregant(false);
       return;
     }
 
@@ -59,6 +59,7 @@ export function useProjecte(idProjecte) {
       }
 
       // Guardar els segments pendents
+      let totsDesats = true;
       for (const seg of segmentsPendi) {
         try {
           await editarSegment(idProjecte, seg.id, {
@@ -66,15 +67,20 @@ export function useProjecte(idProjecte) {
             inici: seg.inici,
             fi: seg.fi,
           });
-        } catch {
-          // Error en guardar - no cal mostrar-lo, el següent intent ho intentará de nou
+        } catch (err) {
+          totsDesats = false;
+          setErrorDesat(err.message);
         }
       }
 
-      // Marcar tots com desats
-      segmentsActaulsRef.current = segmentsActaulsRef.current.map(s => ({ ...s, editat: 0 }));
-      setSegments(segmentsActaulsRef.current);
-      setDesat(true);
+      if (totsDesats) {
+        segmentsActaulsRef.current = segmentsActaulsRef.current.map(s => ({ ...s, editat: 0 }));
+        setSegments(segmentsActaulsRef.current);
+        setErrorDesat(null);
+        setDesat(true);
+      } else {
+        setDesat(false);
+      }
     }, 1000);
 
     return () => {
@@ -86,6 +92,7 @@ export function useProjecte(idProjecte) {
 
   // Actualitzar un segment i disparar auto-save
   const actualitzarSegment = useCallback((idSegment, camps) => {
+    setErrorDesat(null);
     setSegments(prev => prev.map(seg => {
       if (seg.id === idSegment) {
         return { ...seg, ...camps, editat: 1 };
@@ -107,6 +114,7 @@ export function useProjecte(idProjecte) {
     desat,
     carregant,
     error,
+    errorDesat,
     segmentsActauls: segmentsActaulsRef,
   };
 }

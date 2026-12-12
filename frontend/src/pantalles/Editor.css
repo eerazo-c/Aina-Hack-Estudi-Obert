@@ -58,6 +58,42 @@
   background: var(--color-superficie);
 }
 
+.editor__llegenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-2) var(--espai-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secundari);
+  font-size: var(--tipus-petit);
+}
+
+.editor__llegenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-1);
+}
+
+.editor__punt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-signa);
+}
+
+.editor__punt--baix {
+  background: var(--color-error);
+}
+
+.editor__punt--audio {
+  background: var(--primitiu-blau);
+}
+
+.editor__punt--soroll {
+  background: var(--primitiu-corall);
+}
+
 /* Content */
 .editor__content {
   display: flex;

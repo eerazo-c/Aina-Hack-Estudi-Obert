@@ -34,6 +34,6 @@ dist-ssr/
 .cline/
 .idea/
 # subtittle
-
+*.wav
 *.srt
 *.vtt

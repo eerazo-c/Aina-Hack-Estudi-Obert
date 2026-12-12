@@ -9,17 +9,29 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
  */
 async function cridar(metode, ruta, cos) {
   const opcions = {
-    metode,
+    method: metode,
     headers: { "Content-Type": "application/json" },
   };
   if (cos) {
-    opcions.cos = JSON.stringify(cos);
+    opcions.body = JSON.stringify(cos);
   }
   const resposta = await fetch(`${API_URL}${ruta}`, opcions);
   if (!resposta.ok) {
     const error = await resposta.json().catch(() => ({}));
     const missatge = error.detail || error.error || `Error ${resposta.status}`;
     throw new Error(missatge);
+  }
+  return resposta.status === 204 ? null : resposta.json();
+}
+
+async function cridarFitxer(ruta, dades) {
+  const resposta = await fetch(`${API_URL}${ruta}`, {
+    method: 'POST',
+    body: dades,
+  });
+  if (!resposta.ok) {
+    const error = await resposta.json().catch(() => ({}));
+    throw new Error(error.detail || error.error || `Error ${resposta.status}`);
   }
   return resposta.json();
 }
@@ -40,8 +52,10 @@ export async function llistarProjectes() {
 
 // ── Fitxer / Procesament ─────────────────────────────────────────────────────
 
-export async function pujaFitxer(idProjecte, cos) {
-  return cridar("POST", `/api/projectes/${idProjecte}/fitxer`, cos);
+export async function pujaFitxer(idProjecte, fitxer) {
+  const dades = new FormData();
+  dades.append('fitxer', fitxer, fitxer.name || 'gravacio.webm');
+  return cridarFitxer(`/api/projectes/${idProjecte}/fitxer`, dades);
 }
 
 export async function obtenirEstat(idProjecte) {
@@ -56,6 +70,10 @@ export async function obtenirSegments(idProjecte) {
 
 export async function editarSegment(idProjecte, idSegment, dades) {
   return cridar("PATCH", `/api/projectes/${idProjecte}/segments/${idSegment}`, dades);
+}
+
+export function obtenirUrlExportacio(idProjecte, format = 'srt') {
+  return `${API_URL}/api/projectes/${idProjecte}/exportar/${format}`;
 }
 
 // ── Signes ───────────────────────────────────────────────────────────────────
