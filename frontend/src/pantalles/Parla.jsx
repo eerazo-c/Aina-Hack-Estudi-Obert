@@ -8,7 +8,7 @@ import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
 import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import CapturaGravacio from '../components/CapturaGravacio/CapturaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
-import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
+import EditorSubtitols from '../components/EditorSubtitols/EditorSubtitols'
 import './Parla.css'
 
 /* Títol per defecte a partir del fitxer: el nom sense extensió és millor que
@@ -187,7 +187,7 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
             />
           )}
           {pas === 'editor' && (
-            <ParlaEditor
+            <EditorSubtitols
               frases={segments}
               urlVideo={fitxerEsVideo ? urlOriginal : null}
               urlAudio={!fitxerEsVideo ? urlOriginal : null}

@@ -45,6 +45,10 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
 }
 
+.barra-superior--projecte .barra-superior__illa {
+  max-width: 1200px;
+}
+
 /* --- Landing: illa blanca --- */
 .barra-superior--landing {
   padding: 24px 56px 0;

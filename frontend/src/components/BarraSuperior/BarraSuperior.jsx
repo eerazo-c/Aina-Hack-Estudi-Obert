@@ -148,7 +148,7 @@ function BarraSuperior({
 
   if (variant === 'projecte') {
     return (
-      <header className={`barra-superior barra-superior--${mode}`} role="banner">
+      <header className={`barra-superior barra-superior--${mode} barra-superior--projecte`} role="banner">
         <div className="barra-superior__illa">
           <Logo mode={mode} />
           {titolProjecte && <span className="barra-superior__titol">{titolProjecte}</span>}
