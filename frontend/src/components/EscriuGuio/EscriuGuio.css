@@ -21,6 +21,13 @@
   color: var(--color-error);
 }
 
+.escribu-guio__estat {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+}
+
 /* Què passarà */
 .escribu-guio__quina-titol {
   font-family: var(--font-titols);

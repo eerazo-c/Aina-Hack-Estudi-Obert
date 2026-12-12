@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.dades import esborrar_pujades_antigues, inicialitzar_bd
 from app.rutes.clar import enrutador as enrutador_clar
+from app.rutes.importar import enrutador as enrutador_importar
 from app.rutes.informe import enrutador as enrutador_informe
 from app.rutes.pagina import enrutador as enrutador_pagina
 from app.rutes.projectes import enrutador as enrutador_projectes
@@ -64,6 +65,7 @@ async def gestionar_error_validacio(
 
 app.include_router(enrutador_projectes)
 app.include_router(enrutador_clar)
+app.include_router(enrutador_importar)
 app.include_router(enrutador_informe)
 app.include_router(enrutador_pagina)
 app.include_router(enrutador_veus)

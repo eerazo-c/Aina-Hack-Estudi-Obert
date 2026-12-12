@@ -5,9 +5,10 @@ s'ha afegit per al llenguatge clar.
 
 ## Flux
 
-1. A **Escriu**, la persona escriu, enganxa o puja un fitxer `.txt` (i hi pot
-   posar el títol). Els `.docx`, `.pdf` i `.odt` necessiten una dependència que
-   l'equip encara no ha aprovat.
+1. A **Escriu**, la persona escriu, enganxa o puja un document (`.txt`, `.docx`
+   o `.odt`) i hi pot posar el títol. El `.docx` i l'`.odt` es llegeixen amb la
+   llibreria estàndard; el **PDF** necessita una dependència que l'equip encara
+   no ha aprovat.
 2. **Fes-ho més clar** demana `POST /api/clar` i ensenya les propostes frase a
    frase. Pot descartar-ne o continuar amb el text original si el model falla.
 3. L'**editor de frases** parteix el text per signes de puntuació.
@@ -39,18 +40,36 @@ Fa servir `clients/aina.chat` amb `AINA_MODEL_CLAR`. El prompt i el parseo
 |---|---|
 | Pantalla i passos | `frontend/src/pantalles/Escriu.jsx` |
 | Propostes de llenguatge clar | `frontend/src/components/EscriuClar/EscriuClar.jsx` |
-| Crida HTTP | `frontend/src/api.js` (`clarificarText`) |
+| Crida HTTP | `frontend/src/api.js` (`clarificarText`, `importarDocument`) |
 | Prompt i parseo | `backend/app/processos/llenguatge_clar.py` |
 | Ruta | `backend/app/rutes/clar.py` |
+| Importació de documents | `backend/app/processos/documents.py`, `backend/app/rutes/importar.py` |
 | Text → segments | `backend/app/processos/escriu.py` |
+
+## POST /api/importar (ruta afegida per a la demo)
+
+| Camp | Valor |
+|---|---|
+| Cos | `multipart/form-data` amb `fitxer` (.txt, .docx o .odt, màxim 5 MB) |
+| Resposta 200 | `{"text": "..."}` |
+| Errors | 400 si el format no és dels tres, si el fitxer és buit o massa gran, o si el document no es pot llegir |
+
+El parseo viu a `processos/documents.py` i fa servir només la llibreria
+estàndard (`zipfile` + XML), amb un límit de 20 MB descomprimits per evitar
+fitxers maliciosos. **El PDF queda fora** fins que l'equip aprovi `pypdf` o
+equivalent i s'afegeixi a `requirements.txt`.
+
+> **Pendent de confirmar amb Isra:** igual que `/api/clar`, aquesta ruta no és
+> al contracte de l'`AGENTS.md`.
 
 ## Limitacions conegudes
 
-- Només s'accepta text pla (`.txt`). Per llegir `.docx`, `.pdf` o `.odt` cal una
-  dependència nova: s'ha de demanar abans d'afegir-la.
+- **PDF**: no es pot llegir sense una dependència nova (pendent d'aprovació).
 - L'editor de frases no proposa com ha de sonar cada número: la proposta de veu
   que hi ha a `EscriuEditor` és de la maqueta i només surt amb les frases
   d'exemple. El text editat sí que passa al projecte i a la veu final.
+- Els temps que ensenya l'editor són orientatius (15 caràcters per segon); el
+  backend els recalcula en generar els segments.
 
 ## Proves
 

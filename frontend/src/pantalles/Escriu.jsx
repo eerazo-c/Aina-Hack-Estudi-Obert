@@ -35,17 +35,36 @@ const TEXT_INICIAL =
   "amb la resolució aprovada pel ple, amb l'objectiu de dinamitzar el comerç de " +
   'proximitat i facilitar la conciliació de les famílies del barri.'
 
+/* Temps orientatiu per frase, amb la mateixa regla que el backend
+   (processos/escriu.py): 15 caràcters per segon i un mínim d'1,2 s. El backend
+   els recalcula en publicar; aquí només serveixen per situar-se a l'editor. */
+const CARACTERS_PER_SEGON = 15
+const MINIM_SEGONS_PER_FRASE = 1.2
+
+function segonsAMmss(segons) {
+  const total = Math.round(segons)
+  const minuts = String(Math.floor(total / 60)).padStart(2, '0')
+  const restants = String(total % 60).padStart(2, '0')
+  return `${minuts}:${restants}`
+}
+
 /* Parteix el text en frases (punt, interrogació o exclamació) per a l'editor.
    Sense frases no es mostra res: l'editor cau a les seves d'exemple. */
 function frasesDelText(text) {
   const trossos = (text.match(/[^.!?\n]+[.!?]*/g) || [])
     .map((tros) => tros.trim())
     .filter(Boolean)
-  return trossos.map((tros, posicio) => ({
-    id: posicio + 1,
-    inici: `00:${String(posicio).padStart(2, '0')}`,
-    text: tros,
-  }))
+
+  let inici = 0
+  return trossos.map((tros, posicio) => {
+    const frase = {
+      id: posicio + 1,
+      inici: segonsAMmss(inici),
+      text: tros,
+    }
+    inici += Math.max(tros.length / CARACTERS_PER_SEGON, MINIM_SEGONS_PER_FRASE)
+    return frase
+  })
 }
 
 /* Títol del projecte a partir del text: la primera frase, escurçada si cal. */

@@ -114,6 +114,15 @@ export function clarificarText(text) {
   return envia('/api/clar', { metode: 'POST', cos: { text } })
 }
 
+/* --- Importació de documents (Escriu) --- */
+
+/** Converteix un .txt, .docx o .odt en text: { text }. */
+export function importarDocument(fitxer) {
+  const dades = new FormData()
+  dades.append('fitxer', fitxer)
+  return envia('/api/importar', { metode: 'POST', cos: dades, esFormData: true })
+}
+
 /* --- Veus --- */
 
 /** Llista de veus disponibles: [{ id, nom, variant, mostra_url }]. */
