@@ -33,3 +33,7 @@ dist-ssr/
 .DS_Store
 .cline/
 .idea/
+# subtittle
+
+*.srt 
+*.vtt
