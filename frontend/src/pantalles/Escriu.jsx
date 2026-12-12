@@ -67,6 +67,12 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
   // Les frases de l'editor surten del que ha escrit la persona, no d'un exemple.
   const frases = frasesDelText(text)
 
+  /* En acceptar les propostes, el text canvia i l'editor en surt amb les frases. */
+  const gestionaContinuaClar = (textNou) => {
+    if (textNou && textNou !== text) setText(textNou)
+    setPas('editor')
+  }
+
   /* Crea el projecte, hi puja el text editat i continua cap a publicar. */
   const gestionaPublicar = async (frasesEditades) => {
     if (enviant) return
@@ -121,7 +127,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
               titol="Fes-ho més clar"
               desc="Et proposem canvis frase a frase. Tu decideixes quins et quedes."
             />
-            <EscriuClar enContinua={() => setPas('editor')} />
+            <EscriuClar text={text} enContinua={gestionaContinuaClar} />
           </>
         )}
 

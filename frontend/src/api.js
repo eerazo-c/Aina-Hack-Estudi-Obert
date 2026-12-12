@@ -107,6 +107,13 @@ export function desarGlossari(projecteId, glossari) {
   })
 }
 
+/* --- Llenguatge clar (Escriu) --- */
+
+/** Torna el text en frases curtes: { frases: [...] }. */
+export function clarificarText(text) {
+  return envia('/api/clar', { metode: 'POST', cos: { text } })
+}
+
 /* --- Veus --- */
 
 /** Llista de veus disponibles: [{ id, nom, variant, mostra_url }]. */

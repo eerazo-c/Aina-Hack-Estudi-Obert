@@ -54,6 +54,21 @@
   margin: 0;
 }
 
+/* Estat de la petició al model. */
+.escribu-clar__estat {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+.escribu-clar__error {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-error);
+  margin: 0;
+}
+
 /* Llista de propostes */
 .escribu-clar__llista {
   list-style: none;
