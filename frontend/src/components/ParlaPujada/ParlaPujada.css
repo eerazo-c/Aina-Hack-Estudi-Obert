@@ -1,89 +1,131 @@
-/* Zona de pujada d'àudio/vídeo: drag & drop + botons.
-   Estil: cercle puntejat central, botons "Tria un fitxer" i "Grava amb la càmera". */
+/* Zona de pujada: requadre discontinu, cercle del mode, botons i nota. */
 .parla-pujada {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--espai-6);
-  padding: var(--espai-8);
-  background: var(--color-superficie);
-  border-radius: var(--radi-m);
-  border: 2px dashed var(--color-vora);
+  justify-content: center;
+  gap: var(--espai-2);
+  min-height: 300px;
+  padding: var(--espai-6);
+  border: 1px dashed var(--primitiu-tinta);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.35);
+  text-align: center;
   transition: border-color 0.2s, background 0.2s;
 }
 
-.parla-pujada:hover {
-  border-color: var(--color-text-secundari);
-  background: var(--color-fons);
+.parla-pujada--parla {
+  --mode-color: var(--color-parla);
+  --mode-text: var(--color-sobre-parla);
+  --boto-primer-fons: var(--primitiu-tinta);
+  --boto-primer-text: var(--primitiu-boira);
+}
+
+.parla-pujada--signa {
+  --mode-color: var(--color-signa);
+  --mode-text: var(--color-sobre-signa);
+  --boto-primer-fons: var(--color-signa);
+  --boto-primer-text: var(--color-sobre-signa);
 }
 
 .parla-pujada--arrossegant {
-  border-color: var(--color-parla);
-  background: color-mix(in srgb, var(--color-parla) 8%, transparent);
+  border-color: var(--mode-color);
+  background: color-mix(in srgb, var(--mode-color) 10%, transparent);
 }
 
-/* Input de fitxer amagat */
 .parla-pujada__input-amagat {
   display: none;
 }
 
-/* Label del fitxer (wraps the Button) */
-.parla-pujada__fitxer-label {
-  display: inline-block;
-  cursor: pointer;
-}
-
-.parla-pujada__fitxer-label:hover .boto {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-
 .parla-pujada__circ {
-  width: 120px;
-  height: 120px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  border: 2px dashed var(--color-vora);
+  background: var(--mode-color);
+  color: var(--mode-text);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-fons);
+  margin-bottom: var(--espai-3);
 }
 
-.parla-pujada__circ--icona {
-  font-size: 48px;
-  color: var(--color-text-secundari);
+.parla-pujada__circ svg {
+  width: 30px;
+  height: 30px;
 }
 
 .parla-pujada__titol {
   font-family: var(--font-cos);
-  font-size: var(--tipus-titol-1);
+  font-size: 22px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--primitiu-tinta);
   margin: 0;
 }
 
 .parla-pujada__o {
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
-  font-weight: 400;
+  font-size: 15px;
   color: var(--color-text-secundari);
   margin: 0;
 }
 
 .parla-pujada__accions {
   display: flex;
-  gap: var(--espai-4);
+  gap: var(--espai-3);
   flex-wrap: wrap;
   justify-content: center;
+  margin-top: var(--espai-2);
+}
+
+.parla-pujada__boto {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.parla-pujada__boto--primer {
+  border: none;
+  background: var(--boto-primer-fons);
+  color: var(--boto-primer-text);
+}
+
+.parla-pujada__boto--primer:hover {
+  opacity: 0.92;
+}
+
+.parla-pujada__boto--segon {
+  border: 1px solid var(--primitiu-tinta);
+  background: transparent;
+  color: var(--primitiu-tinta);
+}
+
+.parla-pujada__boto--segon:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.parla-pujada__boto[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
 }
 
 .parla-pujada__nota {
   font-family: var(--font-cos);
-  font-size: var(--tipus-petit);
-  font-weight: 400;
+  font-size: 12px;
   color: var(--color-text-secundari);
   text-align: center;
-  margin: 0;
-  max-width: 500px;
+  margin: var(--espai-2) 0 0;
+  max-width: 420px;
   line-height: 1.4;
 }
+
+.parla-pujada__error {
+  font-family: var(--font-cos);
+  font-size: 14px;
+  color: var(--color-error);
+  margin: 0;
+}
+

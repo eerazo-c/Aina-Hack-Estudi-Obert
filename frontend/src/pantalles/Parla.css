@@ -16,10 +16,29 @@
   padding: var(--espai-8) var(--espai-4);
 }
 
+.pantalla-parla main.pantalla-captura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 48px;
+  max-width: 1000px;
+  padding: 24px 0 64px;
+  align-items: start;
+}
+
 .parla__error {
+  max-width: 1000px;
+  margin: 16px auto 0;
   padding: var(--espai-3) var(--espai-4);
   border: 1px solid var(--color-error);
   border-radius: var(--radi-s);
   color: var(--color-error);
   background: var(--color-superficie);
+}
+
+@media (max-width: 900px) {
+  .pantalla-parla main.pantalla-captura {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 24px 20px 48px;
+  }
 }

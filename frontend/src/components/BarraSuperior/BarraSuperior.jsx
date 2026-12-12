@@ -154,20 +154,22 @@ function BarraSuperior({
           {titolProjecte && <span className="barra-superior__titol">{titolProjecte}</span>}
           <Passos actual={pas} />
           <span className="barra-superior__espai" aria-hidden="true" />
-          <Button
-            className="barra-superior__boto barra-superior__boto--vora"
-            onPress={enProva}
-            isDisabled={!enProva}
-          >
-            Prova-ho com…
-          </Button>
-          <Button
-            className="barra-superior__boto barra-superior__boto--mode"
-            onPress={enContinua}
-            isDisabled={!enContinua}
-          >
-            {etiquetaContinua}
-          </Button>
+          {enProva && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--vora"
+              onPress={enProva}
+            >
+              Prova-ho com…
+            </Button>
+          )}
+          {enContinua && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--mode"
+              onPress={enContinua}
+            >
+              {etiquetaContinua}
+            </Button>
+          )}
           <Utilitats enCanviarPantalla={enCanviarPantalla} />
         </div>
       </header>

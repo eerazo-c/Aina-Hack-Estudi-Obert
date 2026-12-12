@@ -6,10 +6,9 @@ import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import ParlaCap from '../components/ParlaCap/ParlaCap'
 import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
 import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
-import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
+import CapturaGravacio from '../components/CapturaGravacio/CapturaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
-import CampTitol from '../components/CampTitol/CampTitol'
 import './Parla.css'
 
 /* Títol per defecte a partir del fitxer: el nom sense extensió és millor que
@@ -22,11 +21,8 @@ function titolDelFitxer(fitxer) {
   return nom.charAt(0).toUpperCase() + nom.slice(1)
 }
 
-function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enProjecteCreat, onCompleta }) {
+function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState(projecte?.id ? 'processant' : 'pujada')
-  const [titol, setTitol] = useState(
-    projecteTitol && projecteTitol !== 'Projecte nou' ? projecteTitol : '',
-  )
   const [projecteActual, setProjecteActual] = useState(projecte)
   const [segments, setSegments] = useState([])
   const [fitxerActual, setFitxerActual] = useState(null)
@@ -53,8 +49,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
     try {
       let projecteCreat = projecteActual
       if (!projecteCreat?.id) {
-        const titolFinal = titol.trim() || titolDelFitxer(fitxer)
-        projecteCreat = await crearProjecte('parla', titolFinal)
+        projecteCreat = await crearProjecte('parla', titolDelFitxer(fitxer))
         setProjecteActual(projecteCreat)
         enProjecteCreat?.(projecteCreat)
       }
@@ -136,7 +131,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
   }
 
   return (
-    <div className="pantalla-parla" data-tema="clar">
+    <div className="pantalla-parla fons-reixella" data-tema="clar">
       <BarraSuperior
         variant="projecte"
         mode="parla"
@@ -145,34 +140,61 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
         enContinua={pas === 'editor' ? gestionaPublicaEditor : undefined}
         enCanviarPantalla={gestionaNavegacio}
       />
-      <main>
-        {error && <p className="parla__error" role="alert">{error}</p>}
-        {(pas === 'pujada' || pas === 'gravacio') && <>
-          <ParlaCap desc="Puja un vídeo o un àudio, o grava’l ara amb la càmera." />
-          <CampTitol valor={titol} enCanviar={setTitol} />
-          {pas === 'pujada' ? (
-            <ParlaPujada enTriaFitxer={gestionaFitxer} enGrava={() => setPas('gravacio')} />
-          ) : (
-            <ParlaGravacio enEnvia={gestionaFitxer} enTorna={() => setPas('pujada')} />
-          )}
-          <ParlaQuina />
-        </>}
-        {(pas === 'pujant' || pas === 'processant') && <>
-          <ParlaCap desc="Estem transcrivint el teu fitxer amb Whisper." />
-          <ParlaProcessant estat={pas === 'pujant' ? { estat: 'pujant', missatge: 'Pujant el fitxer…' } : estatProc} titol="Estem transcrivint el teu fitxer" />
-        </>}
-        {pas === 'editor' && <>
-          <ParlaCap desc="Revisa i desa els subtítols abans de publicar." />
-          <ParlaEditor
-            frases={segments}
-            urlVideo={fitxerEsVideo ? urlOriginal : null}
-            urlAudio={!fitxerEsVideo ? urlOriginal : null}
-            desant={desant}
-            onDesa={gestionaDesaEditor}
-            onPublicar={gestionaPublicaEditor}
-          />
-        </>}
-      </main>
+
+      {error && <p className="parla__error" role="alert">{error}</p>}
+
+      {(pas === 'pujada' || pas === 'gravacio') ? (
+        <main className="pantalla-captura pantalla-captura--parla">
+          <section className="pantalla-captura__cap">
+            <ParlaCap desc="Puja un vídeo on parlis o grava'l ara amb la càmera." />
+            <ParlaQuina mode="parla" />
+            {pas === 'gravacio' && (
+              <section className="pantalla-captura__consells">
+                <h2>Consells</h2>
+                <ul>
+                  <li>Mira a la càmera i parla a poc a poc.</li>
+                  <li>Busca un lloc amb poc soroll.</li>
+                  <li>Posa't a una distància que et vegi bé.</li>
+                </ul>
+              </section>
+            )}
+          </section>
+
+          <section className="pantalla-captura__mitja">
+            {pas === 'pujada' ? (
+              <ParlaPujada
+                mode="parla"
+                enTriaFitxer={gestionaFitxer}
+                enGrava={() => setPas('gravacio')}
+              />
+            ) : (
+              <CapturaGravacio
+                mode="parla"
+                enEnvia={gestionaFitxer}
+                enTorna={() => setPas('pujada')}
+              />
+            )}
+          </section>
+        </main>
+      ) : (
+        <main>
+          {(pas === 'pujant' || pas === 'processant') && <>
+            <ParlaCap desc="Estem transcrivint el teu fitxer amb Whisper." />
+            <ParlaProcessant estat={pas === 'pujant' ? { estat: 'pujant', missatge: 'Pujant el fitxer…' } : estatProc} titol="Estem transcrivint el teu fitxer" />
+          </>}
+          {pas === 'editor' && <>
+            <ParlaCap desc="Revisa i desa els subtítols abans de publicar." />
+            <ParlaEditor
+              frases={segments}
+              urlVideo={fitxerEsVideo ? urlOriginal : null}
+              urlAudio={!fitxerEsVideo ? urlOriginal : null}
+              desant={desant}
+              onDesa={gestionaDesaEditor}
+              onPublicar={gestionaPublicaEditor}
+            />
+          </>}
+        </main>
+      )}
     </div>
   )
 }

@@ -17,6 +17,24 @@
   padding: var(--espai-8) var(--espai-4);
 }
 
+.pantalla-signa main.pantalla-captura,
+.pantalla-signa .pantalla-captura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 48px;
+  max-width: 1000px;
+  padding: 24px 0 64px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .pantalla-signa main.pantalla-captura {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 24px 20px 48px;
+  }
+}
+
 /* Capçalera del mode Signa */
 .signa-cap {
   display: flex;
@@ -28,6 +46,7 @@
   width: 48px;
   height: 48px;
   flex-shrink: 0;
+  color: var(--color-signa);
 }
 
 .signa-cap__titol {

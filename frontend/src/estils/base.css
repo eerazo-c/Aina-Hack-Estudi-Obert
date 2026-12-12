@@ -65,6 +65,83 @@ body {
   }
 }
 
-.animar-mòdul {
-  animation: pulsar-mòdul 4s ease-in-out infinite;
+/* Fons de reixella de les pantalles de creació (Inici, Parla, Signa). */
+.fons-reixella {
+  background-color: var(--color-fons);
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 91, 55, 0.035) 0% 25%,
+    rgba(43, 75, 242, 0.035) 0% 50%,
+    rgba(123, 224, 176, 0.03) 0% 75%,
+    rgba(0, 0, 0, 0) 0% 100%
+  );
+  background-size: 220px 220px;
 }
+
+/* Layout de captura: columna de text a l'esquerra i zona de mitjà a la dreta. */
+.pantalla-captura {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  gap: 48px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 0 64px;
+  align-items: start;
+}
+
+.pantalla-captura__cap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pantalla-captura__mitja {
+  width: 100%;
+}
+
+.pantalla-captura__consells h2 {
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-2);
+}
+
+.pantalla-captura__consells ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+}
+
+.pantalla-captura__consells li {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text);
+  padding-left: 18px;
+  position: relative;
+}
+
+.pantalla-captura__consells li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mode-color, var(--color-parla));
+}
+
+@media (max-width: 900px) {
+  .pantalla-captura {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 24px 20px 48px;
+  }
+}
+

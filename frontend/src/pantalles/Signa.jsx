@@ -6,12 +6,13 @@
 import { useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
-import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
+import CapturaGravacio from '../components/CapturaGravacio/CapturaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
+import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
+import SimbolMarca from '../components/SimbolMarca/SimbolMarca'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
-import CampTitol from '../components/CampTitol/CampTitol'
 import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSegment, actualitzarSigne, urlVideoProjecte } from '../api'
 import './Signa.css'
 
@@ -61,16 +62,7 @@ function normalitzaSignes(signes) {
 function SignaCap({ desc }) {
   return (
     <div className="signa-cap">
-      <svg
-        className="signa-cap__simbol"
-        viewBox="0 0 48 48"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect width="48" height="48" rx="8" fill="var(--color-signa)" />
-        <circle cx="48" cy="48" r="30" fill="var(--color-fons)" />
-      </svg>
+      <SimbolMarca className="signa-cap__simbol" />
       <h1 className="signa-cap__titol">Signa</h1>
       <p className="signa-cap__desc">{desc}</p>
     </div>
@@ -86,7 +78,6 @@ function SignaCap({ desc }) {
  */
 function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState('pujada')
-  const [titol, setTitol] = useState('')
   const [titolProjecte, setTitolProjecte] = useState('Projecte nou')
   const [projecteId, setProjecteId] = useState(null)
   const [frases, setFrases] = useState(null)
@@ -98,7 +89,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
     try {
       const projecte = await crearProjecte({
         mode: 'signa',
-        titol: titol.trim() || titolDelFitxer(fitxer),
+        titol: titolDelFitxer(fitxer),
       })
       setTitolProjecte(projecte.titol)
       setProjecteId(projecte.id)
@@ -170,7 +161,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   }
 
   return (
-    <div className="pantalla-signa" data-tema="clar">
+    <div className="pantalla-signa fons-reixella" data-tema="clar">
       <BarraSuperior
         variant="projecte"
         mode="signa"
@@ -182,14 +173,19 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
 
       <main className="pantalla-signa__main">
         {pas === 'pujada' && (
-          <>
-            <SignaCap desc="Puja un vídeo on surtis signant o grava'l ara amb la càmera. Reconeixem els signes d'un vocabulari tancat." />
-            <CampTitol valor={titol} enCanviar={setTitol} />
-            <ParlaPujada
-              enTriaFitxer={gestionaTriaFitxer}
-              enGrava={() => setPas('permisos')}
-            />
-          </>
+          <section className="pantalla-captura pantalla-captura--signa">
+            <div className="pantalla-captura__cap">
+              <SignaCap desc="Puja un vídeo on signis en llengua de signes o grava'l ara amb la càmera." />
+              <ParlaQuina mode="signa" />
+            </div>
+            <div className="pantalla-captura__mitja">
+              <ParlaPujada
+                mode="signa"
+                enTriaFitxer={gestionaTriaFitxer}
+                enGrava={() => setPas('permisos')}
+              />
+            </div>
+          </section>
         )}
 
         {pas === 'permisos' && (
@@ -209,7 +205,8 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
         {pas === 'gravacio' && (
           <>
             <SignaCap desc="Grava't signant davant la càmera. Mantén les mans dins del marc." />
-            <ParlaGravacio
+            <CapturaGravacio
+              mode="signa"
               enEnvia={gestionaEnviaGravacio}
               enTorna={() => setPas('pujada')}
             />

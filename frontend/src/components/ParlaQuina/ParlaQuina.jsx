@@ -2,6 +2,19 @@
 
 import './ParlaQuina.css'
 
+const PASSOS = {
+  parla: [
+    "T'escoltem i escrivim els subtítols.",
+    'Marquem les frases on dubtem.',
+    'Tu revises i decideixes.',
+  ],
+  signa: [
+    'Llegim els signes de les mans i la cara.',
+    'Et proposem les frases en català.',
+    'Tu confirmes signe a signe.',
+  ],
+}
+
 /**
  * Un pas individual de "Què passarà".
  * @param {Object} props
@@ -20,17 +33,19 @@ function Pas({ num, desc }) {
 }
 
 /**
- * Secció "Què passarà" amb 3 passos del flux Parla.
+ * Secció "Què passarà" amb els 3 passos del mode.
  * @param {Object} props
  * @param {string} [props.titol='Què passarà'] — Títol de la secció
+ * @param {'parla'|'signa'} [props.mode='parla'] — Mode del flux
  */
-function ParlaQuina({ titol = 'Què passarà' }) {
+function ParlaQuina({ titol = 'Què passarà', mode = 'parla' }) {
+  const passos = PASSOS[mode] || PASSOS.parla
   return (
-    <div className="parla-quina" role="list">
+    <div className={`parla-quina parla-quina--${mode}`} role="list">
       <h2 className="parla-quina__titol">{titol}</h2>
-      <Pas num="1" desc="T'escoltem i escrivim els subtítols." />
-      <Pas num="2" desc="Marquem les frases on dubtem." />
-      <Pas num="3" desc="Tu revises i decides." />
+      {passos.map((desc, index) => (
+        <Pas key={desc} num={String(index + 1)} desc={desc} />
+      ))}
     </div>
   )
 }

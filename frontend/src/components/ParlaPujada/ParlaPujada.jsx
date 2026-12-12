@@ -3,8 +3,33 @@
 
 import { useRef, useState } from 'react'
 import { Button } from 'react-aria-components'
-import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
 import './ParlaPujada.css'
+
+const NOTES = {
+  parla:
+    'Màxim 3 minuts · MP4, MOV o WebM · Ho desem 30 dies i després s\'esborra.',
+  signa:
+    'Màxim 3 minuts · MP4, MOV o WebM · Es tracta de la teva cara i les teves mans. Ho desem 30 dies i després s\'esborra.',
+}
+
+/* Icona de pujar un fitxer. */
+function IconaPujada() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 16V4" />
+      <path d="m7 9 5-5 5 5" />
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </svg>
+  )
+}
 
 /**
  * Zona de pujada d'arxius per al mode Parla amb react-aria.
@@ -12,7 +37,7 @@ import './ParlaPujada.css'
  * @param {Function} [props.enTriaFitxer] — Callback quan es tria un fitxer
  * @param {Function} [props.enGrava] — Callback per iniciar gravació
  */
-function ParlaPujada({ enTriaFitxer, enGrava }) {
+function ParlaPujada({ mode = 'parla', enTriaFitxer, enGrava }) {
   const [fitxer, setFitxer] = useState(null)
   const [errorFitxer, setErrorFitxer] = useState(null)
   const [arrossegant, setArrossegant] = useState(false)
@@ -20,12 +45,17 @@ function ParlaPujada({ enTriaFitxer, enGrava }) {
 
   const gestionaFitxer = (fitxerNou) => {
     if (!fitxerNou) return
-    const teFormatMultimedia = fitxerNou.type.startsWith('video/')
-      || fitxerNou.type.startsWith('audio/')
-      || /\.(mp4|mov|webm|mp3|wav|m4a|ogg|m4v)$/i.test(fitxerNou.name)
-    if (!teFormatMultimedia) {
+    const esVideo = fitxerNou.type.startsWith('video/')
+      || /\.(mp4|mov|webm|m4v)$/i.test(fitxerNou.name)
+    const esAudio = fitxerNou.type.startsWith('audio/')
+      || /\.(mp3|wav|m4a|ogg)$/i.test(fitxerNou.name)
+    if (!esVideo && !(mode === 'parla' && esAudio)) {
       setFitxer(null)
-      setErrorFitxer('Tria un fitxer d’àudio o vídeo compatible.')
+      setErrorFitxer(
+        mode === 'signa'
+          ? 'Tria un vídeo compatible (MP4, MOV o WebM).'
+          : 'Tria un fitxer d’àudio o vídeo compatible.',
+      )
       return
     }
     setErrorFitxer(null)
@@ -41,7 +71,7 @@ function ParlaPujada({ enTriaFitxer, enGrava }) {
 
   return (
     <div
-      className={`parla-pujada ${arrossegant ? 'parla-pujada--arrossegant' : ''}`}
+      className={`parla-pujada parla-pujada--${mode} ${arrossegant ? 'parla-pujada--arrossegant' : ''}`}
       onDragOver={(esdeveniment) => { esdeveniment.preventDefault(); setArrossegant(true) }}
       onDragLeave={() => setArrossegant(false)}
       onDrop={(esdeveniment) => {
@@ -50,21 +80,16 @@ function ParlaPujada({ enTriaFitxer, enGrava }) {
         gestionaFitxer(esdeveniment.dataTransfer.files[0])
       }}
     >
-      {/* Cercle central decoratiu */}
       <div className="parla-pujada__circ" aria-hidden="true">
-        <span className="parla-pujada__circ--icona">🎙</span>
+        <IconaPujada />
       </div>
 
-      {/* Text "Arrossega aquí" */}
-      <h2 className="parla-pujada__titol">Arrossega el vídeo o l'àudio aquí</h2>
-
-      {/* Text "o bé" */}
+      <h2 className="parla-pujada__titol">Arrossega el vídeo aquí</h2>
       <p className="parla-pujada__o">o bé</p>
 
-      {/* Botons */}
       <div className="parla-pujada__accions">
         <Button
-          className="boto boto--principal boto--normal"
+          className="parla-pujada__boto parla-pujada__boto--primer"
           onPress={() => entradaFitxerRef.current?.click()}
           aria-label="Tria un fitxer d'àudio o vídeo"
         >
@@ -73,25 +98,37 @@ function ParlaPujada({ enTriaFitxer, enGrava }) {
         <input
           ref={entradaFitxerRef}
           type="file"
-          accept="video/mp4,video/quicktime,video/webm,audio/mpeg,audio/wav,audio/webm,audio/mp4,audio/ogg,.m4a,.m4v"
+          accept={
+            mode === 'signa'
+              ? 'video/mp4,video/quicktime,video/webm,.m4v'
+              : 'video/mp4,video/quicktime,video/webm,audio/mpeg,audio/wav,audio/webm,audio/mp4,audio/ogg,.m4a,.m4v'
+          }
           className="parla-pujada__input-amagat"
           onChange={gestionaCanviaFitxer}
           aria-label="Fitxer d’àudio o vídeo"
         />
-        <BotoPrincipal
-          variant="secundari"
-          etiqueta="Grava amb la càmera"
-          enPremer={enGrava}
-        />
+        <Button
+          className="parla-pujada__boto parla-pujada__boto--segon"
+          onPress={enGrava}
+        >
+          Grava amb la càmera
+        </Button>
       </div>
 
-      {/* Nota legal */}
-      <p className="parla-pujada__nota">
-        MP4, MOV, WebM, MP3 o WAV · Les gravacions directes duren fins a 3 minuts.
+      <p className="parla-pujada__nota">{NOTES[mode] || NOTES.parla}</p>
+      {fitxer && (
+        <p className="sr-only" role="status">
+          Fitxer seleccionat: {fitxer.name}
+        </p>
+      )}
+      {errorFitxer && (
+        <p className="parla-pujada__error" role="alert">
+          {errorFitxer}
+        </p>
+      )}
+      <p className="sr-only" role="status" aria-live="polite">
+        Arrossega un fitxer d’àudio o vídeo a aquesta zona per pujar-lo.
       </p>
-      {fitxer && <p role="status">Fitxer seleccionat: {fitxer.name}</p>}
-      {errorFitxer && <p role="alert">{errorFitxer}</p>}
-      <p className="sr-only" role="status" aria-live="polite">Arrossega un fitxer d’àudio o vídeo a aquesta zona per pujar-lo.</p>
     </div>
   )
 }
