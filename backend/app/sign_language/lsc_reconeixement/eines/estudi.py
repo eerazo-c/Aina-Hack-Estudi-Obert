@@ -25,6 +25,7 @@ Les dades es desen a dades/ (vegeu el LLEGEIX-ME, «On es guarden les dades»).
 import argparse
 import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
@@ -43,6 +44,37 @@ from lsc.sincronitzacio import sincronitzar  # noqa: E402
 from lsc.suavitzat import SuavitzadorMans  # noqa: E402
 
 NOM_FINESTRA = "Estudi LSC"
+
+# La càmera pot trigar a donar el primer fotograma (permís acabat de concedir,
+# càmera ocupada un moment). S'espera una mica abans de rendir-se.
+INTENTS_CAMERA = 25      # 25 intents de 0,2 s = 5 segons
+ESPERA_CAMERA_S = 0.2
+
+MISSATGE_SENSE_CAMERA = (
+    "No s'ha pogut llegir la càmera.\n"
+    "  1. Comprova que la Terminal (o VS Code) tingui permís de càmera a\n"
+    "     Ajustos del Sistema > Privadesa i seguretat > Càmera.\n"
+    "  2. Tanca del tot la terminal i torna-la a obrir (el permís només es demana un cop).\n"
+    "  3. Comprova que cap altra aplicació (Zoom, Teams, FaceTime…) la faci servir."
+)
+
+
+def obrir_camera(font):
+    """Obre la càmera i espera que doni el primer fotograma.
+
+    Sense aquesta espera, si la càmera encara no respon el bucle sortia de cop i
+    la finestra es tancava amb un missatge que no deia què calia fer.
+    """
+    camera = cv2.VideoCapture(font)
+    if not isinstance(font, int):
+        return camera  # és un vídeo: no hi ha res a esperar
+    camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    for _ in range(INTENTS_CAMERA):
+        if camera.isOpened() and camera.read()[0]:
+            return camera
+        time.sleep(ESPERA_CAMERA_S)
+    return camera
 # Codis de les fletxes amb cv2.waitKeyEx (macOS, Linux i Windows en donen de diferents)
 ESQUERRA = {63234, 65361, 2424832}
 AMUNT = {63232, 65362, 2490368}
@@ -199,10 +231,7 @@ def main():
     estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses, arguments.repeticions)
     print(f"{persona.nom}: {len(glosses)} signes. Les preses es desen a {magatzem.punts}")
 
-    camera = cv2.VideoCapture(arguments.video if arguments.video else arguments.camera)
-    if not arguments.video:
-        camera.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+    camera = obrir_camera(arguments.video if arguments.video else arguments.camera)
     detector_mans, detector_cos = crear_detectors()
     rellotge, suavitzador, revisio = Rellotge(), SuavitzadorMans(), Revisio()
     enquadrador = enquadrament.Enquadrador()
@@ -222,11 +251,18 @@ def main():
     cv2.namedWindow(NOM_FINESTRA, cv2.WINDOW_AUTOSIZE)
     cv2.setMouseCallback(NOM_FINESTRA, en_clicar)
 
+    intents_sense_imatge = 0
     while not estudi.sortir:
         llegit, imatge = camera.read()
         if not llegit:
-            print("No es pot llegir la càmera (o s'ha acabat el vídeo).")
+            # Pot ser un tall momentani: s'espera abans de donar-lo per perdut.
+            intents_sense_imatge += 1
+            if intents_sense_imatge <= INTENTS_CAMERA:
+                time.sleep(ESPERA_CAMERA_S)
+                continue
+            print(MISSATGE_SENSE_CAMERA)
             break
+        intents_sense_imatge = 0
         moment_ms = rellotge.ara()
         ara = moment_ms / 1000
         fotograma = analitzar_fotograma(imatge, moment_ms, detector_mans, detector_cos)
