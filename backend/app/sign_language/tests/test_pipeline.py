@@ -28,8 +28,8 @@ class ProvesPipeline(unittest.TestCase):
         self.assertGreaterEqual(len(vocabulari), 20)  # la mida acordada pot créixer
         self.assertTrue(all(identificador.startswith("LSC_") for identificador in vocabulari))
         self.assertEqual(set(vocabulari), carpetes)
-        self.assertEqual(vocabulari["LSC_BONA_NIT"], "Bona nit")
-        self.assertEqual(vocabulari["LSC_NOM"], "Nom")
+        self.assertEqual(vocabulari["LSC_DRETA"], "Dreta")
+        self.assertEqual(vocabulari["LSC_HOLA"], "Hola")
 
     def test_mediapipe_s_importa_i_inicialitza_a_docker(self):
         detector = mp.solutions.hands.Hands(static_image_mode=True, max_num_hands=2)

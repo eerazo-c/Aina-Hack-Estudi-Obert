@@ -44,9 +44,10 @@ Datos que **ya fijan los tests** (no los cambies):
 ```
 
 > **Ja està creat:** `backend/app/sign_language/data/vocabulari.json` té els **30 signes** i una
-> carpeta per signe a `data/raw/`. Els **8 de la demo** («Pa de pagès») són **PA, FARINA,
-> AIGUA, SAL, PASTAR, MASSA, FORN i AVUI**: amb aquests vuit ja es pot gravar, entrenar i fer
-> la demo. Els altres 22 són per tenir vocabulari de reserva (mercat, comprar, obrir…).
+> carpeta per signe a `data/raw/`. El vocabulari és d'**indicacions** (guion «Com arribar al
+> mercat»): els 12 de la demo són **HOLA, MERCAT, ANAR, ARRIBAR, DRETA, ESQUERRA, DAVANT,
+> GIRAR, CARRER, AQUÍ, GRÀCIES i ADÉU**. Atenció: **DRETA i ESQUERRA** són gairebé iguals i és
+> el parell que més es pot confondre; hi ha d'anar a la matriu de confusions de `avaluacio.json`.
 
 El fichero ya existe. Para **añadir un signo**, añade la clave y crea la carpeta (el script de
 abajo las crea todas de golpe):
