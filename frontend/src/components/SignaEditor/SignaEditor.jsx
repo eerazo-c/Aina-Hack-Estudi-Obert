@@ -1,9 +1,9 @@
 /* Editor de signes del mode Signa (04.4.6_Signa_Editor · 95:1702 del Figma).
-   Frases amb els signes reconeguts (glosses), selector per als dubtosos i
-   partitura de les tres versions (subtítols, veu, fàcil). */
+   Frases amb els signes reconeguts (glosses), reproductor per mirar el fragment,
+   selector per als dubtosos i partitura de les tres versions. */
 
 import { useEffect, useRef, useState } from 'react'
-import { Button } from 'react-aria-components'
+import { Button, Input, TextField } from 'react-aria-components'
 import './SignaEditor.css'
 
 /* Frases d'exemple amb els signes reconeguts. */
@@ -64,10 +64,12 @@ function XipSigne({ signe, enTriar }) {
  * @param {Array} [props.frases] — Frases amb signes
  * @param {Function} [props.enTriar] — Callback en triar una glosa (signeId, glosa)
  * @param {string} [props.videoUrl] — Vídeo del projecte (es salta al moment del signe)
+ * @param {Function} [props.enEditarText] — Callback en desar el text d'una frase (id, text)
  */
-function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTriar, videoUrl }) {
+function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTriar, videoUrl, enEditarText }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
   const [signeActiu, setSigneActiu] = useState(null)
+  const [fraseEditant, setFraseEditant] = useState(null)
   const videoRef = useRef(null)
 
   // En triar un signe dubtós, el vídeo salta al moment d'aquell signe: així es pot
@@ -87,6 +89,20 @@ function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTria
     (n, f) => n + f.signes.filter((s) => s.alternatives).length,
     0,
   )
+
+  // Text de la frase: es pot escriure a mà (per exemple, si el signe no és al vocabulari).
+  const canviaTextFrase = (id, nou) => {
+    setFrasesLocal((prev) => prev.map((f) => (f.id === id ? { ...f, text: nou } : f)))
+  }
+
+  const desaTextFrase = (frase) => {
+    setFraseEditant(null)
+    const actual = frasesLocal.find((f) => f.id === frase.id)
+    const original = frases.find((f) => f.id === frase.id)
+    if (!actual || !original || actual.text === original.text) return
+    setFrasesLocal((prev) => prev.map((f) => (f.id === frase.id ? { ...f, dubte: null } : f)))
+    enEditarText?.(frase.id, actual.text)
+  }
 
   // Tria una alternativa per a un signe dubtós
   const gestionaTriar = (signeId, glosa) => {
@@ -146,7 +162,31 @@ function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTria
           <li key={frase.id} className="signa-editor__frase">
             <span className="signa-editor__temps">{frase.inici}</span>
             <div className="signa-editor__frase-cos">
-              <p className="signa-editor__frase-text">{frase.text}</p>
+              {fraseEditant === frase.id ? (
+                <TextField
+                  className="signa-editor__camp-text"
+                  value={frase.text}
+                  onChange={(nou) => canviaTextFrase(frase.id, nou)}
+                  onBlur={() => desaTextFrase(frase)}
+                >
+                  <Input
+                    className="signa-editor__input-text"
+                    aria-label={`Text del signe ${frase.inici}`}
+                    autoFocus
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') event.currentTarget.blur()
+                    }}
+                  />
+                </TextField>
+              ) : (
+                <Button
+                  className="signa-editor__frase-text"
+                  onPress={() => setFraseEditant(frase.id)}
+                  aria-label={`Edita el text «${frase.text || 'buit'}»`}
+                >
+                  {frase.text || 'Escriu el text'}
+                </Button>
+              )}
               <div className="signa-editor__signes" aria-label="Signes reconeguts">
                 {frase.signes.map((signe) => (
                   <XipSigne key={signe.id} signe={signe} enTriar={setSigneActiu} />

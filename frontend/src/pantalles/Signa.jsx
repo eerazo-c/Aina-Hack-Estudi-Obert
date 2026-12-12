@@ -11,7 +11,7 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
-import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSigne, urlVideoProjecte } from '../api'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSegment, actualitzarSigne, urlVideoProjecte } from '../api'
 import './Signa.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
@@ -133,6 +133,16 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
     }
   }
 
+  /* Desa el text escrit a mà en un segment (per exemple, si el signe no és al vocabulari). */
+  const gestionaEditarText = async (segmentId, text) => {
+    if (!projecteId || typeof segmentId !== 'number') return
+    try {
+      await actualitzarSegment(projecteId, segmentId, { text })
+    } catch (error) {
+      setErrorApi(error.message || 'No hem pogut desar el text.')
+    }
+  }
+
   const gestionaTriaFitxer = (fitxer) => {
     if (fitxer) processaFitxer(fitxer)
   }
@@ -210,6 +220,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
             <SignaEditor
               frases={frases ?? undefined}
               enTriar={gestionaTriarSigne}
+              enEditarText={gestionaEditarText}
               videoUrl={projecteId ? urlVideoProjecte(projecteId) : undefined}
               onDescripcio={() => {}}
               onPublicar={onCompleta}
