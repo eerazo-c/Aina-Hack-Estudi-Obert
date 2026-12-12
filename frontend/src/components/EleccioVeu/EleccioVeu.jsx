@@ -1,20 +1,50 @@
-/* Pas 2 de l'onboarding: "Com vols sonar?" (04.1.3_La_teva_veu).
-   Tria de variant del català + elecció de veu amb mostra. */
+/* Pas 2 de l'onboarding: «Com vols sonar?» (04.1.3_La_teva_veu).
+   Variant del català i veus de Matxa del backend, amb mostra i estat de tria. */
 
 import { Button } from 'react-aria-components'
 import './EleccioVeu.css'
 
 const VARIANTS = [
   { id: 'central', nom: 'Central' },
+  { id: 'valencia', nom: 'Valencià' },
   { id: 'balear', nom: 'Balear' },
   { id: 'nord-occidental', nom: 'Nord-occidental' },
-  { id: 'valencia', nom: 'Valencià' },
 ]
 
+/* Mentre el backend no respon, les quatre veus del catàleg de Matxa. */
 const VEUS = [
-  { id: '0', nom: 'Veu 0', variant: null },
-  { id: '2', nom: 'Veu 2', variant: null },
+  { id: '0', nom: 'Veu 0 · Central', variant: 'central', mostra_url: null },
+  { id: '2', nom: 'Veu 2 · Balear', variant: 'balear', mostra_url: null },
+  { id: '4', nom: 'Veu 4 · Nord-occidental', variant: 'nord-occidental', mostra_url: null },
+  { id: '6', nom: 'Veu 6 · Valencià', variant: 'valencia', mostra_url: null },
 ]
+
+const DESCRIPCIONS = {
+  central: 'Més greu i pausada. «Avui us ensenyo com fem el pa de pagès.»',
+  balear: 'Més oberta i viva. «Avui us ensenyo com fem el pa de pagès.»',
+  'nord-occidental': 'Sòbria i clara. «Avui us ensenyo com fem el pa de pagès.»',
+  valencia: 'Més aguda i àgil. «Avui us ensenyo com fem el pa de pagès.»',
+}
+
+/* Ona de so decorativa de cada veu. */
+function OnaVeu() {
+  const alcades = [14, 22, 34, 18, 28, 44, 24, 36, 50, 28, 20, 38, 16, 30, 42, 22, 34, 18, 26, 38, 20, 28, 24, 32, 16, 24]
+  return (
+    <svg viewBox="0 0 240 60" aria-hidden="true" focusable="false">
+      {alcades.map((alcada, index) => (
+        <rect
+          key={index}
+          x={index * 9}
+          y={30 - alcada / 2}
+          width="4"
+          height={alcada}
+          rx="2"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  )
+}
 
 /**
  * Elecció «Com vols sonar?».
@@ -26,69 +56,71 @@ const VEUS = [
  * @param {Function} props.enCanviarVeu — Callback de veu
  */
 function EleccioVeu({ variant, veu, veus, enCanviarVariant, enCanviarVeu }) {
-  const disponibles = veus?.length ? veus : VEUS
-  // Només s'ofereixen les veus de la variant triada (les d'exemple valen per a totes).
-  const delVariant = disponibles.filter((v) => !v.variant || v.variant === variant)
-  const opcions = delVariant.length ? delVariant : disponibles
-  // Si la veu desada és d'una altra variant, es mostra la primera que hi ha.
-  const veuTriada = opcions.some((v) => v.id === veu) ? veu : opcions[0]?.id
+  const opcions = veus?.length ? veus : VEUS
+
   return (
     <div className="eleccio-veu">
-      {/* Variant */}
-      <div className="eleccio-veu__bloc">
-        <p className="eleccio-veu__etiqueta">La teva variant</p>
-        <div className="eleccio-veu__variants" role="group" aria-label="Variant del català">
-          {VARIANTS.map((v) => (
+      <div className="eleccio-veu__variants" role="group" aria-label="Variant del català">
+        {VARIANTS.map((opcio) => {
+          const triada = variant === opcio.id
+          return (
             <Button
-              key={v.id}
-              className={`eleccio-veu__variant ${
-                variant === v.id ? 'eleccio-veu__variant--triada' : ''
+              key={opcio.id}
+              className={`eleccio-veu__variant${
+                triada ? ' eleccio-veu__variant--triada' : ''
               }`}
-              onPress={() => enCanviarVariant(v.id)}
-              aria-pressed={variant === v.id}
+              onPress={() => enCanviarVariant(opcio.id)}
+              aria-pressed={triada}
             >
-              {v.nom}
+              {triada && (
+                <span className="eleccio-veu__variant-marca" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+              {opcio.nom}
             </Button>
-          ))}
-        </div>
-        <p className="eleccio-veu__nota">
-          Septentrional i alguerès: de moment, només subtítols.
-        </p>
+          )
+        })}
       </div>
 
-      {/* Veus */}
-      <div className="eleccio-veu__bloc">
-        <p className="eleccio-veu__etiqueta">Les veus</p>
-        <div className="eleccio-veu__veus">
-          {opcions.map((v) => (
+      <div className="eleccio-veu__veus">
+        {opcions.map((opcio) => {
+          const triada = veu === opcio.id
+          return (
             <div
-              key={v.id}
-              className={`eleccio-veu__veu ${
-                veuTriada === v.id ? 'eleccio-veu__veu--triada' : ''
-              }`}
+              key={opcio.id}
+              className={`eleccio-veu__veu${triada ? ' eleccio-veu__veu--triada' : ''}`}
             >
+              <div className="eleccio-veu__veu-cap">
+                <Button
+                  className="eleccio-veu__escolta"
+                  aria-label={`Escolta la mostra de ${opcio.nom}`}
+                  isDisabled={!opcio.mostra_url}
+                >
+                  <span aria-hidden="true">▶</span> Escolta
+                </Button>
+                <span className="eleccio-veu__marca" aria-hidden="true">
+                  {triada ? '✓ Triat' : 'Tria'}
+                </span>
+              </div>
+
               <Button
-                className="eleccio-veu__veu-tria"
-                onPress={() => enCanviarVeu(v.id)}
-                aria-pressed={veuTriada === v.id}
+                className="eleccio-veu__tria"
+                onPress={() => enCanviarVeu(opcio.id)}
+                aria-pressed={triada}
+                aria-label={`Tria ${opcio.nom}`}
               >
-                <span className="eleccio-veu__veu-nom">{v.nom}</span>
-                {veuTriada === v.id && (
-                  <span className="eleccio-veu__veu-marca" aria-hidden="true">✓</span>
-                )}
-              </Button>
-              <Button
-                className="eleccio-veu__veu-escolta"
-                aria-label={`Escolta la mostra de ${v.nom}`}
-              >
-                <span aria-hidden="true">▶</span> Escolta
+                <span className="eleccio-veu__ona" aria-hidden="true">
+                  <OnaVeu />
+                </span>
+                <span className="eleccio-veu__veu-nom">{opcio.nom}</span>
+                <span className="eleccio-veu__desc">
+                  {DESCRIPCIONS[opcio.variant] || 'La veu de Matxa per a aquesta variant.'}
+                </span>
               </Button>
             </div>
-          ))}
-        </div>
-        <p className="eleccio-veu__nota">
-          La veu és sintètica (Matxa, d'Aina). Ho diem sempre a qui t'escolta.
-        </p>
+          )
+        })}
       </div>
     </div>
   )

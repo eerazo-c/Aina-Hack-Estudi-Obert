@@ -46,33 +46,24 @@ function Onboarding({ onCanviaPantalla, onCompletat }) {
     if (primera) canviaPreferencia('veu')(primera.id)
   }
 
+  // En triar una veu, la variant passa a ser la seva (cada veu és d'un dialecte).
+  const canviaVeu = (idVeu) => {
+    canviaPreferencia('veu')(idVeu)
+    const triada = veus.find((v) => v.id === idVeu)
+    if (triada?.variant) canviaPreferencia('variant')(triada.variant)
+  }
+
   return (
-    <div className="onboarding" data-tema="clar">
+    <div className="onboarding" data-tema="fosc">
       <BarraSuperior
         variant="landing"
         mostraNavegacio={false}
+        mostraProjectes={false}
+        enSalta={acaba}
         enCanviarPantalla={onCanviaPantalla}
       />
 
       <main className="onboarding__main">
-        <div
-          className="onboarding__progres"
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={TOTAL_PASSOS}
-          aria-valuenow={pas}
-          aria-label={`Pas ${pas} de ${TOTAL_PASSOS}`}
-        >
-          {Array.from({ length: TOTAL_PASSOS }, (_, index) => (
-            <span
-              key={index}
-              className={`onboarding__progres-tros${
-                index < pas ? ' onboarding__progres-tros--fet' : ''
-              }`}
-            />
-          ))}
-        </div>
-
         {pas === 1 && (
           <>
             <header className="onboarding__cap">
@@ -84,11 +75,15 @@ function Onboarding({ onCanviaPantalla, onCompletat }) {
 
             <EleccioSo valor={so} enCanviar={canviaPreferencia('so')} />
 
-            <div className="onboarding__peu">
-              <p className="onboarding__peu-nota">
-                Mida, contrast, color i moviment. Ho pots canviar quan vulguis des
-                del botó Aa, a totes les pantalles.
-              </p>
+            <div className="onboarding__peu onboarding__peu--pas1">
+              <div className="onboarding__ajustos-grup">
+                <span className="onboarding__ajustos">
+                  <span aria-hidden="true">AA</span> Mida, contrast, color i moviment
+                </span>
+                <p className="onboarding__peu-nota">
+                  Ho pots canviar quan vulguis des del botó Aa, a totes les pantalles.
+                </p>
+              </div>
               <BotoPrincipal etiqueta="Continua" enPremer={() => setPas(2)} />
             </div>
           </>
@@ -108,12 +103,15 @@ function Onboarding({ onCanviaPantalla, onCompletat }) {
               veu={veu}
               veus={veus}
               enCanviarVariant={canviaVariant}
-              enCanviarVeu={canviaPreferencia('veu')}
+              enCanviarVeu={canviaVeu}
             />
 
             <div className="onboarding__peu">
               <BotoPrincipal variant="secundari" etiqueta="Salta" enPremer={acaba} />
               <BotoPrincipal etiqueta="Continua" enPremer={acaba} />
+              <p className="onboarding__peu-nota">
+                La veu és sintètica (Matxa, d'Aina). Ho diem sempre a qui t'escolta.
+              </p>
             </div>
           </>
         )}

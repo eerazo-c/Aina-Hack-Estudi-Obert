@@ -53,11 +53,13 @@ const TEXT_FACIL = [
   'Al cap de 45 minuts, el pa ja està.',
 ]
 
-/* Fitxers que deixa la publicació: són els que serveix GET /p/{id}/{fitxer}. */
-const DESCARREGABLES = [
-  { nom: 'Subtítols .srt', fitxer: 'subtitols.srt' },
-  { nom: 'Subtítols .vtt', fitxer: 'subtitols.vtt' },
-  { nom: 'Vídeo .mp4', fitxer: 'video.mp4' },
+/* Fitxers que pot deixar la publicació a publicat/. Es comprova quins hi són. */
+const CANDIDATS_DESCARREGA = [
+  { nom: 'Subtítols · VTT', fitxer: 'subtitols.vtt' },
+  { nom: 'Subtítols · SRT', fitxer: 'subtitols.srt' },
+  { nom: 'Lectura fàcil · TXT', fitxer: 'lectura_facil.txt' },
+  { nom: 'Àudio · MP3', fitxer: 'veu.mp3' },
+  { nom: 'Vídeo · MP4', fitxer: 'video.mp4' },
 ]
 
 /**
@@ -78,11 +80,40 @@ function PaginaOberta({
   const [mode, setMode] = useState('subtitols')
   const [avisObert, setAvisObert] = useState(false)
   const [avisEnviat, setAvisEnviat] = useState(null)
+  const [descarregables, setDescarregables] = useState(null)
 
   const projecteId = projecte?.id
   const publicat = Boolean(projecteId && projecte.estat === 'publicat')
   // URL de la pàgina pública: només té sentit (i només respon) quan s'ha publicat.
   const url = publicat ? urlPaginaOberta(projecteId) : null
+
+  /* Només s'ofereixen els fitxers que existeixen de debò a publicat/. */
+  useEffect(() => {
+    if (!publicat || !url) {
+      return undefined
+    }
+    let vigent = true
+    const candidats = CANDIDATS_DESCARREGA.filter(
+      (fitxer) => teVideo || fitxer.fitxer !== 'video.mp4',
+    )
+    Promise.all(
+      candidats.map(async (fitxer) => {
+        try {
+          const resposta = await fetch(`${url}/${fitxer.fitxer}`, {
+            headers: { Range: 'bytes=0-0' },
+          })
+          return resposta.ok ? fitxer : null
+        } catch {
+          return null
+        }
+      }),
+    ).then((resultats) => {
+      if (vigent) setDescarregables(resultats.filter(Boolean))
+    })
+    return () => {
+      vigent = false
+    }
+  }, [publicat, url, teVideo])
 
   /* La transcripció surt dels segments reals del projecte. Es desa amb el
      projecte al qual pertany per no ensenyar mai el text d'un altre. */
@@ -315,8 +346,12 @@ function PaginaOberta({
           <h2 className="pagina-oberta__bloc-titol">Baixa-ho</h2>
           <div className="pagina-oberta__fitxers">
             {publicat ? (
-              DESCARREGABLES.filter((fitxer) => teVideo || fitxer.fitxer !== 'video.mp4').map(
-                (fitxer) => (
+              descarregables === null ? (
+                <p className="pagina-oberta__nota" role="status">
+                  Comprovant els fitxers…
+                </p>
+              ) : descarregables.length ? (
+                descarregables.map((fitxer) => (
                   <Link
                     key={fitxer.fitxer}
                     className="pagina-oberta__fitxer"
@@ -325,7 +360,11 @@ function PaginaOberta({
                   >
                     {fitxer.nom}
                   </Link>
-                ),
+                ))
+              ) : (
+                <p className="pagina-oberta__nota">
+                  Encara no hi ha cap fitxer per baixar en aquesta publicació.
+                </p>
               )
             ) : (
               <p className="pagina-oberta__nota">
@@ -364,7 +403,7 @@ function PaginaOberta({
 
       {/* Dock "Com ho vols" */}
       <div className="pagina-oberta__dock">
-        <DockComHoVols mode={mode} enCanviarMode={setMode} />
+        <DockComHoVols mode={mode} enCanviarMode={setMode} teVideo={teVideo} />
       </div>
 
       {/* Diàleg "Avisa d'un error" */}

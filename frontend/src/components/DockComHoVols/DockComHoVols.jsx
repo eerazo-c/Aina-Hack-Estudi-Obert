@@ -48,11 +48,16 @@ const MODES = [
  * @param {Object} props
  * @param {string} props.mode — Mode actual
  * @param {Function} [props.enCanviarMode] — Callback en canviar de mode
+ * @param {boolean} [props.teVideo] — Si no hi ha vídeo, «Subtítols» passa a «Llegeix-ho»
  */
-function DockComHoVols({ mode, enCanviarMode }) {
+function DockComHoVols({ mode, enCanviarMode, teVideo = true }) {
+  const modes = MODES.filter((m) => teVideo || m.id !== 'audio').map((m) =>
+    !teVideo && m.id === 'subtitols' ? { ...m, etiqueta: 'Llegeix-ho' } : m,
+  )
+
   return (
     <nav className="dock-com-ho-vols" aria-label="Com ho vols consumir">
-      {MODES.map((m) => (
+      {modes.map((m) => (
         <Button
           key={m.id}
           className={`dock-com-ho-vols__opcio ${

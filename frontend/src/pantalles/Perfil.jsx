@@ -7,24 +7,19 @@ import { Button, Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import ProjecteFila from '../components/ProjecteFila/ProjecteFila'
 import SelectorGrup from '../components/SelectorGrup/SelectorGrup'
+import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import { llistarProjectes, obtenirVeus } from '../api'
 import { usePreferencies } from '../hooks/usePreferencies'
 import './Perfil.css'
 
-const VARIANTS = [
-  { id: 'central', nom: 'Central' },
-  { id: 'valencia', nom: 'Valencià' },
-  { id: 'balear', nom: 'Balear' },
-  { id: 'nord-occidental', nom: 'Nord-occidental' },
-]
 const SO = [
   { id: 'amb-so', nom: 'Amb so' },
-  { id: 'sense-so', nom: 'Sense so' },
+  { id: 'sense-so', nom: 'Sense so', color: 'signa' },
 ]
 const ENTRADA = [
-  { id: 'parla', nom: 'Parla' },
-  { id: 'signa', nom: 'Signa' },
-  { id: 'escriu', nom: 'Escriu' },
+  { id: 'parla', nom: 'Parla', color: 'parla' },
+  { id: 'signa', nom: 'Signa', color: 'signa' },
+  { id: 'escriu', nom: 'Escriu', color: 'escriu' },
 ]
 const MIDA = [
   { id: 'normal', nom: 'Normal' },
@@ -131,10 +126,14 @@ function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
       <main className="perfil__main">
         {/* Capçalera */}
         <header className="perfil__cap">
-          <img className="perfil__foto" src="/avatar.svg" alt="" width="88" height="88" />
+          <img className="perfil__foto" src="/avatar.svg" alt="" width="120" height="120" />
           <div className="perfil__nom">
-            <h1 className="perfil__nom-text">Juliana</h1>
-            <p className="perfil__subtitol">Creadora de contingut · Parla i Escriu</p>
+            <h1 className="perfil__nom-text">
+              {pestanya === 'ajustos' ? 'Ajustos de lectura' : 'Juliana'}
+            </h1>
+            {pestanya !== 'ajustos' && (
+              <p className="perfil__subtitol">Creadora de contingut · Parla i Escriu</p>
+            )}
           </div>
         </header>
 
@@ -151,25 +150,20 @@ function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
             ))}
           </TabList>
 
-          <TabPanel id="perfil" className="perfil__contingut">
+          <TabPanel id="perfil" className="perfil__contingut perfil__contingut--perfil">
             <section className="perfil__bloc">
               <h2 className="perfil__bloc-titol">La meva veu i la meva variant</h2>
               <p className="perfil__bloc-desc">
-                És el punt de partida de tots els projectes nous. Ho pots canviar a
+                S'aplica per defecte a tots els projectes nous. Ho pots canviar a
                 cada projecte.
               </p>
-              <SelectorGrup
-                etiqueta="Variant"
-                opcions={VARIANTS}
-                valor={preferencies.variant}
-                enCanviar={canviaVariant}
-              />
-              <SelectorGrup
-                etiqueta="Veu"
-                opcions={opcionsVeu}
-                valor={veuTriada}
-                enCanviar={canviaPreferencia('veu')}
-                nota={opcionsVeu.length ? 'Escolta abans de triar' : 'Carregant les veus…'}
+              <SelectorVeu
+                variant={preferencies.variant}
+                veu={veuTriada}
+                veus={veus}
+                enCanviarVariant={canviaVariant}
+                enCanviarVeu={canviaPreferencia('veu')}
+                mostraNota={false}
               />
             </section>
 
@@ -238,7 +232,7 @@ function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
             </section>
           </TabPanel>
 
-          <TabPanel id="ajustos" className="perfil__contingut">
+          <TabPanel id="ajustos" className="perfil__contingut perfil__contingut--ajustos">
             <section className="perfil__bloc">
               <SelectorGrup
                 etiqueta="Mida del text"
@@ -286,13 +280,22 @@ function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
               <p className="perfil__preview-subtitol">
                 Avui us ensenyo com fem el pa de pagès.
               </p>
-              <div className="perfil__preview-files">
-                <span className="perfil__preview-fitxer">Subtítols</span>
-                <span className="perfil__preview-fitxer">Veu</span>
-                <span className="perfil__preview-fitxer">Lectura fàcil</span>
+              <div className="perfil__preview-mostra" aria-hidden="true">
+                <div className="perfil__preview-fila">
+                  <span>Subtítols</span>
+                  <span className="perfil__preview-barra perfil__preview-barra--subtitols" />
+                </div>
+                <div className="perfil__preview-fila">
+                  <span>Veu · ratlles</span>
+                  <span className="perfil__preview-barra perfil__preview-barra--veu" />
+                </div>
+                <div className="perfil__preview-fila">
+                  <span>Lectura fàcil · punts</span>
+                  <span className="perfil__preview-barra perfil__preview-barra--facil" />
+                </div>
               </div>
               <p className="perfil__nota">
-                Els canvis es desen al teu perfil i es veuen en aquesta vista prèvia.
+                Els canvis s'apliquen a l'instant i es desen al teu perfil.
               </p>
             </section>
           </TabPanel>

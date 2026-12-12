@@ -1,4 +1,4 @@
-/* Pantalla d'onboarding. */
+/* Pantalla d'onboarding (04.1.2 / 04.1.3): tema fosc, centrada i targetes grans. */
 .onboarding {
   min-height: 100vh;
   display: flex;
@@ -10,27 +10,36 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--espai-8);
   width: 100%;
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: var(--espai-8) 56px var(--espai-12);
+  text-align: center;
 }
 
 /* Capçalera de l'onboarding */
+.onboarding__cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
 .onboarding__pas {
   font-family: var(--font-cos);
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--color-text-secundari);
-  margin: 0 0 var(--espai-2);
+  margin: 0;
 }
 
 .onboarding__titol {
   font-family: var(--font-titols);
-  font-size: clamp(40px, 6vw, 56px);
+  font-size: clamp(48px, 6vw, 72px);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--color-text);
   margin: 0;
@@ -38,44 +47,59 @@
 
 /* Peu amb accions */
 .onboarding__peu {
+  width: 100%;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: var(--espai-4);
   flex-wrap: wrap;
-  padding-top: var(--espai-4);
-  border-top: 1px solid var(--color-vora);
+}
+
+.onboarding__peu--pas1 {
+  justify-content: space-between;
+}
+
+.onboarding__ajustos-grup {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.onboarding__ajustos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 10px 16px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 .onboarding__peu-nota {
-  flex: 1;
-  min-width: 240px;
   font-family: var(--font-cos);
   font-size: 15px;
   color: var(--color-text-secundari);
   margin: 0;
+  max-width: 520px;
 }
 
-/* Progrés dels dos passos */
-.onboarding__progres {
-  display: flex;
-  gap: var(--espai-2);
-}
+@media (max-width: 900px) {
+  .onboarding__main {
+    padding: var(--espai-6) 24px var(--espai-12);
+  }
 
-.onboarding__progres-tros {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--color-vora);
-  transition: background 0.2s ease;
-}
-
-.onboarding__progres-tros--fet {
-  background: var(--color-parla);
+  .onboarding__peu--pas1 {
+    justify-content: center;
+  }
 }
 
 @media (max-width: 600px) {
   .onboarding__main {
-    padding: var(--espai-6) 20px var(--espai-8);
+    padding: var(--espai-4) 20px var(--espai-8);
   }
 }

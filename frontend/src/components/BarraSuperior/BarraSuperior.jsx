@@ -95,12 +95,19 @@ function BarraSuperior({
   variant = 'app',
   mode = 'tothom',
   mostraNavegacio = true,
+  mostraProjectes = true,
+  enSalta,
+  enNovaProjecte,
+  enObrirEnllac,
   enCanviarPantalla,
   titolProjecte,
   pas = 0,
   etiquetaContinua = 'Continua a publicar',
   enContinua,
   enProva,
+  enEdita,
+  enComparteix,
+  etiquetaComparteix = 'Comparteix',
 }) {
   if (variant === 'landing') {
     return (
@@ -127,14 +134,26 @@ function BarraSuperior({
 
           <span className="barra-superior__espai" aria-hidden="true" />
 
-          <div className="barra-superior__accions">
-            <Button
-              className="barra-superior__boto barra-superior__boto--tinta"
-              onPress={() => enCanviarPantalla?.('projectes')}
-            >
-              Els meus projectes
-            </Button>
-          </div>
+          {(mostraProjectes || enSalta) && (
+            <div className="barra-superior__accions">
+              {mostraProjectes && (
+                <Button
+                  className="barra-superior__boto barra-superior__boto--tinta"
+                  onPress={() => enCanviarPantalla?.('projectes')}
+                >
+                  Els meus projectes
+                </Button>
+              )}
+              {enSalta && (
+                <Button
+                  className="barra-superior__boto barra-superior__boto--tinta"
+                  onPress={enSalta}
+                >
+                  Salta
+                </Button>
+              )}
+            </div>
+          )}
 
           <Utilitats enCanviarPantalla={enCanviarPantalla} />
         </div>
@@ -156,6 +175,22 @@ function BarraSuperior({
               onPress={enProva}
             >
               Prova-ho com…
+            </Button>
+          )}
+          {enEdita && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--vora"
+              onPress={enEdita}
+            >
+              Edita
+            </Button>
+          )}
+          {enComparteix && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--comparteix"
+              onPress={enComparteix}
+            >
+              {etiquetaComparteix}
             </Button>
           )}
           {enContinua && (
@@ -193,6 +228,27 @@ function BarraSuperior({
         </nav>
 
         <span className="barra-superior__espai" aria-hidden="true" />
+
+        {(enObrirEnllac || enNovaProjecte) && (
+          <div className="barra-superior__accions">
+            {enObrirEnllac && (
+              <Button
+                className="barra-superior__boto barra-superior__boto--blanc"
+                onPress={enObrirEnllac}
+              >
+                Obre amb un enllaç d'edició
+              </Button>
+            )}
+            {enNovaProjecte && (
+              <Button
+                className="barra-superior__boto barra-superior__boto--blanc"
+                onPress={enNovaProjecte}
+              >
+                Nou projecte
+              </Button>
+            )}
+          </div>
+        )}
 
         <Utilitats enCanviarPantalla={enCanviarPantalla} />
       </div>

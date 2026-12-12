@@ -1,24 +1,11 @@
-/* Elecció "Com vols sonar?": variant + veus. */
+/* Elecció «Com vols sonar?» (04.1.3): píldores de variant i targetes de veu. */
 .eleccio-veu {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--espai-8);
   width: 100%;
-  max-width: 760px;
-}
-
-.eleccio-veu__bloc {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espai-3);
-}
-
-.eleccio-veu__etiqueta {
-  font-family: var(--font-cos);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-secundari);
-  margin: 0;
+  max-width: 1000px;
 }
 
 /* Variants */
@@ -26,29 +13,32 @@
   display: flex;
   gap: var(--espai-2);
   flex-wrap: wrap;
+  justify-content: center;
 }
 
 .eleccio-veu__variant {
-  padding: 10px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--color-vora);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background: var(--color-superficie);
   color: var(--color-text);
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-m);
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
 
 .eleccio-veu__variant:hover {
-  background: var(--color-fons);
+  background: var(--color-vora);
 }
 
 .eleccio-veu__variant--triada {
-  background: var(--color-signa);
-  border-color: var(--color-signa);
-  color: var(--color-sobre-signa);
+  background: var(--primitiu-blanc);
+  color: var(--primitiu-tinta);
 }
 
 .eleccio-veu__variant[data-focus-visible] {
@@ -56,90 +46,124 @@
   outline: none;
 }
 
+.eleccio-veu__variant-marca {
+  font-weight: 700;
+}
+
 /* Veus */
 .eleccio-veu__veus {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--espai-4);
+  width: 100%;
 }
 
 .eleccio-veu__veu {
   display: flex;
   flex-direction: column;
-  gap: var(--espai-2);
-  padding: var(--espai-4);
-  border: 2px solid var(--color-vora);
-  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  gap: var(--espai-4);
+  padding: var(--espai-6);
+  border-radius: 32px;
   background: var(--color-superficie);
-}
-
-.eleccio-veu__veu--triada {
-  border-color: var(--color-signa);
-  background: var(--color-fons);
-}
-
-.eleccio-veu__veu-tria {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espai-2);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
   color: var(--color-text);
 }
 
-.eleccio-veu__veu-tria[data-focus-visible] {
+.eleccio-veu__veu--triada {
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.eleccio-veu__veu-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espai-3);
+}
+
+.eleccio-veu__escolta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 16px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.eleccio-veu__escolta[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.eleccio-veu__escolta[data-focus-visible] {
   box-shadow: var(--anell-focus);
   outline: none;
-  border-radius: 6px;
+}
+
+.eleccio-veu__marca {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  opacity: 0.9;
+}
+
+/* Tota la part de sota la targeta tria la veu. */
+.eleccio-veu__tria {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espai-2);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.eleccio-veu__tria[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+  border-radius: 8px;
+}
+
+.eleccio-veu__ona {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+}
+
+.eleccio-veu__ona svg {
+  width: 100%;
+  height: 60px;
+  display: block;
 }
 
 .eleccio-veu__veu-nom {
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
-}
-
-.eleccio-veu__veu-marca {
-  color: var(--color-signa);
+  font-size: clamp(32px, 4vw, 44px);
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: inherit;
 }
 
-.eleccio-veu__veu-escolta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--espai-2);
-  align-self: flex-start;
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--color-vora);
-  background: var(--color-fons);
-  color: var(--color-text);
+.eleccio-veu__desc {
   font-family: var(--font-cos);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
+  font-size: var(--tipus-cos-m);
+  line-height: 1.45;
+  color: inherit;
+  opacity: 0.9;
 }
 
-.eleccio-veu__veu-escolta:hover {
-  background: var(--color-superficie);
-}
-
-.eleccio-veu__veu-escolta[data-focus-visible] {
-  box-shadow: var(--anell-focus);
-  outline: none;
-}
-
-.eleccio-veu__nota {
-  font-family: var(--font-cos);
-  font-size: 15px;
-  color: var(--color-text-secundari);
-  margin: 0;
-}
-
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .eleccio-veu__veus {
     grid-template-columns: 1fr;
   }

@@ -39,7 +39,10 @@ function Projectes({ enCanviarPantalla, enSeleccionarProjecte, enNovaProjecte })
 
   return (
     <div className="projectes" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={enCanviarPantalla} />
+      <BarraSuperior
+        enCanviarPantalla={enCanviarPantalla}
+        enNovaProjecte={enNovaProjecte}
+      />
 
       <main>
         <LlistaProjectes

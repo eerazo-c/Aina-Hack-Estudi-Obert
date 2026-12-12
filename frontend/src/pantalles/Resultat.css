@@ -1,4 +1,4 @@
-/* Resultat de la publicació (04.6.3): capçalera, QR i descàrregues. */
+/* Resultat (04.6.3): dues columnes, informe, Pàgina Oberta i descàrregues. */
 .resultat {
   min-height: 100vh;
   display: flex;
@@ -8,31 +8,66 @@
 
 .resultat__main {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 48px;
   width: 100%;
-  max-width: 1000px;
+  max-width: 1328px;
   margin: 0 auto;
-  padding: var(--espai-8) 0 var(--espai-16);
+  padding: var(--espai-6) 0 var(--espai-16);
+  align-items: start;
+}
+
+.resultat__esquerra,
+.resultat__dreta {
   display: flex;
   flex-direction: column;
-  gap: var(--espai-8);
+  gap: var(--espai-4);
 }
 
-.resultat__etiqueta {
-  font-family: var(--font-cos);
-  font-size: var(--tipus-etiqueta);
-  font-weight: 600;
-  color: var(--color-text-secundari);
-  margin: 0 0 var(--espai-2);
+/* Peces de la marca */
+.resultat__formes {
+  display: flex;
+  gap: var(--espai-2);
+  margin-bottom: var(--espai-2);
 }
 
+.resultat__forma {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
+.resultat__forma--coral {
+  background: var(--color-parla);
+  border-radius: 0 0 100% 0;
+}
+
+.resultat__forma--menta {
+  background: var(--color-escriu);
+  border-radius: 100% 0 0 0;
+}
+
+.resultat__forma--tinta {
+  background: var(--primitiu-tinta);
+  border-radius: 100% 100% 0 0;
+}
+
+.resultat__forma--blava {
+  background: var(--color-signa);
+  border-radius: 0 100% 0 0;
+}
+
+/* Capçalera esquerra */
 .resultat__titol {
   font-family: var(--font-titols);
-  font-size: clamp(48px, 7vw, 72px);
+  font-size: clamp(48px, 5vw, 72px);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--color-text);
-  margin: 0 0 var(--espai-3);
+  margin: 0;
+  max-width: 560px;
 }
 
 .resultat__desc {
@@ -40,30 +75,23 @@
   font-size: var(--tipus-cos-l);
   line-height: 1.5;
   color: var(--color-text);
-  opacity: 0.85;
   margin: 0;
-  max-width: 720px;
+  max-width: 560px;
 }
 
-.resultat__graella {
-  display: grid;
-  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-  gap: var(--espai-4);
-  align-items: start;
+.resultat__esquerra .informe {
+  border-radius: var(--radi-m);
 }
 
+/* Targeta de la Pàgina Oberta */
 .resultat__targeta {
   display: flex;
   flex-direction: column;
-  gap: var(--espai-3);
+  gap: var(--espai-4);
   padding: var(--espai-6);
   background: var(--color-superficie);
   border: 1px solid var(--color-vora);
-  border-radius: var(--radi-l);
-}
-
-.resultat__targeta--compartir {
-  align-items: flex-start;
+  border-radius: var(--radi-m);
 }
 
 .resultat__targeta-titol {
@@ -74,81 +102,211 @@
   margin: 0;
 }
 
+.resultat__enllac-camp {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 6px 6px 6px 16px;
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+}
+
+.resultat__enllac-camp:focus-within {
+  box-shadow: var(--anell-focus);
+}
+
+.resultat__enllac-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 17px;
+}
+
+.resultat__enllac-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.resultat__copia {
+  padding: 8px 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-fons);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resultat__copia:hover {
+  opacity: 0.9;
+}
+
+.resultat__copia:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.resultat__qr-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+  flex-wrap: wrap;
+}
+
 .resultat__qr {
   display: block;
   border-radius: var(--radi-s);
 }
 
-.resultat__enllac {
-  font-family: var(--font-cos);
-  font-size: var(--tipus-petit);
-  color: var(--color-enllac);
-  word-break: break-all;
-}
-
-.resultat__enllac:focus-visible {
-  outline: none;
-  box-shadow: var(--anell-focus);
-  border-radius: 2px;
-}
-
-.resultat__baixades {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.resultat__qr-text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--espai-2);
+  max-width: 280px;
 }
 
-.resultat__baixa {
+.resultat__qr-captio {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Avís d'enllaç públic */
+.resultat__info-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--espai-3);
-  padding: var(--espai-3) var(--espai-4);
-  border-radius: var(--radi-s);
+  padding: var(--espai-6);
+  border-radius: var(--radi-m);
+  background: color-mix(in srgb, var(--color-parla) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-parla) 30%, transparent);
+}
+
+.resultat__info-titol {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--color-parla);
+}
+
+.resultat__info-card p {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.resultat__accions-fila {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+}
+
+.resultat__secundari {
+  padding: 10px 18px;
   border: 1px solid var(--color-vora);
+  border-radius: 14px 0 14px 14px;
   background: var(--color-fons);
   color: var(--color-text);
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  cursor: pointer;
 }
 
-.resultat__baixa::after {
-  content: '↓';
-  font-size: 18px;
+.resultat__secundari:hover {
+  background: var(--color-superficie);
+}
+
+.resultat__secundari:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Descàrregues */
+.resultat__seccio-titol {
+  margin: 0 0 var(--espai-3);
+  font-family: var(--font-titols);
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.resultat__baixades {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--espai-3);
+}
+
+.resultat__baixa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 12px 18px;
+  border: 1px solid var(--color-vora);
+  border-radius: 16px 0 16px 16px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .resultat__baixa:hover {
   background: var(--color-superficie);
-  border-color: var(--color-text-secundari);
 }
 
 .resultat__baixa:focus-visible {
-  outline: none;
   box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.resultat__baixa--principal {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-fons);
+}
+
+.resultat__baixa--principal:hover {
+  background: var(--color-text);
+  opacity: 0.9;
+}
+
+.resultat__baixa--petita {
+  padding: 8px 14px;
+  font-size: 14px;
 }
 
 .resultat__nota {
+  margin: 0;
   font-family: var(--font-cos);
-  font-size: var(--tipus-petit);
+  font-size: 15px;
   line-height: 1.5;
   color: var(--color-text-secundari);
-  margin: 0;
 }
 
 .resultat__avis {
-  padding: var(--espai-4);
-  border: 1px solid var(--color-error);
+  margin: 0;
+  padding: var(--espai-3) var(--espai-4);
   border-radius: var(--radi-s);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   color: var(--color-error);
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
-  margin: 0;
+  font-size: 15px;
 }
 
 .resultat__accions {
@@ -157,12 +315,10 @@
   gap: var(--espai-3);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .resultat__main {
-    padding: var(--espai-6) 20px var(--espai-12);
-  }
-
-  .resultat__graella {
     grid-template-columns: 1fr;
+    gap: var(--espai-8);
+    padding: var(--espai-4) 20px var(--espai-12);
   }
 }

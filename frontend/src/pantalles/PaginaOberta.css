@@ -392,6 +392,13 @@
   text-decoration: underline;
 }
 
+/* A mòbil, com al Figma: només el logo i «Mida i contrast». */
+@media (max-width: 640px) {
+  .pagina-oberta__enllac {
+    display: none;
+  }
+}
+
 .pagina-oberta__enllac:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;

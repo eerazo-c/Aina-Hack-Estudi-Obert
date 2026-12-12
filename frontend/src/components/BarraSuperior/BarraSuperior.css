@@ -37,7 +37,7 @@
   align-items: center;
   gap: var(--espai-4);
   width: 100%;
-  max-width: 1000px;
+  max-width: 1328px;
   padding: 16px 24px;
   background: var(--primitiu-tinta);
   color: var(--primitiu-boira);
@@ -153,6 +153,17 @@
 }
 
 .barra-superior__boto--mode:hover {
+  opacity: 0.92;
+}
+
+/* Comparteix: sempre el coral de la marca, com al Figma. */
+.barra-superior__boto--comparteix {
+  border: none;
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.barra-superior__boto--comparteix:hover {
   opacity: 0.92;
 }
 

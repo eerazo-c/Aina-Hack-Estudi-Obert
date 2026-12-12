@@ -27,7 +27,14 @@ const VEUS_EXEMPLE = [
  * @param {Function} props.enCanviarVariant — Callback de canvi de variant
  * @param {Function} props.enCanviarVeu — Callback de canvi de veu
  */
-function SelectorVeu({ variant, veu, veus, enCanviarVariant, enCanviarVeu }) {
+function SelectorVeu({
+  variant,
+  veu,
+  veus,
+  enCanviarVariant,
+  enCanviarVeu,
+  mostraNota = true,
+}) {
   const disponibles = veus?.length ? veus : VEUS_EXEMPLE
   // Només s'ofereixen les veus de la variant triada (les d'exemple valen per a totes).
   const delVariant = disponibles.filter((v) => !v.variant || v.variant === variant)
@@ -66,10 +73,12 @@ function SelectorVeu({ variant, veu, veus, enCanviarVariant, enCanviarVeu }) {
         <span className="selector-veu__ajuda">Escolta abans de triar</span>
       </div>
 
-      <p className="selector-veu__nota">
-        Septentrional i alguerès encara no tenen veu. Els subtítols sí que es poden
-        escriure en qualsevol variant.
-      </p>
+      {mostraNota && (
+        <p className="selector-veu__nota">
+          Septentrional i alguerès encara no tenen veu. Els subtítols sí que es poden
+          escriure en qualsevol variant.
+        </p>
+      )}
     </div>
   )
 }

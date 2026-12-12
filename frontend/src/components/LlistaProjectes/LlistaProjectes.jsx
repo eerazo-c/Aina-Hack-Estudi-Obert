@@ -1,19 +1,86 @@
-/* Llista de projectes existents: títol, botó «Nova projecte» i una fila per
-   projecte, amb l'estat buit (04.2.3) quan no n'hi ha cap. */
+/* Taula dels projectes de l'API (04.2.2), amb l'estat buit centrat (04.2.3).
+   «Esborra» encara no es mostra: el backend no té ruta per esborrar projectes. */
 
-import ProjecteFila from '../ProjecteFila/ProjecteFila'
-import BotoNova from '../BotoNova/BotoNova'
+import { Button } from 'react-aria-components'
+import SimbolMarca from '../SimbolMarca/SimbolMarca'
 import ProjecteBuit from '../ProjecteBuit/ProjecteBuit'
 import './LlistaProjectes.css'
 
+const MODE_LABELS = { parla: 'Parla', signa: 'Signa', escriu: 'Escriu' }
+
+const ESTATS = {
+  publicat: { etiqueta: '✓ Publicat', classe: 'publicat' },
+  correcte: { etiqueta: '✓ Correcte', classe: 'publicat' },
+  error: { etiqueta: '! 1 dubte per revisar', classe: 'revisar' },
+  revisar: { etiqueta: '↺ Revisar', classe: 'revisar' },
+}
+
+/* Dies des de la data de creació, en català. */
+function diesEnrere(valor) {
+  const data = new Date(valor)
+  if (Number.isNaN(data.getTime())) return null
+  const dies = Math.floor((Date.now() - data.getTime()) / 86400000)
+  if (dies <= 0) return 'Avui'
+  if (dies === 1) return 'Ahir'
+  return `Fa ${dies} dies`
+}
+
 /**
- * Llista de projectes existents + botó per crear-ne un de nou.
+ * Fila de la taula: miniatura i títol, manera, darrer canvi, estat i «Obre».
+ * @param {Object} props
+ * @param {Object} props.projecte — Projecte de l'API
+ * @param {Function} [props.enSeleccionar]
+ */
+function FilaProjecte({ projecte, enSeleccionar }) {
+  const estat = ESTATS[projecte.estat] || { etiqueta: 'Esborrany', classe: 'esborrany' }
+  const canvi = diesEnrere(projecte.creat_el)
+
+  return (
+    <div className="llista-projectes__fila" role="row">
+      <div className="llista-projectes__cel llista-projectes__cel--projecte" role="cell">
+        <span
+          className={`llista-projectes__miniatura llista-projectes__miniatura--${projecte.mode}`}
+          aria-hidden="true"
+        >
+          <SimbolMarca />
+        </span>
+        <span className="llista-projectes__titol-fila">{projecte.titol}</span>
+      </div>
+
+      <span className="llista-projectes__cel llista-projectes__cel--manera" role="cell">
+        {MODE_LABELS[projecte.mode] || projecte.mode}
+      </span>
+
+      <span className="llista-projectes__cel llista-projectes__cel--data" role="cell">
+        {canvi}
+      </span>
+
+      <span className="llista-projectes__cel llista-projectes__cel--estat" role="cell">
+        <span className={`llista-projectes__estat llista-projectes__estat--${estat.classe}`}>
+          {estat.etiqueta}
+        </span>
+      </span>
+
+      <span className="llista-projectes__cel llista-projectes__cel--accions" role="cell">
+        <Button
+          className="llista-projectes__obre"
+          onPress={() => enSeleccionar?.(projecte)}
+          aria-label={`Obre el projecte ${projecte.titol}`}
+        >
+          Obre
+        </Button>
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Llista de projectes existents.
  * @param {Object} props
  * @param {Array} [props.projectes] — Projectes de l'API
  * @param {boolean} [props.carregant] — Mentre s'espera la resposta
  * @param {string} [props.error] — Missatge en català si la càrrega falla
  * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte
- * @param {Function} [props.enNova] — Callback del botó «Nova projecte»
  * @param {Function} [props.enComenca] — Acció de l'estat buit «Comença el primer»
  */
 function LlistaProjectes({
@@ -21,22 +88,27 @@ function LlistaProjectes({
   carregant = false,
   error,
   enSeleccionar,
-  enNova,
   enComenca,
 }) {
   const buit = !carregant && !error && projectes.length === 0
 
+  if (buit) {
+    return (
+      <section className="llista-projectes llista-projectes--buit" aria-label="Projectes">
+        <ProjecteBuit enComenca={enComenca} />
+      </section>
+    )
+  }
+
   return (
-    <section className="llista-projectes" aria-label="Llista de projectes">
-      <div className="llista-projectes__cap">
-        <div>
-          <h1 className="llista-projectes__titol">Projectes</h1>
-          <p className="llista-projectes__desc">
-            Torna a un projecte o comença'n un de nou. Els canvis es desen sols.
-          </p>
-        </div>
-        <BotoNova enPremer={enNova} />
-      </div>
+    <section className="llista-projectes" aria-label="Projectes">
+      <header className="llista-projectes__cap">
+        <h1 className="llista-projectes__titol">Els teus projectes</h1>
+        <p className="llista-projectes__desc">
+          Es desen en aquest navegador, sense comptes. Per obrir-los d'un altre
+          lloc, fes servir l'enllaç d'edició.
+        </p>
+      </header>
 
       {carregant && (
         <p className="llista-projectes__nota" role="status">
@@ -50,12 +122,42 @@ function LlistaProjectes({
         </p>
       )}
 
-      {buit && <ProjecteBuit enComenca={enComenca ?? enNova} />}
-
       {!carregant && !error && projectes.length > 0 && (
-        <div className="llista-projectes__items">
+        <div className="llista-projectes__taula" role="table" aria-label="Els teus projectes">
+          <div className="llista-projectes__capçalera" role="row">
+            <span
+              className="llista-projectes__cel llista-projectes__cel--projecte"
+              role="columnheader"
+            >
+              Projecte
+            </span>
+            <span
+              className="llista-projectes__cel llista-projectes__cel--manera"
+              role="columnheader"
+            >
+              Manera
+            </span>
+            <span
+              className="llista-projectes__cel llista-projectes__cel--data"
+              role="columnheader"
+            >
+              Darrer canvi
+            </span>
+            <span
+              className="llista-projectes__cel llista-projectes__cel--estat"
+              role="columnheader"
+            >
+              Estat
+            </span>
+            <span
+              className="llista-projectes__cel llista-projectes__cel--accions"
+              role="columnheader"
+              aria-label="Accions"
+            />
+          </div>
+
           {projectes.map((projecte) => (
-            <ProjecteFila
+            <FilaProjecte
               key={projecte.id}
               projecte={projecte}
               enSeleccionar={enSeleccionar}

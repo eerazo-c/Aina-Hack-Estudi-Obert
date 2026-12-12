@@ -1,27 +1,35 @@
-/* Llista de projectes: capçalera, files i estats de càrrega/buit. */
+/* Taula de projectes (04.2.2) i estat buit centrat (04.2.3). */
 .llista-projectes {
   width: 100%;
-  max-width: 1000px;
+  max-width: 1328px;
   margin: 0 auto;
-  padding: var(--espai-6) 0 var(--espai-12);
+  padding: var(--espai-6) 0 var(--espai-16);
 }
 
+.llista-projectes--buit {
+  min-height: calc(100vh - 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: var(--espai-16);
+}
+
+/* Capçalera */
 .llista-projectes__cap {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--espai-4);
-  margin-bottom: var(--espai-6);
+  flex-direction: column;
+  gap: var(--espai-2);
+  margin-bottom: var(--espai-8);
 }
 
 .llista-projectes__titol {
   font-family: var(--font-titols);
-  font-size: clamp(40px, 5vw, 56px);
+  font-size: clamp(48px, 6vw, 72px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--color-text);
-  margin: 0 0 var(--espai-2);
+  margin: 0;
 }
 
 .llista-projectes__desc {
@@ -30,12 +38,140 @@
   line-height: 1.5;
   color: var(--color-text-secundari);
   margin: 0;
-  max-width: 560px;
+  max-width: 900px;
 }
 
-.llista-projectes__items {
+/* Taula */
+.llista-projectes__taula {
   display: flex;
   flex-direction: column;
+}
+
+.llista-projectes__capçalera,
+.llista-projectes__fila {
+  display: grid;
+  grid-template-columns: minmax(280px, 2.4fr) 0.8fr 0.9fr 1.2fr auto;
+  align-items: center;
+  gap: var(--espai-4);
+}
+
+.llista-projectes__capçalera {
+  padding: 0 0 var(--espai-3);
+  border-bottom: 1px solid var(--color-vora);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+}
+
+.llista-projectes__fila {
+  padding: var(--espai-4) 0;
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.llista-projectes__cel {
+  min-width: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text);
+}
+
+.llista-projectes__cel--projecte {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+}
+
+.llista-projectes__cel--manera,
+.llista-projectes__cel--data {
+  color: var(--color-text-secundari);
+}
+
+/* Miniatura: el símbol de la marca amb el color del mode. */
+.llista-projectes__miniatura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.llista-projectes__miniatura svg {
+  width: 28px;
+  height: 28px;
+}
+
+.llista-projectes__miniatura--parla {
+  background: color-mix(in srgb, var(--color-parla) 18%, transparent);
+  color: var(--color-parla);
+}
+
+.llista-projectes__miniatura--signa {
+  background: color-mix(in srgb, var(--color-signa) 18%, transparent);
+  color: var(--color-signa);
+}
+
+.llista-projectes__miniatura--escriu {
+  background: color-mix(in srgb, var(--color-escriu) 22%, transparent);
+  color: var(--color-text);
+}
+
+.llista-projectes__titol-fila {
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Estat */
+.llista-projectes__estat {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.llista-projectes__estat--publicat {
+  border-color: var(--color-text);
+}
+
+.llista-projectes__estat--revisar {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.llista-projectes__estat--esborrany {
+  color: var(--color-text-secundari);
+}
+
+/* Acció Obre */
+.llista-projectes__obre {
+  padding: 10px 26px;
+  border: 1px solid var(--color-text);
+  border-radius: 18px 0 18px 18px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.llista-projectes__obre:hover {
+  background: var(--color-superficie);
+}
+
+.llista-projectes__obre[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
 }
 
 /* Estats de càrrega i error */
@@ -51,14 +187,38 @@
   color: var(--color-error);
 }
 
-/* Responsiu: a mòbil, el títol i el botó es posen en columna */
-@media (max-width: 768px) {
-  .llista-projectes__cap {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
+/* Responsiu: a mòbil, la fila es queda amb projecte, estat i acció */
+@media (max-width: 1000px) {
   .llista-projectes {
     padding: var(--espai-4) 20px var(--espai-8);
+  }
+
+  .llista-projectes__capçalera {
+    display: none;
+  }
+
+  .llista-projectes__fila {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'projecte accions'
+      'estat estat';
+    row-gap: var(--espai-2);
+  }
+
+  .llista-projectes__cel--projecte {
+    grid-area: projecte;
+  }
+
+  .llista-projectes__cel--manera,
+  .llista-projectes__cel--data {
+    display: none;
+  }
+
+  .llista-projectes__cel--estat {
+    grid-area: estat;
+  }
+
+  .llista-projectes__cel--accions {
+    grid-area: accions;
   }
 }

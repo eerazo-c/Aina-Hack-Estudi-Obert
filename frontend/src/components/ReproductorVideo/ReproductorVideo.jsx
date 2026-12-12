@@ -2,7 +2,7 @@
    Vídeo amb subtítol incrustat + controls (pausa, volum, velocitat).
    Pensat per a mòbil: és la vista pública que veu qui mira el contingut. */
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from 'react-aria-components'
 import './ReproductorVideo.css'
 
@@ -37,11 +37,38 @@ function ReproductorVideo({
   urlVideo,
   urlSubtitols,
 }) {
-  const [reproduint, setReproduint] = useState(true)
+  const [reproduint, setReproduint] = useState(false)
   const [volum, setVolum] = useState(70)
   const [velocitat, setVelocitat] = useState('1')
+  const videoRef = useRef(null)
 
   const velocitats = ['0,75', '1', '1,25']
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.volume = volum / 100
+  }, [volum])
+
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.playbackRate = Number(velocitat.replace(',', '.'))
+  }, [velocitat])
+
+  const gestionaPausa = async () => {
+    const video = videoRef.current
+    if (!video) {
+      setReproduint((valor) => !valor)
+      return
+    }
+    if (video.paused) {
+      try {
+        await video.play()
+      } catch {
+        // El navegador pot bloquejar la reproducció sense interacció: es queda en pausa.
+        setReproduint(false)
+      }
+    } else {
+      video.pause()
+    }
+  }
 
   return (
     <div className="reproductor">
@@ -49,11 +76,15 @@ function ReproductorVideo({
       <div className="reproductor__video" role="region" aria-label="Vídeo del projecte">
         {urlVideo ? (
           <video
+            ref={videoRef}
             className="reproductor__real"
-            controls
             preload="metadata"
+            playsInline
             crossOrigin="anonymous"
             src={urlVideo}
+            onPlay={() => setReproduint(true)}
+            onPause={() => setReproduint(false)}
+            onEnded={() => setReproduint(false)}
           >
             {urlSubtitols ? (
               <track kind="subtitles" src={urlSubtitols} srcLang="ca" label="Català" default />
@@ -75,7 +106,7 @@ function ReproductorVideo({
         <div className="reproductor__fila">
           <Button
             className="reproductor__pausa"
-            onPress={() => setReproduint((v) => !v)}
+            onPress={gestionaPausa}
             aria-label={reproduint ? 'Pausa' : 'Reprodueix'}
           >
             {reproduint ? <IconaPausa /> : <IconaReprodueix />}
