@@ -32,7 +32,7 @@ def genera_veu(segments, carpeta, variant: str | None = None, veu: str | None = 
     if not text:
         raise ValueError("No hi ha text als segments per generar la veu.")
 
-    audio = matxa.sintetitza(text, _veu_per_variant(variant, veu))
+    audio = matxa.sintetitza(text, _veu_per_variant(variant, veu), variant)
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
     ruta = carpeta / NOM_FITXER

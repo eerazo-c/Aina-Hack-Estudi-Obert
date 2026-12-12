@@ -111,7 +111,7 @@ def test_publica_genera_la_veu_quan_matxa_esta_configurat(entorn, tmp_path, monk
     monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/v1/audio/speech")
     crides = []
 
-    def sintetitza_fals(text, veu=None):
+    def sintetitza_fals(text, veu=None, variant=None):
         crides.append((text, veu))
         return b"ID3-audio-de-prova"
 
@@ -149,6 +149,43 @@ def test_sense_matxa_la_veu_queda_pendent(entorn, tmp_path, monkeypatch):
     assert "audio" not in generades and pendents == ["audio"]
     assert not (dades.directori_publicat("p3") / "veu.mp3").exists()
     bd.close()
+
+
+def test_el_client_de_veu_te_dues_formes_de_peticio(monkeypatch):
+    from app.clients import matxa
+
+    monkeypatch.setenv("MATXA_URL", "https://exemple/tts")
+    monkeypatch.setenv("MATXA_VEU", "central")
+    monkeypatch.setenv("MATXA_MODEL", "matxa")
+    monkeypatch.delenv("MATXA_FORMAT", raising=False)
+
+    assert matxa.esta_configurat()
+    assert matxa._construeix_peticio("Hola", None, "balear") == {
+        "input": "Hola",
+        "voice": "central",
+        "response_format": "mp3",
+        "model": "matxa",
+    }
+
+    monkeypatch.setenv("MATXA_FORMAT", "simple")
+    assert matxa._construeix_peticio("Hola", "v1", "balear") == {
+        "text": "Hola",
+        "variant": "balear",
+        "voice": "v1",
+    }
+
+
+def test_el_client_usa_l_endpoint_multiaccent_per_a_les_variants(monkeypatch):
+    from app.clients import matxa
+
+    monkeypatch.setenv("MATXA_URL", "https://central/tts")
+    monkeypatch.setenv("MATXA_URL_MULTIACCENT", "http://localhost:9000/tts")
+
+    assert matxa._url("balear") == "http://localhost:9000/tts"
+    assert matxa._url("central") == "https://central/tts"
+
+    monkeypatch.delenv("MATXA_URL_MULTIACCENT")
+    assert matxa._url("balear") == "https://central/tts"
 
 
 def _crea_projecte_amb_segments(client, sessio) -> str:
@@ -247,7 +284,7 @@ def test_api_serveix_la_veu_publicada(entorn, tmp_path, monkeypatch):
     client, sessio = entorn
     monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
     monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/v1/audio/speech")
-    monkeypatch.setattr("app.clients.matxa.sintetitza", lambda text, veu=None: b"ID3")
+    monkeypatch.setattr("app.clients.matxa.sintetitza", lambda text, veu=None, variant=None: b"ID3")
     projecte_id = _crea_projecte_amb_segments(client, sessio)
 
     bd = sessio()

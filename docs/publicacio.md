@@ -25,7 +25,7 @@ L'estat del projecte passa a **`publicant`** i, en acabar, a **`publicat`** (ho 
 | `vtt` | ✅ | `subtitols.vtt` (el que reprodueix el navegador; text escapat) |
 | `pagina_oberta` | ✅ sempre | `index.html` + `qr.svg` |
 | `video` | ⏳ pendent | El vídeo original **sí** que es copia com a `video.mp4` perquè la pàgina el reprodueixi amb `<track>`; el que falta és cremar els subtítols a dins (necessita ffmpeg) |
-| `audio` | ⏳ pendent | Veu amb Matxa (F07): no hi ha `clients/matxa_local.py` ni connexió a Aina |
+| `audio` | ✅ si Matxa está configurado | `veu.mp3` (la voz de la variante elegida) |
 | `lectura_facil` | ⏳ pendent | Text fàcil amb Aina (F09) |
 
 Les que estan pendents **no fan fallar la publicació**: es queden fora de `sortides` i el
