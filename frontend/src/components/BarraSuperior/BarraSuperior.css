@@ -45,6 +45,22 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
 }
 
+.barra-superior__logo {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.barra-superior__logo[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
 .barra-superior--projecte .barra-superior__illa {
   max-width: 1200px;
 }

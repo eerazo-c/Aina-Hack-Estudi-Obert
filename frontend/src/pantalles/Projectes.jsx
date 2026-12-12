@@ -19,6 +19,8 @@ function Projectes({ enCanviarPantalla, enSeleccionarProjecte, enNovaProjecte })
   const [projectes, setProjectes] = useState([])
   const [carregant, setCarregant] = useState(true)
   const [error, setError] = useState(null)
+  // Els errors de processament s'amaguen per defecte perquè no enterboleixin la llista.
+  const [mostraErrors, setMostraErrors] = useState(false)
 
   useEffect(() => {
     let vigent = true
@@ -37,6 +39,11 @@ function Projectes({ enCanviarPantalla, enSeleccionarProjecte, enNovaProjecte })
     }
   }, [])
 
+  const quantsErrors = projectes.filter((projecte) => projecte.estat === 'error').length
+  const visibles = mostraErrors
+    ? projectes
+    : projectes.filter((projecte) => projecte.estat !== 'error')
+
   return (
     <div className="projectes" data-tema="clar">
       <BarraSuperior
@@ -46,9 +53,12 @@ function Projectes({ enCanviarPantalla, enSeleccionarProjecte, enNovaProjecte })
 
       <main>
         <LlistaProjectes
-          projectes={projectes}
+          projectes={visibles}
           carregant={carregant}
           error={error}
+          quantsErrors={quantsErrors}
+          mostraErrors={mostraErrors}
+          enCanviarMostraErrors={setMostraErrors}
           enSeleccionar={enSeleccionarProjecte}
           enNova={enNovaProjecte}
           enComenca={enNovaProjecte}

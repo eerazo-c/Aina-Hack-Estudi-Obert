@@ -31,7 +31,10 @@ function Inici({ onCanviaPantalla, enTriarMode, enSeleccionarProjecte }) {
     let vigent = true
     llistarProjectes()
       .then((llista) => {
-        if (vigent) setProjectes(Array.isArray(llista) ? llista.slice(0, MAX_RECENTS) : [])
+        if (!vigent) return
+        const projectes = Array.isArray(llista) ? llista : []
+        // Els recents no barregen errors de processament amb projectes utilitzables.
+        setProjectes(projectes.filter((projecte) => projecte.estat !== 'error').slice(0, MAX_RECENTS))
       })
       .catch(() => {})
     return () => {

@@ -84,6 +84,9 @@ function FilaProjecte({ projecte, enSeleccionar }) {
  * @param {Array} [props.projectes] — Projectes de l'API
  * @param {boolean} [props.carregant] — Mentre s'espera la resposta
  * @param {string} [props.error] — Missatge en català si la càrrega falla
+ * @param {number} [props.quantsErrors] — Projectes amb error amagats
+ * @param {boolean} [props.mostraErrors] — Si es mostren els projectes amb error
+ * @param {Function} [props.enCanviarMostraErrors] — Canviar el filtre d'errors
  * @param {Function} [props.enSeleccionar] — Callback en seleccionar projecte
  * @param {Function} [props.enComenca] — Acció de l'estat buit «Comença el primer»
  */
@@ -91,10 +94,13 @@ function LlistaProjectes({
   projectes = [],
   carregant = false,
   error,
+  quantsErrors = 0,
+  mostraErrors = false,
+  enCanviarMostraErrors,
   enSeleccionar,
   enComenca,
 }) {
-  const buit = !carregant && !error && projectes.length === 0
+  const buit = !carregant && !error && projectes.length === 0 && quantsErrors === 0
 
   if (buit) {
     return (
@@ -112,6 +118,15 @@ function LlistaProjectes({
           Es desen en aquest navegador, sense comptes. Per obrir-los d'un altre
           lloc, fes servir l'enllaç d'edició.
         </p>
+        {quantsErrors > 0 && (
+          <Button
+            className="llista-projectes__filtre"
+            onPress={() => enCanviarMostraErrors?.(!mostraErrors)}
+            aria-pressed={mostraErrors}
+          >
+            {mostraErrors ? '✓ ' : ''}Mostra els projectes amb error ({quantsErrors})
+          </Button>
+        )}
       </header>
 
       {carregant && (
@@ -123,6 +138,13 @@ function LlistaProjectes({
       {error && (
         <p className="llista-projectes__error" role="alert">
           No hem pogut carregar els projectes. {error}
+        </p>
+      )}
+
+      {!carregant && !error && projectes.length === 0 && quantsErrors > 0 && (
+        <p className="llista-projectes__nota" role="status">
+          Només hi ha projectes amb error, i estan amagats. Marca la casella per
+          veure'ls.
         </p>
       )}
 

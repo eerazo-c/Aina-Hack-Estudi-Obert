@@ -41,6 +41,37 @@
   max-width: 900px;
 }
 
+.llista-projectes__filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  align-self: flex-start;
+  margin-top: var(--espai-2);
+  padding: 8px 14px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  background: var(--color-fons);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  cursor: pointer;
+}
+
+.llista-projectes__filtre:hover {
+  background: var(--color-superficie);
+}
+
+.llista-projectes__filtre[aria-pressed='true'] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-fons);
+}
+
+.llista-projectes__filtre[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
 /* Taula */
 .llista-projectes__taula {
   display: flex;

@@ -31,6 +31,19 @@ function Avatar() {
   )
 }
 
+/* El logo torna a l'inici des de qualsevol pantalla de projecte. */
+function LogoBoto({ mode, enCanviarPantalla }) {
+  return (
+    <Button
+      className="barra-superior__logo"
+      aria-label="Torna a l'inici"
+      onPress={() => enCanviarPantalla?.('inici')}
+    >
+      <Logo mode={mode} />
+    </Button>
+  )
+}
+
 /* Desplaça suaument fins a un element per id */
 function desplaçaA(id) {
   const el = document.getElementById(id)
@@ -129,7 +142,7 @@ function BarraSuperior({
     return (
       <header className="barra-superior barra-superior--landing" role="banner">
         <div className="barra-superior__illa">
-          <Logo mode={mode} />
+          <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
 
           {mostraNavegacio && (
             <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
@@ -181,7 +194,7 @@ function BarraSuperior({
     return (
       <header className={`barra-superior barra-superior--${mode} barra-superior--projecte`} role="banner">
         <div className="barra-superior__illa">
-          <Logo mode={mode} />
+          <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
           {titolProjecte && <span className="barra-superior__titol">{titolProjecte}</span>}
           <Passos actual={pas} />
           <span className="barra-superior__espai" aria-hidden="true" />
@@ -226,7 +239,7 @@ function BarraSuperior({
   return (
     <header className={`barra-superior barra-superior--${mode}`} role="banner">
       <div className="barra-superior__illa">
-        <Logo mode={mode} />
+        <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
 
         <nav className="barra-superior__nav" aria-label="Navegació principal">
           <Button
