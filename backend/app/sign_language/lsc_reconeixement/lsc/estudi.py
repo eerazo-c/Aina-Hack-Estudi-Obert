@@ -36,7 +36,7 @@ from .classificador import preparar
 from .emmagatzematge import es_dubtosa, llegir_metadades, llegir_punts
 from .preses import motiu_descart, qualitat, retallar_repos
 from .referencia import referencia
-from .segmentacio import mans_aixecades
+from .segmentacio import mans_aixecades, velocitat_canells
 
 TEMPS_TRANSICIO_S = 1.5
 TEMPS_MISSATGE_S = 3.0
@@ -80,8 +80,12 @@ class Mode(Enum):
 class Estudi:
 
     def __init__(self, magatzem, album, persona, glosses, repeticions=config.REPETICIONS_PER_SIGNE,
-                 fps=config.FPS_CAMERA):
-        """persona: identificador (p. ex. «jon»). glosses: la llista de signes a gravar."""
+                 fps=config.FPS_CAMERA, parada_en_quiet=config.PARADA_EN_QUIET):
+        """persona: identificador (p. ex. «jon»). glosses: la llista de signes a gravar.
+
+        parada_en_quiet: si les mans es queden quietes amb el signe fet, la presa s'atura
+        sola. L'eina de gravació ho activa; els tests i el vídeo, no.
+        """
         self.magatzem = magatzem
         self.album = album
         self.persona = persona
@@ -95,6 +99,9 @@ class Estudi:
         self.gravacio = []            # Fotograma(s) de la presa que s'està gravant
         self.ha_signat = False        # en aquesta presa, les mans ja s'han aixecat?
         self.repos_des_de = None      # des de quan les mans són en repòs (parada automàtica)
+        self.parada_en_quiet = parada_en_quiet  # aturar també quan les mans es queden quietes
+        self.quiet_des_de = None      # des de quan les mans estan quietes amb el signe fet
+        self.anterior = None          # fila del fotograma anterior, per mesurar la velocitat
         self.motiu = ""               # per què s'ha descartat l'última
         self.missatge = ("", 0.0)     # (text, fins quan)
         self.transicio_fins = None    # mentre surt «Fet! Següent: X»
@@ -201,20 +208,42 @@ class Estudi:
     def _comencar_a_gravar(self, ara):
         self._canviar(Estat.GRAVANT, ara)
         self.gravacio, self.ha_signat, self.repos_des_de = [], False, None
+        self.quiet_des_de, self.anterior = None, None
 
     def _gravar(self, fotograma, ara):
         self.gravacio.append(fotograma)
         if ara - self.des_de > config.DURADA_MAXIMA_PRESA_S:
             self._acabar(ara, tallada=True)  # massa llarga: es talla aquí i es desa com a dubtosa
             return
-        # Parada automàtica: ja s'ha signat i les mans fa TEMPS_REPOS_PARADA_S que són en repòs
-        if mans_aixecades(fotograma.fila, fotograma.hi_ha_mans):
+
+        fila = fotograma.fila
+        velocitat = (velocitat_canells(self.anterior, fila, self.fps)
+                     if fotograma.hi_ha_mans else None)
+        self.anterior = fila if fotograma.hi_ha_mans else None
+
+        if mans_aixecades(fila, fotograma.hi_ha_mans):
             self.ha_signat, self.repos_des_de = True, None
-        elif self.repos_des_de is None:
-            self.repos_des_de = ara
-        if (self.parada_automatica and self.ha_signat and self.repos_des_de is not None
-                and ara - self.repos_des_de >= config.TEMPS_REPOS_PARADA_S):
-            self._acabar(ara)
+            # Signes continus (HOLA, MERCAT): amb les mans amunt però quietes, el signe s'ha acabat.
+            quiet = (self.parada_en_quiet and velocitat is not None
+                     and velocitat < config.VELOCITAT_MINIMA)
+            if not quiet:
+                self.quiet_des_de = None
+            elif self.quiet_des_de is None:
+                self.quiet_des_de = ara
+        else:
+            self.quiet_des_de = None
+            if self.repos_des_de is None:
+                self.repos_des_de = ara
+
+        # Parada automàtica: o les mans baixen (repòs) o es queden quietes amb el signe fet
+        if self.parada_automatica and self.ha_signat:
+            if (self.repos_des_de is not None
+                    and ara - self.repos_des_de >= config.TEMPS_REPOS_PARADA_S):
+                self._acabar(ara)
+                return
+            if (self.quiet_des_de is not None
+                    and ara - self.quiet_des_de >= config.TEMPS_QUIET_FINAL_S):
+                self._acabar(ara)
 
     # --- Comença / Para ---
 

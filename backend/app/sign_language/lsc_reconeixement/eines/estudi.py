@@ -260,7 +260,8 @@ def main():
     magatzem = Magatzem(arguments.carpeta)
     persona = magatzem.afegir_persona(arguments.persona, "esquerra" if arguments.esquerrana else "dreta")
     glosses = llegir_glosses(arguments.signes) if arguments.signes else magatzem.signes()
-    estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses, arguments.repeticions)
+    estudi = Estudi(magatzem, Album.des_de_magatzem(magatzem), persona.id, glosses,
+                    arguments.repeticions, parada_en_quiet=True)
     print(f"{persona.nom}: {len(glosses)} signes. Les preses es desen a {magatzem.punts}")
 
     camera = obrir_camera(arguments.video if arguments.video else arguments.camera)
