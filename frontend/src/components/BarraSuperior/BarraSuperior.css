@@ -55,14 +55,17 @@
 }
 
 .barra-superior--landing .barra-superior__illa {
-  background: var(--color-fons);
+  background: var(--primitiu-blanc);
   color: var(--primitiu-tinta);
   border-radius: 26px 0 26px 26px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  max-width: 1328px;
 }
 
-[data-tema="fosc"] .barra-superior--landing .barra-superior__illa {
-  background: var(--color-superficie);
+.barra-superior__boto--tinta {
+  border: none;
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
 }
 
 /* Navegació */

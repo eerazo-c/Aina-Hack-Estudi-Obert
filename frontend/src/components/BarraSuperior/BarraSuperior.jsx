@@ -6,7 +6,6 @@
 
 import { Button } from 'react-aria-components'
 import Logo from '../Logo/Logo'
-import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
 import './BarraSuperior.css'
 
 /* Icona d'interrogant (Ajuda) */
@@ -126,18 +125,12 @@ function BarraSuperior({
           <span className="barra-superior__espai" aria-hidden="true" />
 
           <div className="barra-superior__accions">
-            <BotoPrincipal
-              variant="secundari"
-              mida="petit"
-              etiqueta="Els meus projectes"
-              enPremer={() => enCanviarPantalla?.('projectes')}
-            />
-            <BotoPrincipal
-              variant="principal"
-              mida="petit"
-              etiqueta="Obre amb un enllaç d'edició"
-              enPremer={() => enCanviarPantalla?.('projectes')}
-            />
+            <Button
+              className="barra-superior__boto barra-superior__boto--tinta"
+              onPress={() => enCanviarPantalla?.('projectes')}
+            >
+              Els meus projectes
+            </Button>
           </div>
 
           <Utilitats enCanviarPantalla={enCanviarPantalla} />

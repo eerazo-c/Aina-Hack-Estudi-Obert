@@ -58,31 +58,22 @@
   background: var(--color-escriu);
 }
 
-/* Paraules del titular */
+/* Paraules del titular (blanques; el color és a les peces) */
 .missatge__paraula {
-  font-size: 88px;
+  font-size: clamp(72px, 8vw, 112px);
   line-height: 1;
+  color: var(--primitiu-blanc);
 }
 
-.missatge__paraula--parla {
-  color: var(--color-parla);
-}
-.missatge__paraula--signa {
-  color: var(--color-signa);
-}
-.missatge__paraula--escriu {
-  color: var(--color-escriu);
-}
-
-/* "Arriba a tothom." en tinta i més petit */
+/* "Arriba a tothom." en gris clar i una mica més petit */
 .missatge__linia--arriba {
   margin-top: var(--espai-2);
 }
 
 .missatge__arriba {
-  font-size: 56px;
+  font-size: clamp(48px, 5vw, 64px);
   line-height: 1.02;
-  color: var(--color-text);
+  color: var(--primitiu-gris-clar);
 }
 
 /* Text explicatiu */
@@ -102,9 +93,9 @@
   align-items: flex-start;
   gap: var(--espai-3);
   padding: var(--espai-4);
-  border: 1px solid var(--color-vora);
-  border-radius: 16px 0 16px 16px;
-  background: var(--color-fons);
+  border: none;
+  border-radius: 16px;
+  background: var(--primitiu-nit);
   max-width: 546px;
   margin-bottom: var(--espai-6);
 }
@@ -123,7 +114,7 @@
   font-family: var(--font-cos);
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--primitiu-boira);
   margin: 0 0 2px;
 }
 
@@ -132,8 +123,25 @@
   font-size: 15px;
   font-weight: 400;
   line-height: 1.4;
-  color: var(--color-text-secundari);
+  color: var(--primitiu-gris-clar);
   margin: 0;
+}
+
+/* Botons del hero: blanc ple i contorn clar */
+.missatge__accions .boto--principal {
+  background: var(--primitiu-blanc);
+  color: var(--primitiu-tinta);
+}
+
+.missatge__accions .boto--secundari {
+  background: transparent;
+  border-color: var(--primitiu-boira);
+  color: var(--primitiu-boira);
+}
+
+/* Amaguem la fletxa final: el disseny no en porta */
+.missatge__accions .boto__icona:last-child {
+  display: none;
 }
 
 /* Botons */

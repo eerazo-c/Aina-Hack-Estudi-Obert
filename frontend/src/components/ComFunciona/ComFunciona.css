@@ -16,6 +16,8 @@
   display: flex;
   align-items: flex-start;
   gap: var(--espai-3);
+  padding-top: var(--espai-4);
+  border-top: 1px solid var(--color-vora);
 }
 
 /* Número del pas (01/02/03) */
