@@ -60,6 +60,21 @@ def _bloc_lectura_facil(frases) -> str:
     )
 
 
+def _bloc_veu(fitxer: str | None) -> str:
+    """Reproductor de la veu generada (F07), si n'hi ha."""
+    if not fitxer:
+        return ""
+    return (
+        '<section class="bloc" aria-labelledby="titol-veu">'
+        '<h2 id="titol-veu">Escolta-ho</h2>'
+        f'<audio class="veu" controls preload="metadata" src="{escape(fitxer)}">'
+        'El teu navegador no pot reproduir aquest àudio. '
+        f'<a href="{escape(fitxer)}">Baixa\'t l\'àudio</a>.'
+        "</audio>"
+        "</section>"
+    )
+
+
 def _bloc_qr(url: str) -> str:
     """QR i enllaç per compartir la pàgina."""
     return (
@@ -75,6 +90,7 @@ def _bloc_qr(url: str) -> str:
 def genera_pagina_oberta(carpeta: Path, titol: str, segments, url_publica: str, *,
                          variant: str | None = None, veu: str | None = None,
                          video: str | None = None, subtitols: str | None = None,
+                         audio: str | None = None,
                          lectura_facil: list[str] | None = None) -> Path:
     """Escriu index.html i qr.svg a `carpeta` i retorna la ruta de l'HTML."""
     carpeta = Path(carpeta)
@@ -120,6 +136,7 @@ a:focus-visible, video:focus-visible {{ outline: 3px solid var(--color-focus); o
 .meta {{ color: var(--color-text-secundari); margin: 0 0 20px; }}
 .mitjans {{ margin: 0 0 24px; }}
 .video {{ width: 100%; border-radius: var(--radi); background: #000; }}
+.veu {{ width: 100%; }}
 .bloc {{ border-top: 1px solid var(--color-vora); padding-top: 20px; margin-top: 24px; }}
 .facil {{ margin: 0; padding-left: 1.2rem; }}
 .facil li {{ margin-bottom: 6px; }}
@@ -134,6 +151,7 @@ a:focus-visible, video:focus-visible {{ outline: 3px solid var(--color-focus); o
 {f'<p class="meta">{meta}</p>' if meta else ''}
 </header>
 {_bloc_mitjans(video, subtitols)}
+{_bloc_veu(audio)}
 <section class="bloc" aria-labelledby="titol-transcripcio">
 <h2 id="titol-transcripcio">Transcripció</h2>
 <p>{escape(transcripcio)}</p>

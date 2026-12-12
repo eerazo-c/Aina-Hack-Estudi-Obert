@@ -105,6 +105,52 @@ def test_publica_genera_els_fitxers_i_les_sortides(entorn, tmp_path, monkeypatch
     bd.close()
 
 
+def test_publica_genera_la_veu_quan_matxa_esta_configurat(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/v1/audio/speech")
+    crides = []
+
+    def sintetitza_fals(text, veu=None):
+        crides.append((text, veu))
+        return b"ID3-audio-de-prova"
+
+    monkeypatch.setattr("app.clients.matxa.sintetitza", sintetitza_fals)
+
+    bd = sessio()
+    projecte = Projecte(id="p2", titol="Amb veu", mode="parla", estat="llest")
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(bd, projecte, SEGMENTS, ["srt", "audio"],
+                                           variant="balear", veu=None)
+
+    assert "audio" in generades and "audio" not in pendents
+    assert crides == [("Bon dia a tothom. Això és el pa de pagès, fet amb massa mare i molta paciència.", None)]
+    carpeta = dades.directori_publicat("p2")
+    assert (carpeta / "veu.mp3").read_bytes() == b"ID3-audio-de-prova"
+    assert 'src="veu.mp3"' in (carpeta / "index.html").read_text(encoding="utf-8")
+    assert "audio" in {sortida.tipus for sortida in bd.query(Sortida).filter_by(projecte_id="p2")}
+    bd.close()
+
+
+def test_sense_matxa_la_veu_queda_pendent(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    monkeypatch.delenv("MATXA_URL", raising=False)
+
+    bd = sessio()
+    projecte = Projecte(id="p3", titol="Sense veu", mode="parla", estat="llest")
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(bd, projecte, SEGMENTS, ["audio"])
+
+    assert "audio" not in generades and pendents == ["audio"]
+    assert not (dades.directori_publicat("p3") / "veu.mp3").exists()
+    bd.close()
+
+
 def _crea_projecte_amb_segments(client, sessio) -> str:
     """Crea un projecte per l'API i hi desa els segments de prova."""
     resposta = client.post("/api/projectes", json={"mode": "parla", "titol": "Prova publicació"})
@@ -195,3 +241,24 @@ def test_la_pagina_publicada_es_serveix_amb_els_seus_fitxers(entorn, tmp_path, m
     assert qr.headers["content-type"].startswith("image/svg+xml")
 
     assert client.get(f"/p/{projecte_id}/fitxer-estrany").status_code == 404
+
+
+def test_api_serveix_la_veu_publicada(entorn, tmp_path, monkeypatch):
+    client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/v1/audio/speech")
+    monkeypatch.setattr("app.clients.matxa.sintetitza", lambda text, veu=None: b"ID3")
+    projecte_id = _crea_projecte_amb_segments(client, sessio)
+
+    bd = sessio()
+    try:
+        projecte = bd.query(Projecte).filter(Projecte.id == projecte_id).first()
+        publica_projecte(bd, projecte, SEGMENTS, ["audio"], variant="central")
+    finally:
+        bd.close()
+
+    resposta = client.get(f"/p/{projecte_id}/veu.mp3")
+
+    assert resposta.status_code == 200
+    assert resposta.headers["content-type"].startswith("audio/mpeg")
+    assert resposta.content == b"ID3"

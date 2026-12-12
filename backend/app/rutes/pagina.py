@@ -14,6 +14,7 @@ FITXERS_PERMESOS = {
     "subtitols.vtt",
     "subtitols.srt",
     "video.mp4",
+    "veu.mp3",
     "qr.svg",
     "lectura_facil.txt",
 }
@@ -23,6 +24,7 @@ TIPUS_MIME = {
     ".vtt": "text/vtt; charset=utf-8",
     ".srt": "application/x-subrip; charset=utf-8",
     ".mp4": "video/mp4",
+    ".mp3": "audio/mpeg",
     ".svg": "image/svg+xml",
     ".txt": "text/plain; charset=utf-8",
 }

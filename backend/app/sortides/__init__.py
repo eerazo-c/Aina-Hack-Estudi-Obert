@@ -7,9 +7,12 @@ import os
 import shutil
 from pathlib import Path
 
+from app.clients import matxa
 from app.dades import desar_sortida, directori_publicat
 from app.sortides.pagina_oberta import genera_pagina_oberta
 from app.sortides.subtitols import genera_srt, genera_vtt
+from app.sortides.veu import NOM_FITXER as NOM_VEU
+from app.sortides.veu import genera_veu
 
 # URL on es publica: la fa servir el QR i l'enllaç de la pàgina.
 URL_PUBLICA = os.getenv("URL_PUBLICA", "http://localhost:8000")
@@ -55,7 +58,21 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
         shutil.copyfile(projecte.ruta_fitxer, carpeta / "video.mp4")
         nom_video = "video.mp4"
 
-    pendents = [sortida for sortida in ("video", "audio", "lectura_facil") if sortida in tipus]
+    # Veu (F07): es genera amb Matxa si el servei està configurat; si no, queda pendent.
+    pendents = [sortida for sortida in ("video", "lectura_facil") if sortida in tipus]
+    nom_veu = None
+    if "audio" in tipus:
+        if matxa.esta_configurat():
+            try:
+                ruta = genera_veu(segments, carpeta, variant, veu)
+                desar_sortida(bd, projecte.id, "audio", ruta, variant, veu)
+                generades.append("audio")
+                nom_veu = NOM_VEU
+            except ValueError as error:
+                print(f"No s'ha pogut generar la veu: {error}")
+                pendents.append("audio")
+        else:
+            pendents.append("audio")
 
     ruta_index = genera_pagina_oberta(
         carpeta,
@@ -66,6 +83,7 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
         veu=veu,
         video=nom_video,
         subtitols="subtitols.vtt" if "vtt" in generades else None,
+        audio=nom_veu,
     )
     desar_sortida(bd, projecte.id, "pagina_oberta", ruta_index, variant, veu)
     generades.append("pagina_oberta")
