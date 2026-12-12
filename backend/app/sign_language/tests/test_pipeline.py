@@ -132,7 +132,12 @@ class ProvesPipeline(unittest.TestCase):
         self.assertEqual(resultat["segments"][0]["dubte"], "confianca_baixa")
 
     def test_api_estat_retorna_el_vocabulari_i_cap_model(self):
-        resposta = TestClient(app).get("/api/signa/estat")
+        # Es força una carpeta de models buida: la prova no ha de dependre de si
+        # en aquest ordinador hi ha un model entrenat.
+        with tempfile.TemporaryDirectory() as directori, patch(
+            "app.sign_language.rutes.RUTA_MODELS", Path(directori)
+        ):
+            resposta = TestClient(app).get("/api/signa/estat")
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json()["codi_llengua"], "LSC")
         self.assertEqual(
@@ -154,7 +159,10 @@ class ProvesPipeline(unittest.TestCase):
         self.assertEqual(resposta.status_code, 400)
 
     def test_api_sense_model_retorna_no_disponible(self):
-        resposta = TestClient(app).post("/api/signa/prediccions", files={"fitxer": ("mostra.mp4", b"video", "video/mp4")})
+        with patch("app.sign_language.rutes.ReconeixedorLSC",
+                   side_effect=FileNotFoundError("El model LSC encara no està entrenat.")):
+            resposta = TestClient(app).post("/api/signa/prediccions",
+                                            files={"fitxer": ("mostra.mp4", b"video", "video/mp4")})
         self.assertEqual(resposta.status_code, 503)
 
 

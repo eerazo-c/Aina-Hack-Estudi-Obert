@@ -4,6 +4,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
+
 from .configuracio import RUTA_MODELS, RUTA_PROCESSADES, RUTA_VOCABULARI
 from .processament import carrega_vocabulari
 from .lsc_reconeixement.lsc.album import Album
@@ -19,21 +21,37 @@ def compta_mostres(ruta_processades=RUTA_PROCESSADES, vocabulari=None):
 
 
 def avalua_dades(album):
-    """Avalua deixant fora una persona quan cada signe està gravat per dues persones."""
-    persones_per_signe = {
-        signe: set(album.persones[album.glosses == signe].tolist())
-        for signe in set(album.glosses.tolist())
-    }
-    if len(persones_per_signe) < 2 or any(len(persones) < 2 for persones in persones_per_signe.values()):
+    """Avalua deixant fora una persona, amb els signes que tenen dues persones o més.
+
+    Els signes gravats per una sola persona no es poden avaluar (no hi ha ningú
+    «nou» per provar-los), però no han d'amagar la precisió de la resta: es diu
+    quins queden fora i es calcula la mètrica amb els altres.
+    """
+    glosses = np.asarray(album.glosses)
+    persones = np.asarray(album.persones)
+    signes = sorted(set(glosses.tolist()))
+    persones_per_signe = {signe: len(set(persones[glosses == signe].tolist())) for signe in signes}
+    avaluables = [signe for signe in signes if persones_per_signe[signe] >= 2]
+
+    if not avaluables:
         return {"estat": "dades_insuficients",
                 "missatge": "Per calcular mètriques calen almenys dues persones per a cada signe.",
-                "persones_per_signe": {signe: len(persones) for signe, persones in persones_per_signe.items()}}
-    resultat = avaluar(album.exemples, album.glosses, album.persones)
-    return {"estat": "avaluat", "precisio_top1": round(resultat.top1, 4),
+                "persones_per_signe": persones_per_signe}
+
+    queden = np.isin(glosses, avaluables)
+    resultat = avaluar(album.exemples[queden], glosses[queden], persones[queden])
+    if resultat is None:
+        return {"estat": "dades_insuficients",
+                "missatge": "Per calcular mètriques calen almenys dues persones per a cada signe.",
+                "persones_per_signe": persones_per_signe}
+    return {"estat": "avaluat",
+            "precisio_top1": round(resultat.top1, 4),
             "precisio_top3": round(resultat.top3, 4),
             "per_persona": [vars(mostra) for mostra in resultat.per_persona],
             "confusions": [{"real": real, "predita": predita, "quantitat": quantitat}
-                           for (real, predita), quantitat in resultat.confusions.most_common()]}
+                           for (real, predita), quantitat in resultat.confusions.most_common()],
+            "signes_avaluats": avaluables,
+            "signes_fora_avaluacio": [signe for signe in signes if signe not in avaluables]}
 
 
 def entrena(ruta_dades=RUTA_PROCESSADES, ruta_models=RUTA_MODELS, ruta_vocabulari=RUTA_VOCABULARI, variacions=3, estricte=False):
