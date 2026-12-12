@@ -14,10 +14,6 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   color: var(--primitiu-tinta);
   background-color: var(--color-parla);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.07) 50%, transparent 50%),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 50%, transparent 50%);
-  background-size: 72px 72px;
 }
 
 .targeta-recorregut:hover {

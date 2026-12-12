@@ -65,19 +65,6 @@ body {
   }
 }
 
-/* Fons de reixella de les pantalles de creació (Inici, Parla, Signa). */
-.fons-reixella {
-  background-color: var(--color-fons);
-  background-image: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 91, 55, 0.035) 0% 25%,
-    rgba(43, 75, 242, 0.035) 0% 50%,
-    rgba(123, 224, 176, 0.03) 0% 75%,
-    rgba(0, 0, 0, 0) 0% 100%
-  );
-  background-size: 220px 220px;
-}
-
 /* Layout de captura: columna de text a l'esquerra i zona de mitjà a la dreta. */
 .pantalla-captura {
   flex: 1;

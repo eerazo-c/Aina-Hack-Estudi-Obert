@@ -131,7 +131,7 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
   }
 
   return (
-    <div className="pantalla-parla fons-reixella" data-tema="clar">
+    <div className="pantalla-parla" data-tema="clar">
       <BarraSuperior
         variant="projecte"
         mode="parla"

@@ -161,7 +161,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   }
 
   return (
-    <div className="pantalla-signa fons-reixella" data-tema="clar">
+    <div className="pantalla-signa" data-tema="clar">
       <BarraSuperior
         variant="projecte"
         mode="signa"
