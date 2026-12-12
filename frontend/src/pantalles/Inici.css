@@ -1,27 +1,39 @@
-/* Pantalla Inici. */
+/* Pantalla Inici (04.2.1_Inici): fons de rejilla, titular gran, targetes i recents. */
 .inici {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-fons);
+  background-color: var(--color-fons);
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 91, 55, 0.035) 0% 25%,
+    rgba(43, 75, 242, 0.035) 0% 50%,
+    rgba(123, 224, 176, 0.03) 0% 75%,
+    rgba(0, 0, 0, 0) 0% 100%
+  );
+  background-size: 220px 220px;
 }
 
 .inici__main {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--espai-8);
+  gap: var(--espai-6);
   width: 100%;
   max-width: 1000px;
   margin: 0 auto;
-  padding: var(--espai-8) 56px var(--espai-12);
+  padding: var(--espai-6) 0 var(--espai-12);
+}
+
+.inici__cap {
+  margin-top: var(--espai-2);
 }
 
 .inici__titol {
   font-family: var(--font-titols);
-  font-size: clamp(44px, 7vw, 88px);
+  font-size: clamp(48px, 6vw, 72px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   letter-spacing: -0.02em;
   color: var(--color-text);
   margin: 0 0 var(--espai-3);
@@ -31,9 +43,10 @@
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-l);
   line-height: 1.5;
-  color: var(--color-text-secundari);
+  color: var(--color-text);
+  opacity: 0.85;
   margin: 0;
-  max-width: 640px;
+  max-width: 820px;
 }
 
 /* Recorreguts */
@@ -41,31 +54,54 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--espai-4);
+  margin-top: var(--espai-2);
 }
 
 /* Recents */
 .inici__recents-titol {
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--color-text);
-  margin: 0 0 var(--espai-3);
+  margin: 0 0 var(--espai-2);
 }
 
 .inici__recents-llista {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espai-3);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0;
+  align-items: start;
 }
 
-@media (max-width: 800px) {
-  .inici__recorreguts {
+.inici__recents-llista > :nth-child(odd) {
+  padding-right: var(--espai-6);
+}
+
+.inici__recents-llista > :nth-child(even) {
+  padding-left: var(--espai-6);
+  border-left: 1px solid var(--color-vora);
+}
+
+.inici__buit {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text-secundari);
+}
+
+@media (max-width: 900px) {
+  .inici__recorreguts,
+  .inici__recents-llista {
     grid-template-columns: 1fr;
+  }
+
+  .inici__main {
+    padding: var(--espai-4) 24px var(--espai-8);
   }
 }
 
 @media (max-width: 600px) {
   .inici__main {
-    padding: var(--espai-6) 20px var(--espai-8);
+    padding: var(--espai-4) 20px var(--espai-8);
   }
 }

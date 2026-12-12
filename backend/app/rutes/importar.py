@@ -19,7 +19,7 @@ async def importar_document(fitxer: UploadFile = File(...)) -> dict:
     if Path(nom).suffix.lower() not in EXTENSIONS_PERMESES:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Format no suportat: puja un .txt, .docx o .odt.",
+            detail="Format no suportat: puja un .txt, .docx, .odt o .pdf.",
         )
 
     contingut = await fitxer.read()

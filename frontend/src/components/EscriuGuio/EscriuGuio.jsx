@@ -1,7 +1,6 @@
 /* Pas 1 del mode Escriu: escriure/enganxar el text (04.5.1_Escriu_Guio).
    Full de text + "Què passarà" (3 passos) + "Proposta més clara" + peu.
-   També permet pujar .txt, .docx i .odt: el backend en treu el text pla. El PDF
-   necessita una dependència que l'equip encara no ha aprovat. */
+   També permet pujar .txt, .docx, .odt i .pdf: el backend en treu el text pla. */
 
 import { useRef, useState } from 'react'
 import { TextField, TextArea, Label, Button } from 'react-aria-components'
@@ -82,12 +81,12 @@ function EscriuGuio({ valor, enCanviar, enContinua, enRevisa }) {
           onPress={() => inputFitxer.current?.click()}
           isDisabled={carregantFitxer}
         >
-          Puja un .txt, .docx o .odt
+          Puja un .txt, .docx, .odt o .pdf
         </Button>
         <input
           ref={inputFitxer}
           type="file"
-          accept=".txt,.docx,.odt"
+          accept=".txt,.docx,.odt,.pdf"
           className="escribu-guio__input-fitxer"
           onChange={gestionaFitxer}
           aria-label="Puja un document de text"
@@ -124,7 +123,7 @@ function EscriuGuio({ valor, enCanviar, enContinua, enRevisa }) {
       {/* Peu */}
       <div className="escribu-guio__peu">
         <p className="escribu-guio__peu-nota">
-          Escriu-lo aquí, enganxa'l o puja un fitxer .txt, .docx o .odt.
+          Escriu-lo aquí, enganxa'l o puja un fitxer .txt, .docx, .odt o .pdf.
         </p>
         <Button className="escribu-guio__continua" onPress={enContinua}>
           Continua a l'editor

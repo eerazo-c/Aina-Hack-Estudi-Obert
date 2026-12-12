@@ -137,7 +137,14 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
 
   return (
     <div className="pantalla-parla" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={gestionaNavegacio} />
+      <BarraSuperior
+        variant="projecte"
+        mode="parla"
+        titolProjecte={projecteActual?.titol || 'Projecte nou'}
+        pas={pas === 'editor' ? 1 : 0}
+        enContinua={pas === 'editor' ? gestionaPublicaEditor : undefined}
+        enCanviarPantalla={gestionaNavegacio}
+      />
       <main>
         {error && <p className="parla__error" role="alert">{error}</p>}
         {(pas === 'pujada' || pas === 'gravacio') && <>

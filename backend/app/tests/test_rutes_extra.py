@@ -59,6 +59,28 @@ def test_api_glossari_es_desa_i_s_aplica_als_segments(entorn):
         bd.close()
 
 
+def test_api_desa_el_text_de_la_veu(entorn):
+    client, sessio = entorn
+    projecte_id = _projecte_amb_segments(sessio)
+    segment_id = client.get(f"/api/projectes/{projecte_id}/segments").json()[0]["id"]
+
+    resposta = client.patch(
+        f"/api/projectes/{projecte_id}/segments/{segment_id}",
+        json={"text_veu": "El forn de Cal Puig fa pa."},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["text_veu"] == "El forn de Cal Puig fa pa."
+
+    resposta = client.patch(
+        f"/api/projectes/{projecte_id}/segments/{segment_id}",
+        json={"text_veu": "   "},
+    )
+
+    assert resposta.status_code == 200
+    assert resposta.json()["text_veu"] is None
+
+
 def test_api_serveix_l_audio_del_projecte(entorn, tmp_path):
     client, sessio = entorn
     audio = tmp_path / "gravacio.mp3"

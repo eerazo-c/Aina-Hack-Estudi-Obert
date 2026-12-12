@@ -84,6 +84,11 @@ def _migrar_columnes_sqlite() -> None:
         if "glossari_json" not in columnes:
             connexio.execute(text("ALTER TABLE projectes ADD COLUMN glossari_json TEXT"))
 
+        files = connexio.execute(text("PRAGMA table_info(segments)")).fetchall()
+        columnes = {fila[1] for fila in files}
+        if "text_veu" not in columnes:
+            connexio.execute(text("ALTER TABLE segments ADD COLUMN text_veu TEXT"))
+
 
 class Segment(Base):
     """Tros de text del projecte amb els seus temps; en mode signa porta els signes."""
@@ -96,6 +101,8 @@ class Segment(Base):
     inici = Column(Float, nullable=False, default=0.0)
     fi = Column(Float, nullable=False, default=0.0)
     text = Column(Text, nullable=False, default="")
+    # Com s'ha de llegir el text en veu alta (números, dates…). Si és NULL, text.
+    text_veu = Column(Text, nullable=True)
     dubte = Column(String, nullable=True)
     editat = Column(Integer, nullable=False, default=0)
 
@@ -170,6 +177,7 @@ def desar_segments(bd, projecte_id: str, segments: list[dict]) -> list[Segment]:
             inici=round(float(dades.get("inici") or 0.0), 2),
             fi=round(float(dades.get("fi") or 0.0), 2),
             text=dades.get("text") or "",
+            text_veu=dades.get("text_veu"),
             dubte=dades.get("dubte"),
             editat=1 if dades.get("editat") else 0,
         )
@@ -204,6 +212,7 @@ def segment_a_diccionari(segment: Segment) -> dict:
         "inici": segment.inici,
         "fi": segment.fi,
         "text": segment.text,
+        "text_veu": segment.text_veu,
         "dubte": segment.dubte,
         "editat": bool(segment.editat),
     }

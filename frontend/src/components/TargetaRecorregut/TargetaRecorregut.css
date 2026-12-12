@@ -1,4 +1,4 @@
-/* Targeta de recorregut: color sòlid, peça de la marca, títol, descripció, Comença. */
+/* Targeta de recorregut: color sòlid, símbol gran, títol, descripció i Comença. */
 .targeta-recorregut {
   display: flex;
   flex-direction: column;
@@ -6,15 +6,18 @@
   gap: var(--espai-2);
   padding: var(--espai-8);
   border: none;
-  border-radius: 48px 0 48px 48px;
+  border-radius: 32px;
   cursor: pointer;
   text-align: left;
   width: 100%;
-  min-height: 300px;
+  min-height: 260px;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   color: var(--primitiu-tinta);
-  background: var(--color-parla);
-  --targeta-fons: var(--color-parla);
+  background-color: var(--color-parla);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 50%, transparent 50%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 50%, transparent 50%);
+  background-size: 72px 72px;
 }
 
 .targeta-recorregut:hover {
@@ -29,31 +32,26 @@
 
 /* Colors per mode */
 .targeta-recorregut--parla {
-  background: var(--color-parla);
+  background-color: var(--color-parla);
   color: var(--color-sobre-parla);
-  --targeta-fons: var(--color-parla);
 }
+
 .targeta-recorregut--signa {
-  background: var(--color-signa);
+  background-color: var(--color-signa);
   color: var(--color-sobre-signa);
-  --targeta-fons: var(--color-signa);
 }
+
 .targeta-recorregut--escriu {
-  background: var(--color-escriu);
+  background-color: var(--color-escriu);
   color: var(--color-sobre-escriu);
-  --targeta-fons: var(--color-escriu);
 }
 
-/* Peça de la marca */
+/* Símbol de la marca */
 .targeta-recorregut__simbol {
-  width: 64px;
-  height: 64px;
-  color: var(--primitiu-tinta);
-  margin-bottom: var(--espai-4);
-}
-
-.targeta-recorregut--signa .targeta-recorregut__simbol {
-  color: var(--primitiu-boira);
+  width: 112px;
+  height: 112px;
+  color: currentColor;
+  margin-bottom: var(--espai-6);
 }
 
 .targeta-recorregut__simbol svg {
@@ -65,9 +63,9 @@
 /* Títol */
 .targeta-recorregut__titol {
   font-family: var(--font-titols);
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(36px, 4vw, 48px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   letter-spacing: -0.02em;
   color: inherit;
   margin-top: auto;

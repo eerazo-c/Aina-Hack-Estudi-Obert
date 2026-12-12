@@ -1,0 +1,78 @@
+/* Fila d'un projecte recent: línia superior, títol, metadades i píldora d'estat. */
+.projecte-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espai-4);
+  width: 100%;
+  padding: var(--espai-4) 0;
+  background: none;
+  border: none;
+  border-top: 1px solid var(--color-vora);
+  border-radius: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-cos);
+}
+
+.projecte-fila:hover .projecte-fila__titol {
+  text-decoration: underline;
+}
+
+.projecte-fila:focus-visible {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.projecte-fila__cos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.projecte-fila__titol {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.projecte-fila__meta {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-text-secundari);
+}
+
+/* Píldora d'estat */
+.projecte-fila__estat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-1);
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  background: var(--color-fons);
+  font-family: var(--font-cos);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.projecte-fila--publicat .projecte-fila__estat {
+  border-color: var(--color-text);
+}
+
+.projecte-fila--revisar .projecte-fila__estat {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.projecte-fila--esborrany .projecte-fila__estat {
+  color: var(--color-text-secundari);
+}

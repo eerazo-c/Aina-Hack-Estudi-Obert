@@ -24,7 +24,10 @@ function App() {
   const { projecte, desaProjecte, actualitzaProjecte } = useProjecte()
 
   const gestionaCanviPantalla = (novaPantalla, nouProjecte) => {
-    if (nouProjecte) desaProjecte(nouProjecte)
+    // «Nou projecte» de la barra: si no arriba cap projecte, en creem un de buit.
+    const projecteDesti =
+      nouProjecte || (novaPantalla === 'parla' ? { titol: 'Projecte nou', mode: 'parla' } : null)
+    if (projecteDesti) desaProjecte(projecteDesti)
     setPantalla(novaPantalla)
   }
 

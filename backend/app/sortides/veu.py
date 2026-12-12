@@ -61,9 +61,13 @@ def llista_veus() -> list[dict]:
 
 
 def text_per_llegir(segments) -> str:
-    """Uneix el text dels segments en un sol paràgraf per a la síntesi."""
-    trossos = [(segment.get("text") or "").strip() for segment in segments]
-    return " ".join(tros for tros in trossos if tros)
+    """Uneix el text que ha de llegir la veu: `text_veu` si hi és, si no `text`."""
+    trossos = []
+    for segment in segments:
+        tros = (segment.get("text_veu") or segment.get("text") or "").strip()
+        if tros:
+            trossos.append(tros)
+    return " ".join(trossos)
 
 
 def genera_veu(segments, carpeta, variant: str | None = None, veu: str | None = None,

@@ -9,7 +9,7 @@ import EscriuGuio from '../components/EscriuGuio/EscriuGuio'
 import EscriuClar from '../components/EscriuClar/EscriuClar'
 import EscriuEditor from '../components/EscriuEditor/EscriuEditor'
 import CampTitol from '../components/CampTitol/CampTitol'
-import { crearProjecte, obtenirEstat, pujarText } from '../api'
+import { actualitzarSegment, crearProjecte, obtenirEstat, obtenirSegments, pujarText } from '../api'
 import './Escriu.css'
 
 /* El worker és asíncron: el text s'ha de convertir en segments abans de publicar. */
@@ -128,6 +128,18 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
         throw new Error('El projecte triga massa a preparar-se. Torna-ho a provar.')
       }
 
+      // Desa les frases revisades i, si en tenen, com les ha de llegir la veu.
+      if (Array.isArray(frasesEditades) && frasesEditades.length) {
+        const segments = await obtenirSegments(projecte.id)
+        const quants = Math.min(segments.length, frasesEditades.length)
+        for (let index = 0; index < quants; index += 1) {
+          const frase = frasesEditades[index]
+          const canvis = { text: frase.text }
+          if (frase.textVeu) canvis.text_veu = frase.textVeu
+          await actualitzarSegment(projecte.id, segments[index].id, canvis)
+        }
+      }
+
       onCompleta?.()
     } catch (err) {
       setError(err.message || 'No hem pogut desar el text del projecte.')
@@ -138,7 +150,13 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
 
   return (
     <div className="pantalla-escribu" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={onCanviaPantalla} />
+      <BarraSuperior
+        variant="projecte"
+        mode="escriu"
+        titolProjecte={titol || 'Projecte nou'}
+        pas={pas === 'editor' ? 1 : 0}
+        enCanviarPantalla={onCanviaPantalla}
+      />
 
       <main className="pantalla-escribu__main">
         {error && (
@@ -183,7 +201,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
           <>
             <EscriuCap
               titol="Frases"
-              desc="Revisa les frases abans de publicar."
+              desc="Revisa les frases i decideix com les ha de dir la veu."
             />
             <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={gestionaPublicar} />
           </>

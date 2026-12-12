@@ -1,7 +1,8 @@
 /* Estils base per a Estudi Obert.
    Tipografia, resets i utilitats. Els components només fan servir variables de tokens.css. */
 
-/* Les fonts del disseny encara no són al repositori; usem la pila de sistema. */
+/* Les fonts del disseny (Funnel Display i Atkinson Hyperlegible Next) es carreguen
+   des de Google Fonts a `index.html`. */
 
 /* Reset mínim */
 *,

@@ -114,6 +114,13 @@ export function clarificarText(text) {
   return envia('/api/clar', { metode: 'POST', cos: { text } })
 }
 
+/* --- Pronúncia (Escriu) --- */
+
+/** Com ha de llegir la veu cada frase: { frases: [...] }. */
+export function pronunciarFrases(frases) {
+  return envia('/api/pronuncia', { metode: 'POST', cos: { frases } })
+}
+
 /* --- Importació de documents (Escriu) --- */
 
 /** Converteix un .txt, .docx o .odt en text: { text }. */

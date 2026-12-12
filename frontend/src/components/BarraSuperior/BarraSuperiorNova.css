@@ -1,0 +1,325 @@
+/* Barra superior segons el Figma: píldora negra + variante de projecte.
+   (Substitueix temporalment BarraSuperior.css; quan la terminal torni, es fusiona.) */
+
+.barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 24px 56px 0;
+  background: transparent;
+}
+
+/* Color de cada mode per al punt actiu i el botó principal. */
+.barra-superior--parla {
+  --mode-color: var(--color-parla);
+  --mode-text: var(--color-sobre-parla);
+}
+
+.barra-superior--signa {
+  --mode-color: var(--color-signa);
+  --mode-text: var(--color-sobre-signa);
+}
+
+.barra-superior--escriu {
+  --mode-color: var(--color-escriu);
+  --mode-text: var(--color-sobre-escriu);
+}
+
+.barra-superior--tothom {
+  --mode-color: var(--color-parla);
+  --mode-text: var(--color-sobre-parla);
+}
+
+.barra-superior__illa {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+  width: 100%;
+  max-width: 1000px;
+  padding: 16px 24px;
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+}
+
+/* --- Landing: illa blanca --- */
+.barra-superior--landing {
+  padding: 24px 56px 0;
+}
+
+.barra-superior--landing .barra-superior__illa {
+  background: var(--color-fons);
+  color: var(--primitiu-tinta);
+  border-radius: 26px 0 26px 26px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+[data-tema="fosc"] .barra-superior--landing .barra-superior__illa {
+  background: var(--color-superficie);
+}
+
+/* Navegació */
+.barra-superior__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
+.barra-superior__nav-enllac {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primitiu-gris-clar);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.barra-superior__nav-enllac:hover {
+  color: var(--primitiu-blanc);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.barra-superior--landing .barra-superior__nav-enllac {
+  color: var(--primitiu-gris);
+}
+
+.barra-superior--landing .barra-superior__nav-enllac:hover {
+  color: var(--primitiu-tinta);
+  background: var(--color-superficie);
+}
+
+.barra-superior__nav-enllac[data-focus-visible],
+.barra-superior__boto[data-focus-visible],
+.barra-superior__util[data-focus-visible],
+.barra-superior__perfil[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.barra-superior__espai {
+  flex: 1;
+}
+
+/* Botons de la píldora */
+.barra-superior__boto {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s, background 0.2s;
+}
+
+.barra-superior__boto--vora {
+  border: 1px solid var(--primitiu-boira);
+  background: transparent;
+  color: var(--primitiu-boira);
+}
+
+.barra-superior__boto--vora:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.barra-superior__boto--blanc {
+  border: none;
+  background: var(--primitiu-blanc);
+  color: var(--primitiu-tinta);
+}
+
+.barra-superior__boto--blanc:hover {
+  opacity: 0.92;
+}
+
+.barra-superior__boto--mode {
+  border: none;
+  background: var(--mode-color);
+  color: var(--mode-text);
+}
+
+.barra-superior__boto--mode:hover {
+  opacity: 0.92;
+}
+
+.barra-superior__boto[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.barra-superior__boto[data-disabled]:hover {
+  opacity: 0.45;
+  background: transparent;
+}
+
+.barra-superior__boto--mode[data-disabled]:hover {
+  background: var(--mode-color);
+}
+
+/* Títol del projecte i passos */
+.barra-superior__titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primitiu-boira);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barra-superior__passos {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.barra-superior__pas {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--primitiu-gris-clar);
+  white-space: nowrap;
+}
+
+.barra-superior__pas--fet {
+  color: var(--primitiu-boira);
+}
+
+.barra-superior__pas-icona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.barra-superior__pas-punt {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mode-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mode-color) 30%, transparent);
+}
+
+/* Utilitats: Ajuda, AA, perfil */
+.barra-superior__utilitats {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+}
+
+.barra-superior__util {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: none;
+  border: none;
+  color: var(--primitiu-boira);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.barra-superior__util svg {
+  width: 20px;
+  height: 20px;
+}
+
+.barra-superior__util:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.barra-superior__util--aa {
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+
+.barra-superior--landing .barra-superior__util {
+  color: var(--primitiu-gris);
+}
+
+.barra-superior--landing .barra-superior__util:hover {
+  color: var(--primitiu-tinta);
+  background: var(--color-superficie);
+}
+
+.barra-superior__perfil {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--primitiu-vora-fosc);
+  background: var(--primitiu-nit);
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.barra-superior--landing .barra-superior__perfil {
+  border-color: var(--color-vora);
+  background: var(--color-superficie);
+}
+
+.barra-superior__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* Accions de la landing */
+.barra-superior__accions {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
+/* Responsiu */
+@media (max-width: 1200px) {
+  .barra-superior {
+    padding: 16px 20px 0;
+  }
+
+  .barra-superior__nav,
+  .barra-superior__boto--vora {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .barra-superior__titol,
+  .barra-superior__passos,
+  .barra-superior__util-text {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .barra-superior--landing {
+    padding: 16px 20px 0;
+  }
+
+  .barra-superior--landing .barra-superior__accions {
+    display: none;
+  }
+}

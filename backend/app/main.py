@@ -14,6 +14,7 @@ from app.rutes.importar import enrutador as enrutador_importar
 from app.rutes.informe import enrutador as enrutador_informe
 from app.rutes.pagina import enrutador as enrutador_pagina
 from app.rutes.projectes import enrutador as enrutador_projectes
+from app.rutes.pronuncia import enrutador as enrutador_pronuncia
 from app.rutes.veus import enrutador as enrutador_veus
 from app.sign_language.rutes import router as router_signa
 from app.treballador import obtenir_connexio_redis
@@ -66,6 +67,7 @@ async def gestionar_error_validacio(
 app.include_router(enrutador_projectes)
 app.include_router(enrutador_clar)
 app.include_router(enrutador_importar)
+app.include_router(enrutador_pronuncia)
 app.include_router(enrutador_informe)
 app.include_router(enrutador_pagina)
 app.include_router(enrutador_veus)

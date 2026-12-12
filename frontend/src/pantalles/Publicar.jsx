@@ -6,7 +6,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from 'react-aria-components'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
-import BarraPassos from '../components/BarraPassos/BarraPassos'
 import PublicarCap from '../components/PublicarCap/PublicarCap'
 import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
 import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
@@ -174,12 +173,18 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
 
   return (
     <div className="publicar" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={enCanviaPantalla} />
+      <BarraSuperior
+        variant="projecte"
+        mode={projecte?.mode || 'tothom'}
+        titolProjecte={projecte?.titol || 'Projecte nou'}
+        pas={2}
+        etiquetaContinua="Publica"
+        enContinua={gestionaPublica}
+        enProva={gestionaProva}
+        enCanviarPantalla={enCanviaPantalla}
+      />
 
       <main className="publicar__cos">
-        {/* Barra de passos */}
-        <BarraPassos pasActual="publica" />
-
         {/* Capçalera */}
         <PublicarCap
           titol="Com vols arribar?"

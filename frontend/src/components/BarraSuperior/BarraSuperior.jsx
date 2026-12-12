@@ -1,12 +1,13 @@
-/* Barra superior del lloc.
-   variant="landing": illa blanca amb logo, navegació, accions (Els meus projectes,
-   Obre amb un enllaç d'edició) i Ajuda/Aa/perfil, com al Figma de la Landing.
-   variant="app" (per defecte): logo + pestanyes de navegació de l'aplicació. */
+/* Barra superior del lloc, segons el component «Barra superior» del Figma.
+   variant="app" (per defecte): píldora negra amb logo, Projectes / Com funciona,
+   «Obre amb un enllaç d'edició», «Nou projecte» i Ajuda / AA / perfil.
+   variant="projecte": logo + títol + passos Entrada/Revisa/Publica + accions.
+   variant="landing": illa blanca de la portada. */
 
 import { Button } from 'react-aria-components'
 import Logo from '../Logo/Logo'
 import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
-import './BarraSuperior.css'
+import './BarraSuperiorNova.css'
 
 /* Icona d'interrogant (Ajuda) */
 function IconaAjuda() {
@@ -19,13 +20,15 @@ function IconaAjuda() {
   )
 }
 
-/* Icona de mida de text (Aa) */
-function IconaMida() {
+function Avatar() {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2 16 6 5l4 11M3.2 12.5h5.6" />
-      <path d="M13 16l2.6-7 2.6 7M13.7 13.5h3.8" />
-    </svg>
+    <img
+      className="barra-superior__avatar"
+      src="/avatar.svg"
+      alt=""
+      width="36"
+      height="36"
+    />
   )
 }
 
@@ -35,14 +38,76 @@ function desplaçaA(id) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-function BarraSuperior({ variant = 'app', enCanviarPantalla }) {
+const PASSOS = ['Entrada', 'Revisa', 'Publica']
+
+/* Estat dels passos: fet (✓), actiu (punt del color del mode) o pendent (número). */
+function Passos({ actual }) {
+  return (
+    <ol className="barra-superior__passos" aria-label="Passos del projecte">
+      {PASSOS.map((nom, index) => {
+        const fet = index < actual
+        const actiu = index === actual
+        return (
+          <li key={nom} className={`barra-superior__pas${fet ? ' barra-superior__pas--fet' : ''}`}>
+            <span
+              className={`barra-superior__pas-icona${actiu ? ' barra-superior__pas-icona--actiu' : ''}`}
+              aria-hidden="true"
+            >
+              {fet ? '✓' : actiu ? <span className="barra-superior__pas-punt" /> : index + 1}
+            </span>
+            <span>{nom}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Utilitats({ enCanviarPantalla }) {
+  return (
+    <div className="barra-superior__utilitats">
+      <Button
+        className="barra-superior__util"
+        aria-label="Ajuda"
+        onPress={() => enCanviarPantalla?.('estats')}
+      >
+        <IconaAjuda />
+        <span className="barra-superior__util-text">Ajuda</span>
+      </Button>
+      <Button
+        className="barra-superior__util barra-superior__util--aa"
+        aria-label="Mida del text i contrast"
+      >
+        AA
+      </Button>
+      <Button
+        className="barra-superior__perfil"
+        aria-label="El meu perfil"
+        onPress={() => enCanviarPantalla?.('perfil')}
+      >
+        <Avatar />
+      </Button>
+    </div>
+  )
+}
+
+
+function BarraSuperior({
+  variant = 'app',
+  mode = 'tothom',
+  enCanviarPantalla,
+  titolProjecte,
+  pas = 0,
+  etiquetaContinua = 'Continua a publicar',
+  enContinua,
+  enProva,
+}) {
   if (variant === 'landing') {
     return (
       <header className="barra-superior barra-superior--landing" role="banner">
         <div className="barra-superior__illa">
-          <Logo />
+          <Logo mode={mode} />
 
-          {/* Navegació */}
           <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
             <Button
               className="barra-superior__nav-enllac"
@@ -60,7 +125,6 @@ function BarraSuperior({ variant = 'app', enCanviarPantalla }) {
 
           <span className="barra-superior__espai" aria-hidden="true" />
 
-          {/* Accions */}
           <div className="barra-superior__accions">
             <BotoPrincipal
               variant="secundari"
@@ -76,48 +140,64 @@ function BarraSuperior({ variant = 'app', enCanviarPantalla }) {
             />
           </div>
 
-          {/* Utilitats */}
-          <Button
-            className="barra-superior__util"
-            aria-label="Ajuda"
-            onPress={() => enCanviarPantalla?.('estats')}
-          >
-            <IconaAjuda />
-            <span className="barra-superior__util-text">Ajuda</span>
-          </Button>
-          <Button className="barra-superior__util" aria-label="Mida del text i contrast">
-            <IconaMida />
-          </Button>
-          <Button className="barra-superior__perfil" aria-label="El meu perfil" />
+          <Utilitats enCanviarPantalla={enCanviarPantalla} />
         </div>
       </header>
     )
   }
 
-  // Variant per a l'aplicació
-  const pantalles = [
-    { id: 'portada', etiqueta: 'Inici' },
-    { id: 'projectes', etiqueta: 'Projectes' },
-    { id: 'perfil', etiqueta: 'Perfil' },
-  ]
+  if (variant === 'projecte') {
+    return (
+      <header className={`barra-superior barra-superior--${mode}`} role="banner">
+        <div className="barra-superior__illa">
+          <Logo mode={mode} />
+          {titolProjecte && <span className="barra-superior__titol">{titolProjecte}</span>}
+          <Passos actual={pas} />
+          <span className="barra-superior__espai" aria-hidden="true" />
+          <Button
+            className="barra-superior__boto barra-superior__boto--vora"
+            onPress={enProva}
+            isDisabled={!enProva}
+          >
+            Prova-ho com…
+          </Button>
+          <Button
+            className="barra-superior__boto barra-superior__boto--mode"
+            onPress={enContinua}
+            isDisabled={!enContinua}
+          >
+            {etiquetaContinua}
+          </Button>
+          <Utilitats enCanviarPantalla={enCanviarPantalla} />
+        </div>
+      </header>
+    )
+  }
 
   return (
-    <header className="barra-superior" role="banner">
-      <div className="barra-superior__esquerra">
-        <Logo />
-        <div className="barra-superior__illa-nav" role="tablist" aria-label="Navegació principal">
-          {pantalles.map((p) => (
-            <Button
-              key={p.id}
-              className="barra-superior__enllaç"
-              onPress={() => enCanviarPantalla?.(p.id)}
-            >
-              {p.etiqueta}
-            </Button>
-          ))}
-        </div>
+    <header className={`barra-superior barra-superior--${mode}`} role="banner">
+      <div className="barra-superior__illa">
+        <Logo mode={mode} />
+
+        <nav className="barra-superior__nav" aria-label="Navegació principal">
+          <Button
+            className="barra-superior__nav-enllac"
+            onPress={() => enCanviarPantalla?.('projectes')}
+          >
+            Projectes
+          </Button>
+          <Button
+            className="barra-superior__nav-enllac"
+            onPress={() => desplaçaA('com-funciona')}
+          >
+            Com funciona
+          </Button>
+        </nav>
+
+        <span className="barra-superior__espai" aria-hidden="true" />
+
+        <Utilitats enCanviarPantalla={enCanviarPantalla} />
       </div>
-      <div className="barra-superior__dreta" />
     </header>
   )
 }

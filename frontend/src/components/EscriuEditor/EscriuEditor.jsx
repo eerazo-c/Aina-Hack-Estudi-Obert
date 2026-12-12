@@ -1,8 +1,10 @@
 /* Pas 3 del mode Escriu: editor de frases (04.5.4_Escriu_Editor).
-   Frases editables + proposta de com ho ha de dir la veu + partitura. */
+   Frases editables + proposta de com ha de sonar cada frase (números i dates
+   desplegats) + partitura. El text dels subtítols no canvia. */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, TextField, Input } from 'react-aria-components'
+import { pronunciarFrases } from '../../api'
 import './EscriuEditor.css'
 
 const FRASES_EXEMPLE = [
@@ -24,12 +26,60 @@ const FRASES_EXEMPLE = [
  */
 function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
-  const [veuAcceptada, setVeuAcceptada] = useState(false)
+  // Les frases inicials es guarden un cop: la petició al model no s'ha de repetir.
+  const [inicials] = useState(() => frases.map((frase) => ({ id: frase.id, text: frase.text })))
+  const [propostes, setPropostes] = useState({})
+  const [acceptades, setAcceptades] = useState({})
+  const [errorVeu, setErrorVeu] = useState(null)
+
+  /* Com ha de llegir la veu cada frase (números, dates…). Si el model falla,
+     no es bloqueja res: la veu llegirà el text tal com és. */
+  useEffect(() => {
+    let vigent = true
+    pronunciarFrases(inicials.map((frase) => frase.text))
+      .then((resposta) => {
+        if (!vigent) return
+        const llista = Array.isArray(resposta?.frases) ? resposta.frases : []
+        const noves = {}
+        const triades = {}
+        llista.forEach((proposta, index) => {
+          const frase = inicials[index]
+          const text = (proposta || '').trim()
+          if (frase && text && text !== frase.text) {
+            noves[frase.id] = text
+            triades[frase.id] = true
+          }
+        })
+        setPropostes(noves)
+        setAcceptades(triades)
+      })
+      .catch(() => {
+        if (vigent) {
+          setErrorVeu('No hem pogut proposar com sonarà: la veu llegirà el text tal com és.')
+        }
+      })
+    return () => {
+      vigent = false
+    }
+  }, [inicials])
 
   const canviaText = (id, nou) => {
     setFrasesLocal((prev) =>
       prev.map((f) => (f.id === id ? { ...f, text: nou } : f)),
     )
+  }
+
+  const alternaVeu = (id) => {
+    setAcceptades((prev) => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  /* En publicar, cada frase viatja amb `textVeu` si la persona l'ha acceptada. */
+  const gestionaPublicar = () => {
+    const ambVeu = frasesLocal.map((frase) => ({
+      ...frase,
+      textVeu: acceptades[frase.id] ? propostes[frase.id] : undefined,
+    }))
+    onPublicar?.(ambVeu)
   }
 
   return (
@@ -41,6 +91,12 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
           {frasesLocal.length} {frasesLocal.length === 1 ? 'frase' : 'frases'}
         </span>
       </header>
+
+      {errorVeu && (
+        <p className="escribu-editor__veu-nota" role="status">
+          {errorVeu}
+        </p>
+      )}
 
       {/* Frases */}
       <ul className="escribu-editor__frases">
@@ -57,31 +113,30 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
               </TextField>
 
               {/* Com ho ha de dir la veu? */}
-              {frase.veuProposta && (
+              {propostes[frase.id] && (
                 <div className="escribu-editor__veu">
                   <p className="escribu-editor__veu-titol">
                     Com ho ha de dir la veu? · {frase.inici}
                   </p>
                   <p className="escribu-editor__veu-desc">
-                    La veu llegiria les xifres una a una. Et proposem:
+                    La veu llegiria el text amb els números i les dates desplegats:
                   </p>
                   <p className="escribu-editor__veu-proposta">
-                    {frase.veuProposta}
+                    {propostes[frase.id]}
                   </p>
                   <div className="escribu-editor__veu-accions">
                     <Button
                       className={`escribu-editor__veu-boto ${
-                        veuAcceptada ? 'escribu-editor__veu-boto--triat' : ''
+                        acceptades[frase.id] ? 'escribu-editor__veu-boto--triat' : ''
                       }`}
-                      onPress={() => setVeuAcceptada((v) => !v)}
-                      aria-pressed={veuAcceptada}
+                      onPress={() => alternaVeu(frase.id)}
+                      aria-pressed={acceptades[frase.id]}
                     >
-                      {veuAcceptada ? '✓ Desat' : 'Desa'}
+                      {acceptades[frase.id] ? '✓ Queda-me-la' : 'Descarta'}
                     </Button>
-                    <Button className="escribu-editor__veu-boto">Escolta la proposta</Button>
                   </div>
                   <p className="escribu-editor__veu-nota">
-                    El subtítol manté «1/1/2027». Només canvia com sona.
+                    El subtítol no canvia: només canvia com sona.
                   </p>
                 </div>
               )}
@@ -123,7 +178,7 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
 
       {/* Continua */}
       <div className="escribu-editor__accions">
-        <Button className="escribu-editor__publica" onPress={() => onPublicar?.(frasesLocal)}>
+        <Button className="escribu-editor__publica" onPress={gestionaPublicar}>
           Continua a publicar
         </Button>
       </div>

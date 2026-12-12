@@ -87,6 +87,7 @@ function SignaCap({ desc }) {
 function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState('pujada')
   const [titol, setTitol] = useState('')
+  const [titolProjecte, setTitolProjecte] = useState('Projecte nou')
   const [projecteId, setProjecteId] = useState(null)
   const [frases, setFrases] = useState(null)
   const [errorApi, setErrorApi] = useState(null)
@@ -99,6 +100,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
         mode: 'signa',
         titol: titol.trim() || titolDelFitxer(fitxer),
       })
+      setTitolProjecte(projecte.titol)
       setProjecteId(projecte.id)
       enProjecteCreat?.(projecte)
       await pujarFitxer(projecte.id, fitxer)
@@ -169,7 +171,14 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
 
   return (
     <div className="pantalla-signa" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={onCanviaPantalla} />
+      <BarraSuperior
+        variant="projecte"
+        mode="signa"
+        titolProjecte={titolProjecte}
+        pas={pas === 'editor' ? 1 : 0}
+        enContinua={pas === 'editor' ? onCompleta : undefined}
+        enCanviarPantalla={onCanviaPantalla}
+      />
 
       <main className="pantalla-signa__main">
         {pas === 'pujada' && (

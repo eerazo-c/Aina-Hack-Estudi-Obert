@@ -237,6 +237,38 @@ def test_un_projecte_d_audio_no_crea_video(entorn, tmp_path, monkeypatch):
     bd.close()
 
 
+def test_la_veu_llegeix_el_text_de_veu(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    monkeypatch.setenv("MATXA_URL", "https://matxa.exemple/tts")
+    crides = []
+
+    def sintetitza_fals(text, veu=None, variant=None):
+        crides.append(text)
+        return b"ID3-audio"
+
+    monkeypatch.setattr("app.clients.matxa.sintetitza", sintetitza_fals)
+
+    bd = sessio()
+    projecte = Projecte(id="pveu", titol="Amb text de veu", mode="parla", estat="llest")
+    bd.add(projecte)
+    bd.commit()
+
+    segments = [
+        {
+            "inici": 0.0,
+            "fi": 2.0,
+            "text": "El mercat obre l'1/1/2027.",
+            "text_veu": "El mercat obre l'u de gener de dos mil vint-i-set.",
+        }
+    ]
+    generades, pendents = publica_projecte(bd, projecte, segments, ["audio"], variant="central")
+
+    assert "audio" in generades and pendents == []
+    assert crides == ["El mercat obre l'u de gener de dos mil vint-i-set."]
+    bd.close()
+
+
 def test_el_client_de_veu_te_dues_formes_de_peticio(monkeypatch):
     from app.clients import matxa
 

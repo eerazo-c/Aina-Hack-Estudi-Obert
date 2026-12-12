@@ -7,7 +7,10 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 import zipfile
 
-EXTENSIONS_PERMESES = (".txt", ".docx", ".odt")
+from pypdf import PdfReader
+from pypdf.errors import PdfReadError
+
+EXTENSIONS_PERMESES = (".txt", ".docx", ".odt", ".pdf")
 
 # Els documents són text: més enllà d'això, o és un error o és un atac.
 MAXIM_DESCOMPRIMIT = 20 * 1024 * 1024
@@ -109,18 +112,38 @@ def _text_de_odt(contingut: bytes) -> str:
     return "\n".join(paragrafs).strip()
 
 
+def _text_de_pdf(contingut: bytes) -> str:
+    """Extreu el text de cada pàgina del PDF (pypdf)."""
+    try:
+        lector = PdfReader(io.BytesIO(contingut))
+    except (PdfReadError, ValueError, OSError) as error:
+        raise ValueError("No hem pogut llegir el PDF.") from error
+
+    if lector.is_encrypted:
+        raise ValueError("El PDF està protegit amb contrasenya i no el podem llegir.")
+
+    pagines = []
+    for pagina in lector.pages:
+        text = (pagina.extract_text() or "").strip()
+        if text:
+            pagines.append(text)
+    return "\n".join(pagines).strip()
+
+
 def text_del_fitxer(nom: str, contingut: bytes) -> str:
     """Retorna el text pla del document. Llança ValueError amb un missatge en català."""
     extensio = Path(nom or "").suffix.lower()
     if extensio not in EXTENSIONS_PERMESES:
-        raise ValueError("Format no suportat: puja un .txt, .docx o .odt.")
+        raise ValueError("Format no suportat: puja un .txt, .docx, .odt o .pdf.")
 
     if extensio == ".txt":
         text = _text_de_txt(contingut)
     elif extensio == ".docx":
         text = _text_de_docx(contingut)
-    else:
+    elif extensio == ".odt":
         text = _text_de_odt(contingut)
+    else:
+        text = _text_de_pdf(contingut)
 
     if not text:
         raise ValueError("El document no té cap text que es pugui llegir.")

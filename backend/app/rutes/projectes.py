@@ -83,6 +83,7 @@ class PeticioActualitzarSegment(BaseModel):
     """Canvis permesos en un segment des de l'editor."""
 
     text: str | None = None
+    text_veu: str | None = None
     inici: float | None = None
     fi: float | None = None
 
@@ -357,6 +358,10 @@ def actualitzar_segment(
 
     if "text" in canvis:
         segment.text = (canvis["text"] or "").strip()
+    if "text_veu" in canvis:
+        # Buit vol dir «llegeix el text normal»: es desa com a NULL.
+        text_veu = (canvis["text_veu"] or "").strip()
+        segment.text_veu = text_veu or None
     segment.inici = round(inici, 2)
     segment.fi = round(fi, 2)
     # Editar a mà resol el dubte: la persona ja ha revisat el segment.

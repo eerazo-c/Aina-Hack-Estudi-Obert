@@ -1,9 +1,12 @@
-/* Pantalla Inici / Primera visita (04.1.4).
-   "Com vols crear avui?" amb els tres recorreguts i els projectes recents. */
+/* Pantalla Inici / Primera visita (04.2.1_Inici).
+   "Com vols crear avui?" amb els tres recorreguts i els projectes recents,
+   tal com al Figma: barra fosca, targetes grans i files de projectes amb estat. */
 
+import { useEffect, useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import TargetaRecorregut from '../components/TargetaRecorregut/TargetaRecorregut'
-import ProjecteCard from '../components/ProjecteCard/ProjecteCard'
+import ProjecteFila from '../components/ProjecteFila/ProjecteFila'
+import { llistarProjectes } from '../api'
 import './Inici.css'
 
 const RECORREGUTS = [
@@ -12,7 +15,7 @@ const RECORREGUTS = [
   { mode: 'escriu', titol: 'Escriu', desc: 'Escriu o enganxa el teu guió.' },
 ]
 
-const RECENTS = []
+const MAX_RECENTS = 4
 
 /**
  * Pantalla d'inici: triar com crear.
@@ -22,9 +25,23 @@ const RECENTS = []
  * @param {Function} [props.enSeleccionarProjecte] — Callback en triar un projecte recent
  */
 function Inici({ onCanviaPantalla, enTriarMode, enSeleccionarProjecte }) {
+  const [projectes, setProjectes] = useState([])
+
+  useEffect(() => {
+    let vigent = true
+    llistarProjectes()
+      .then((llista) => {
+        if (vigent) setProjectes(Array.isArray(llista) ? llista.slice(0, MAX_RECENTS) : [])
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [])
+
   return (
     <div className="inici" data-tema="clar">
-      <BarraSuperior variant="landing" enCanviarPantalla={onCanviaPantalla} />
+      <BarraSuperior enCanviarPantalla={onCanviaPantalla} />
 
       <main className="inici__main">
         <header className="inici__cap">
@@ -51,12 +68,21 @@ function Inici({ onCanviaPantalla, enTriarMode, enSeleccionarProjecte }) {
         {/* Projectes recents */}
         <section className="inici__recents" aria-label="Projectes recents">
           <h2 className="inici__recents-titol">Projectes recents</h2>
-          <div className="inici__recents-llista">
-            {RECENTS.length === 0 && <p>Els projectes recents apareixeran aquí quan estiguin connectats.</p>}
-            {RECENTS.map((p) => (
-              <ProjecteCard key={p.id} projecte={p} enSeleccionar={enSeleccionarProjecte} />
-            ))}
-          </div>
+          {projectes.length === 0 ? (
+            <p className="inici__buit">
+              Encara no hi ha projectes. Comença amb Parla, Signa o Escriu.
+            </p>
+          ) : (
+            <div className="inici__recents-llista">
+              {projectes.map((projecte) => (
+                <ProjecteFila
+                  key={projecte.id}
+                  projecte={projecte}
+                  enSeleccionar={enSeleccionarProjecte}
+                />
+              ))}
+            </div>
+          )}
         </section>
       </main>
     </div>

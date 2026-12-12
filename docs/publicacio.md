@@ -25,7 +25,7 @@ L'estat del projecte passa a **`publicant`** i, en acabar, a **`publicat`** (ho 
 | `vtt` | ✅ | `subtitols.vtt` (el que reprodueix el navegador; text escapat) |
 | `pagina_oberta` | ✅ sempre | `index.html` + `qr.svg` |
 | `video` | ✅ amb ffmpeg | `video.mp4` amb els subtítols **cremats** (`sortides/video.py`), només si el fitxer original és vídeo: un projecte només d'àudio no en genera. Si ffmpeg no hi és o falla, es copia l'original i la sortida queda pendent |
-| `audio` | ✅ si Matxa está configurado | `veu.mp3` (la voz de la variante elegida) |
+| `audio` | ✅ si Matxa está configurado | `veu.mp3` (la voz de la variante elegida; lee `segments.text_veu` si existe) |
 | `lectura_facil` | ✅ | `lectura_facil.txt` (model d'Aina) i `lectura_facil.mp3` (Matxa) |
 
 Aquestes sortides **no fan fallar la publicació**: si una falla (sense `MATXA_URL`, sense
