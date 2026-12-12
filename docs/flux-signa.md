@@ -42,6 +42,11 @@ Datos que **ya fijan los tests** (no los cambies):
 { "LSC_ADEU": "Adéu", "LSC_BONA_NIT": "Bona nit", "LSC_NOM": "Nom" }
 ```
 
+> **Ja està creat:** `backend/app/sign_language/data/vocabulari.json` té els 20 signes i una
+> carpeta per signe a `data/raw/`. Els **8 de la demo** («Pa de pagès») són **PA, FARINA,
+> AIGUA, SAL, PASTAR, MASSA, FORN i AVUI**: amb aquests vuit ja es pot gravar, entrenar i fer
+> la demo. Si canvieu la llista, canvieu el JSON i el nom de les carpetes alhora.
+
 Ejemplo de `data/vocabulari.json` alineado con la demo «Pa de pagès» (20 signos: cópialo tal
 cual y ajústalo si Isra cambia la lista):
 
@@ -134,10 +139,10 @@ python eines/estudi.py --persona eli --repeticions 15
 
 Tres cosas importantes:
 
-1. **Las glosses tienen que llevar el prefijo `LSC_`.** La herramienta arranca la lista desde
-   `signes_prova.txt` con `SI`, `NO`, `AIGUA`… y el entrenamiento solo acepta los identificadores
-   del vocabulario (`LSC_SI`, `LSC_NO`…). Edita `signes_prova.txt` (o `dades/signes.json` si ya
-   existe de una sesión anterior) **antes** de empezar.
+1. **Las glosses tienen que llevar el prefijo `LSC_`.** `signes_prova.txt` ya trae los ocho
+   signos de la demo con el prefijo (`LSC_PA`, `LSC_FARINA`…). Si ya habías abierto la
+   herramienta antes y tienes un `dades/signes.json` viejo con `SI`, `NO`, `AIGUA`…, bórralo
+   (o cambia esas glosses) antes de empezar.
 2. Se guarda en `lsc_reconeixement/dades/punts/<LSC_ID>/<persona>_<n>.npz` (y los vídeos en
    `dades/videos/`). Nada de eso va a git.
 3. Para entrenar desde ahí, dile dónde están los puntos:

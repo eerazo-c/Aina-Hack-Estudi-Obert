@@ -10,7 +10,14 @@ from lsc import config, enquadrament
 from lsc.album import Album
 from lsc.avaluacio import s_assembla_a_un_altre
 from lsc.classificador import carregar_carpeta
-from lsc.emmagatzematge import Magatzem, identificador, llegir_metadades, llegir_punts, normalitzar_glosa
+from lsc.emmagatzematge import (
+    ARREL_PROJECTE,
+    Magatzem,
+    identificador,
+    llegir_metadades,
+    llegir_punts,
+    normalitzar_glosa,
+)
 from sintetics import signe_sintetic
 
 
@@ -34,7 +41,14 @@ def test_persones(tmp_path):
 
 def test_signes_comencen_amb_la_llista_de_prova(tmp_path):
     magatzem = Magatzem(tmp_path)
-    assert magatzem.signes()[:2] == ["SI", "NO"]
+    # La llista inicial surt del fitxer de signes, sigui quina sigui: no es fixa aquí.
+    ruta_llista = ARREL_PROJECTE / config.FITXER_SIGNES_INICIALS
+    inicials = [
+        normalitzar_glosa(linia)
+        for linia in ruta_llista.read_text(encoding="utf-8").splitlines()
+        if linia.strip()
+    ]
+    assert magatzem.signes() == inicials
     assert magatzem.afegir_signe("bon dia") == "BON_DIA"
     assert Magatzem(tmp_path).signes()[-1] == "BON_DIA"
 
