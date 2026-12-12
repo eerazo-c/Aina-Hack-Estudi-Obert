@@ -1,95 +1,61 @@
-/* Selector de variant i veu. */
+/* Selector de variant i veu en píldores. */
 .selector-veu {
   display: flex;
   flex-direction: column;
   gap: var(--espai-3);
 }
 
-.selector-veu__camps {
+.selector-veu__fila {
   display: flex;
-  gap: var(--espai-4);
+  align-items: center;
+  gap: var(--espai-2);
   flex-wrap: wrap;
 }
 
-.selector-veu__select {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espai-1);
-  min-width: 180px;
-}
-
-.selector-veu__label {
-  font-family: var(--font-cos);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-secundari);
-}
-
-.selector-veu__boto {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espai-2);
-  padding: 10px 14px;
-  border-radius: 12px;
+.selector-veu__pilo {
+  padding: 8px 14px;
+  border-radius: 999px;
   border: 1px solid var(--color-vora);
   background: var(--color-fons);
   color: var(--color-text);
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.selector-veu__boto:hover {
-  background: var(--color-superficie);
+.selector-veu__pilo:hover {
+  border-color: var(--color-text-secundari);
 }
 
-.selector-veu__boto[data-focus-visible] {
+.selector-veu__pilo--triada {
+  background: var(--color-parla);
+  border-color: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.selector-veu__pilo--fosca {
+  background: var(--primitiu-tinta);
+  border-color: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+}
+
+.selector-veu__pilo[data-focus-visible] {
   box-shadow: var(--anell-focus);
   outline: none;
 }
 
-.selector-veu__popover {
-  min-width: var(--trigger-width, 180px);
-  padding: 4px;
-  background: var(--color-fons);
-  border: 1px solid var(--color-vora);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-}
-
-.selector-veu__llista {
-  max-height: 240px;
-  overflow: auto;
-  outline: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.selector-veu__item {
-  padding: 8px 12px;
-  border-radius: 8px;
+.selector-veu__ajuda {
   font-family: var(--font-cos);
-  font-size: 15px;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.selector-veu__item[data-focused] {
-  background: var(--color-superficie);
-}
-
-.selector-veu__item[data-selected] {
-  background: color-mix(in srgb, var(--color-signa) 12%, transparent);
-  color: var(--color-signa);
-  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-text-secundari);
 }
 
 .selector-veu__nota {
   font-family: var(--font-cos);
-  font-size: 15px;
+  font-size: 14px;
   color: var(--color-text-secundari);
   margin: 0;
+  line-height: 1.4;
 }

@@ -1,4 +1,4 @@
-/* Pantalla de publicar amb react-aria-components per accessibilitat. */
+/* Pantalla Publicar (04.6.1): dues columnes, avís i targetes de sortides. */
 .publicar {
   min-height: 100vh;
   display: flex;
@@ -8,35 +8,112 @@
 
 .publicar__cos {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 48px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 0 64px;
+  align-items: start;
+}
+
+.publicar__esquerra {
   display: flex;
   flex-direction: column;
-  gap: var(--espai-8);
-  max-width: 900px;
-  margin: 0 auto;
-  padding: var(--espai-8) var(--espai-4);
+  gap: var(--espai-4);
+  position: sticky;
+  top: 120px;
 }
 
-.publicar__avís {
-  padding: var(--espai-4) var(--espai-6);
-  background: color-mix(in srgb, var(--color-parla) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-parla) 30%, transparent);
-  border-radius: var(--radi-s);
+/* Peces de la marca de la capçalera */
+.publicar__formes {
+  display: grid;
+  grid-template-columns: 30px 30px;
+  gap: 6px;
+}
+
+.publicar__forma {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.publicar__forma--blava {
+  background: var(--color-signa);
+  border-radius: 0 100% 0 0;
+}
+
+.publicar__forma--coral {
+  background: var(--color-parla);
+  border-radius: 50% 0 50% 0;
+}
+
+.publicar__forma--tinta {
+  background: var(--primitiu-tinta);
+  border-radius: 0 100% 0 0;
+}
+
+.publicar__forma--menta {
+  background: var(--color-escriu);
+  border-radius: 50% 0 50% 0;
+}
+
+.publicar__titol {
+  margin: 0;
+  font-family: var(--font-titols);
+  font-size: clamp(48px, 5vw, 72px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  max-width: 420px;
+}
+
+.publicar__desc {
+  margin: 0;
   font-family: var(--font-cos);
-  font-size: var(--tipus-petit);
-  color: var(--color-parla);
-  display: flex;
-  gap: var(--espai-2);
-  align-items: flex-start;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-text);
+  max-width: 380px;
 }
 
-.publicar__avís span {
-  font-size: 20px;
-  flex-shrink: 0;
+/* Avís de frases pendents */
+.publicar__avís {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espai-1);
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border-radius: 16px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.publicar__avís strong {
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .publicar__avís p {
   margin: 0;
-  line-height: 1.5;
+  font-size: 14px;
+  color: var(--color-text-secundari);
+  line-height: 1.4;
+}
+
+.publicar__enllac {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-enllac);
+  font-family: var(--font-cos);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .publicar__sortides {
@@ -45,57 +122,23 @@
   gap: var(--espai-4);
 }
 
-.publicar__format {
-  padding: var(--espai-4) var(--espai-6);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-m);
-  background: var(--color-superficie);
+.publicar__sortides .informe {
+  margin-top: var(--espai-2);
 }
 
-.publicar__format h3,
-.publicar__format p {
-  margin: 0;
+@media (max-width: 900px) {
+  .publicar__cos {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 24px 20px 48px;
+  }
+
+  .publicar__esquerra {
+    position: static;
+  }
+
+  .publicar__titol {
+    font-size: 48px;
+  }
 }
 
-.publicar__nota {
-  color: var(--color-text-secundari);
-}
-
-.publicar__accions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espai-3);
-}
-
-.publicar__accions button {
-  padding: var(--espai-3) var(--espai-4);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-s);
-  background: var(--color-superficie);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.publicar__accions button:focus-visible {
-  outline: 3px solid var(--anell-focus);
-  outline-offset: 2px;
-}
-
-/* Tria de variant i veu */
-.publicar__veu {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espai-3);
-  padding: var(--espai-4) var(--espai-6);
-  background: var(--color-superficie);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-m);
-}
-
-.publicar__veu-titol {
-  font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
-  color: var(--color-text);
-  margin: 0;
-}

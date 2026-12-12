@@ -6,12 +6,10 @@
 import { useEffect, useState } from 'react'
 import { Button } from 'react-aria-components'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
-import PublicarCap from '../components/PublicarCap/PublicarCap'
 import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
 import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
-import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
 import { obtenirSegments, obtenirVeus, publicarProjecte, obtenirInforme, arreglarIndicador } from '../api'
 import './Publicar.css'
 
@@ -145,6 +143,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     })
 
   const gestionaPublica = async () => {
+    if (publicant) return
     setAvis(null)
     if (!projecteId) {
       setAvis('No hi ha cap projecte obert. Torna a crear-lo des de Parla, Signa o Escriu.')
@@ -185,105 +184,107 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
       />
 
       <main className="publicar__cos">
-        {/* Capçalera */}
-        <PublicarCap
-          mode={projecte?.mode || 'parla'}
-          titol="Com vols arribar?"
-          desc={
-            projecte?.titol
-              ? `Projecte «${projecte.titol}». Ja hem marcat el que funciona per a més gent: pots canviar-ho.`
-              : 'Ja hem marcat el que funciona per a més gent. Pots canviar-ho.'
-          }
-        />
-
-        {/* Avís de dubtes pendents (dels segments reals) */}
-        {dubtes > 0 && (
-          <div className="publicar__avís" role="alert">
-            <span>⚠️</span>
-            <p>
-              Queden {dubtes} {dubtes === 1 ? 'frase' : 'frases'} per revisar
-            </p>
-            <p>Pots publicar igualment, però et recomanem revisar-les.</p>
+        <div className="publicar__esquerra">
+          <div className="publicar__formes" aria-hidden="true">
+            <span className="publicar__forma publicar__forma--blava" />
+            <span className="publicar__forma publicar__forma--coral" />
+            <span className="publicar__forma publicar__forma--tinta" />
+            <span className="publicar__forma publicar__forma--menta" />
           </div>
-        )}
 
-        {/* Error de publicació */}
-        {avis && (
-          <div className="publicar__avís" role="alert">
-            <span>⚠️</span>
-            <p>{avis}</p>
-            <Button className="publicar__segueix" onPress={gestionaSegueixSensePublicar}>
-              Vés a la Pàgina Oberta igualment
-            </Button>
-          </div>
-        )}
+          <h1 className="publicar__titol">Com vols arribar?</h1>
+          <p className="publicar__desc">
+            Ja hem marcat el que funciona per a més gent. Pots canviar-ho.
+          </p>
 
-        {/* Llista de sortides */}
-        <section className="publicar__sortides" aria-label="Sortides disponibles">
-          <h2 className="sr-only">Tria quines sortides vols</h2>
+          {dubtes > 0 && (
+            <div className="publicar__avís" role="alert">
+              <strong>
+                ! Queden {dubtes} {dubtes === 1 ? 'frase' : 'frases'} per revisar
+              </strong>
+              <p>Pots publicar igualment, però et recomanem revisar-les.</p>
+              <Button
+                className="publicar__enllac"
+                onPress={() =>
+                  enCanviaPantalla?.(
+                    projecte?.mode === 'signa'
+                      ? 'signa'
+                      : projecte?.mode === 'escriu'
+                        ? 'escriu'
+                        : 'parla',
+                  )
+                }
+              >
+                Revisa-les →
+              </Button>
+            </div>
+          )}
 
+          {avis && (
+            <div className="publicar__avís" role="alert">
+              <strong>! {avis}</strong>
+              <Button className="publicar__enllac" onPress={gestionaSegueixSensePublicar}>
+                Vés a la Pàgina Oberta igualment →
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="publicar__sortides" aria-label="Sortides disponibles">
           <SortidaCheckbox
             id="subtitols"
             titol="Subtítols per a persones sordes"
             desc="Segueixen la norma UNE 153010: dues línies, ritme de lectura i sons entre claudàtors."
             checked={sortides.subtitols}
             onCheckedChange={(checked) => gestionaCanviaSortida('subtitols', checked)}
+            enEnllac={() => enCanviaPantalla?.('estats')}
           />
-
-          {/* El mode Escriu no té vídeo: només s'ofereix la quema de subtítols si n'hi ha. */}
-          {projecte?.mode !== 'escriu' && (
-            <SortidaCheckbox
-              id="video"
-              titol="Vídeo amb els subtítols a dins"
-              desc="El teu vídeo amb els subtítols cremats, per compartir tal qual."
-              checked={sortides.video}
-              onCheckedChange={(checked) => gestionaCanviaSortida('video', checked)}
-            />
-          )}
 
           <SortidaCheckbox
             id="veu"
+            punt="var(--color-parla)"
             titol="Veu en la teva variant"
             desc="La teva veu, llegida en una variant del català."
             checked={sortides.veu}
             onCheckedChange={(checked) => gestionaCanviaSortida('veu', checked)}
-          />
+            enEnllac={() => enCanviaPantalla?.('estats')}
+          >
+            <SelectorVeu
+              variant={variant}
+              veu={veuValida}
+              veus={veus ?? undefined}
+              enCanviarVariant={gestionaCanviVariant}
+              enCanviarVeu={setVeu}
+            />
+          </SortidaCheckbox>
 
           <SortidaCheckbox
             id="lectura_facil"
+            punt="var(--color-escriu)"
             titol="Lectura fàcil"
             desc="Una versió amb frases curtes, amb text i àudio."
             checked={sortides.lectura_facil}
             onCheckedChange={(checked) => gestionaCanviaSortida('lectura_facil', checked)}
+            enEnllac={() => enCanviaPantalla?.('estats')}
           />
 
-          {/* El vídeo vertical (9:16) és F14 i queda fora de l'abast de la demo. */}
-        </section>
+          {projecte?.mode !== 'escriu' && (
+            <SortidaCheckbox
+              id="video"
+              punt="var(--color-signa)"
+              titol="Deixa baixar el vídeo"
+              desc="A la Pàgina Oberta, qui mira podrà baixar el vídeo amb subtítols. El text i l'àudio sempre es poden baixar."
+              checked={sortides.video}
+              onCheckedChange={(checked) => gestionaCanviaSortida('video', checked)}
+              enEnllac={() => enCanviaPantalla?.('estats')}
+            />
+          )}
 
-        {/* Tria de variant i veu (F08) */}
-        <section className="publicar__veu" aria-label="Variant i veu">
-          <h2 className="publicar__veu-titol">Veu en la teva variant</h2>
-          <SelectorVeu
-            variant={variant}
-            veu={veuValida}
-            veus={veus ?? undefined}
-            enCanviarVariant={gestionaCanviVariant}
-            enCanviarVeu={setVeu}
+          <Informe
+            indicadors={informe.length ? informe : undefined}
+            onArregla={gestionaArreglar}
           />
-        </section>
-
-        {/* Informe d'accessibilitat */}
-        <Informe
-          indicadors={informe.length ? informe : undefined}
-          onArregla={gestionaArreglar}
-        />
-
-        {/* Accions */}
-        <PublicarAccions
-          enPremerProva={gestionaProva}
-          enPremerPublica={gestionaPublica}
-          publicant={publicant}
-        />
+        </div>
       </main>
 
       {/* Diàleg "Prova-ho com…" */}

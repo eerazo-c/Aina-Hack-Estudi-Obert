@@ -1,79 +1,99 @@
-/* Checkbox de sortida adaptat a react-aria-components.
-   Accessible amb labels clars i descripció per a lectors de pantalla. */
+/* Targeta de sortida de Publicar. */
 .sortida-checkbox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+  width: 100%;
+  padding: var(--espai-6);
+  background: var(--color-superficie);
+  border-radius: 18px;
+}
+
+.sortida-checkbox__cap {
   display: flex;
   align-items: flex-start;
   gap: var(--espai-4);
-  padding: var(--espai-4) var(--espai-6);
-  background: var(--color-superficie);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-m);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-}
-
-.sortida-checkbox:hover {
-  border-color: var(--color-text-secundari);
-  background: var(--color-fons);
-}
-
-.sortida-checkbox[data-selected] {
-  border-color: var(--color-parla);
-  background: color-mix(in srgb, var(--color-parla) 8%, transparent);
-}
-
-.sortida-checkbox[data-focus-visible] {
-  box-shadow: var(--anell-focus);
-  outline: none;
 }
 
 .sortida-checkbox__casella {
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radi-s);
-  border: 2px solid var(--color-vora);
-  background: var(--color-fons);
-  display: flex;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 2px solid var(--primitiu-tinta);
+  background: transparent;
+  color: transparent;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-cos);
+  font-size: 16px;
+  font-weight: 700;
   flex-shrink: 0;
-  margin-top: 2px;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
 
-[data-selected] .sortida-checkbox__casella {
-  background: var(--color-parla);
-  border-color: var(--color-parla);
+.sortida-checkbox__casella--triada {
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
 }
 
-.sortida-checkbox__check-icon {
-  width: 16px;
-  height: 16px;
-  stroke: white;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-[data-selected] .sortida-checkbox__check-icon {
-  opacity: 1;
+.sortida-checkbox__cap[data-focus-visible] .sortida-checkbox__casella {
+  box-shadow: var(--anell-focus);
 }
 
 .sortida-checkbox__cos {
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .sortida-checkbox__titol {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
   font-family: var(--font-titols);
-  font-size: var(--tipus-titol-2);
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   color: var(--color-text);
-  margin: 0 0 var(--espai-2);
+}
+
+.sortida-checkbox__punt {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .sortida-checkbox__desc {
   font-family: var(--font-cos);
-  font-size: var(--tipus-cos-m);
-  color: var(--color-text-secundari);
-  margin: 0;
+  font-size: 15px;
   line-height: 1.5;
+  color: var(--color-text-secundari);
+}
+
+.sortida-checkbox__enllac {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-enllac);
+  font-family: var(--font-cos);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .sortida-checkbox {
+    padding: var(--espai-4);
+  }
+
+  .sortida-checkbox__titol {
+    font-size: 22px;
+  }
 }

@@ -1,12 +1,9 @@
-/* Selector de variant i veu (F08 · 26:412 del Figma).
-   Dues llistes desplegables accessibles (react-aria Select): variant del català
-   i veu concreta. Si el backend retorna les veus (GET /api/veus), es fan servir
-   les seves; si no, les d'exemple. Nota sobre les variants sense veu. */
+/* Selector de variant i veu en píldores (F08 · 26:412 del Figma).
+   Les variants del català i les veus disponibles es trien amb botons. */
 
-import { Button, Label, ListBox, ListBoxItem, Popover, Select, SelectValue } from 'react-aria-components'
+import { Button } from 'react-aria-components'
 import './SelectorVeu.css'
 
-/* Variants del català que entén el contracte (POST /publica · variant). */
 const VARIANTS = [
   { id: 'central', nom: 'Central' },
   { id: 'balear', nom: 'Balear' },
@@ -14,11 +11,11 @@ const VARIANTS = [
   { id: 'valencia', nom: 'Valencià' },
 ]
 
-/* Veus d'exemple mentre GET /api/veus no estigui disponible. */
 const VEUS_EXEMPLE = [
-  { id: 'veu-1', nom: 'Veu 1', variant: null },
-  { id: 'veu-2', nom: 'Veu 2', variant: null },
-  { id: 'veu-3', nom: 'Veu 3', variant: null },
+  { id: '0', nom: 'Veu 0', variant: null },
+  { id: '2', nom: 'Veu 2', variant: null },
+  { id: '4', nom: 'Veu 4', variant: null },
+  { id: '6', nom: 'Veu 6', variant: null },
 ]
 
 /**
@@ -38,48 +35,35 @@ function SelectorVeu({ variant, veu, veus, enCanviarVariant, enCanviarVeu }) {
 
   return (
     <div className="selector-veu">
-      <div className="selector-veu__camps">
-        <Select
-          className="selector-veu__select"
-          selectedKey={variant}
-          onSelectionChange={enCanviarVariant}
-        >
-          <Label className="selector-veu__label">Variant</Label>
-          <Button className="selector-veu__boto">
-            <SelectValue />
-            <span aria-hidden="true">▾</span>
+      <div className="selector-veu__fila" role="group" aria-label="Variant del català">
+        {VARIANTS.map((opcio) => (
+          <Button
+            key={opcio.id}
+            className={`selector-veu__pilo${
+              variant === opcio.id ? ' selector-veu__pilo--triada' : ''
+            }`}
+            onPress={() => enCanviarVariant?.(opcio.id)}
+            aria-pressed={variant === opcio.id}
+          >
+            {opcio.nom}
           </Button>
-          <Popover className="selector-veu__popover">
-            <ListBox className="selector-veu__llista">
-              {VARIANTS.map((v) => (
-                <ListBoxItem key={v.id} id={v.id} className="selector-veu__item">
-                  {v.nom}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        ))}
+      </div>
 
-        <Select
-          className="selector-veu__select"
-          selectedKey={veu}
-          onSelectionChange={enCanviarVeu}
-        >
-          <Label className="selector-veu__label">Veu</Label>
-          <Button className="selector-veu__boto">
-            <SelectValue />
-            <span aria-hidden="true">▾</span>
+      <div className="selector-veu__fila" role="group" aria-label="Veu">
+        {opcions.map((opcio) => (
+          <Button
+            key={opcio.id}
+            className={`selector-veu__pilo${
+              veu === opcio.id ? ' selector-veu__pilo--fosca' : ''
+            }`}
+            onPress={() => enCanviarVeu?.(opcio.id)}
+            aria-pressed={veu === opcio.id}
+          >
+            ▶ {opcio.nom}
           </Button>
-          <Popover className="selector-veu__popover">
-            <ListBox className="selector-veu__llista">
-              {opcions.map((v) => (
-                <ListBoxItem key={v.id} id={v.id} className="selector-veu__item">
-                  {v.nom}
-                </ListBoxItem>
-              ))}
-            </ListBox>
-          </Popover>
-        </Select>
+        ))}
+        <span className="selector-veu__ajuda">Escolta abans de triar</span>
       </div>
 
       <p className="selector-veu__nota">

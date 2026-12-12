@@ -1,18 +1,20 @@
-/* Checkbox de sortida adaptat a react-aria-components.
-   Accessible amb labels clars i descripció per a lectors de pantalla. */
+/* Targeta d'una sortida de Publicar: checkbox gran + títol + descripció + enllaç.
+   El contingut extra (selector de veu) es passa com a children. */
 
 import { Checkbox } from 'react-aria-components'
 import './SortidaCheckbox.css'
 
 /**
- * Checkbox per a cada opció de sortida.
+ * Targeta d'opció de sortida.
  * @param {Object} props
- * @param {string} props.id — Identificador únic
- * @param {string} props.titol — Títol de l'opció
- * @param {string} props.desc — Descripció detallada
- * @param {boolean} [props['checked']=true] — Per defecte marcat
- * @param {Function} [props['onCheckedChange']] — Callback quan es canvia
- * @param {string} [props['aria-label']] — Etiqueta accessible
+ * @param {string} props.id
+ * @param {string} props.titol
+ * @param {string} props.desc
+ * @param {boolean} [props.checked=true]
+ * @param {Function} [props.onCheckedChange]
+ * @param {string} [props.punt] — Color del punt del títol
+ * @param {string} [props.enllac='Què vol dir?'] — Text de l'enllaç d'ajuda
+ * @param {Function} [props.enEnllac]
  */
 function SortidaCheckbox({
   id,
@@ -20,26 +22,42 @@ function SortidaCheckbox({
   desc,
   checked = true,
   onCheckedChange,
-  ...rest
+  punt,
+  enllac = 'Què vol dir?',
+  enEnllac,
+  children,
 }) {
   return (
-    <Checkbox
-      id={id}
-      className="sortida-checkbox"
-      defaultSelected={checked}
-      onChange={onCheckedChange}
-      {...rest}
-    >
-      <div className="sortida-checkbox__casella">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" className="sortida-checkbox__check-icon">
-          <path d="M4 10l4 4 8-8" />
-        </svg>
-      </div>
-      <div className="sortida-checkbox__cos">
-        <h3 className="sortida-checkbox__titol">{titol}</h3>
-        <p className="sortida-checkbox__desc">{desc}</p>
-      </div>
-    </Checkbox>
+    <div className={`sortida-checkbox${checked ? ' sortida-checkbox--triada' : ''}`}>
+      <Checkbox
+        id={id}
+        className="sortida-checkbox__cap"
+        isSelected={checked}
+        onChange={onCheckedChange}
+      >
+        <span
+          className={`sortida-checkbox__casella${checked ? ' sortida-checkbox__casella--triada' : ''}`}
+          aria-hidden="true"
+        >
+          ✓
+        </span>
+        <span className="sortida-checkbox__cos">
+          <span className="sortida-checkbox__titol">
+            {punt && <span className="sortida-checkbox__punt" style={{ background: punt }} />}
+            {titol}
+          </span>
+          <span className="sortida-checkbox__desc">{desc}</span>
+        </span>
+      </Checkbox>
+
+      {enllac && (
+        <button type="button" className="sortida-checkbox__enllac" onClick={enEnllac}>
+          {enllac} →
+        </button>
+      )}
+
+      {children}
+    </div>
   )
 }
 
