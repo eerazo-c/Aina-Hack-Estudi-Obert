@@ -75,7 +75,7 @@ def test_api_accepta_el_text_i_l_encua(entorn, tmp_path, monkeypatch):
     )
 
     assert resposta.status_code == 202
-    assert resposta.json() == {"estat": "encuat"}
+    assert resposta.json() == {"estat": "processant"}
     bd = sessio()
     try:
         projecte = bd.query(Projecte).filter_by(id=projecte_id).first()

@@ -8,6 +8,7 @@ import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import EscriuGuio from '../components/EscriuGuio/EscriuGuio'
 import EscriuClar from '../components/EscriuClar/EscriuClar'
 import EscriuEditor from '../components/EscriuEditor/EscriuEditor'
+import CampTitol from '../components/CampTitol/CampTitol'
 import { crearProjecte, pujarText } from '../api'
 import './Escriu.css'
 
@@ -60,6 +61,7 @@ function titolDelText(text) {
 function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
   const [pas, setPas] = useState('guio')
   const [text, setText] = useState(TEXT_INICIAL)
+  const [titol, setTitol] = useState('')
   const [enviant, setEnviant] = useState(false)
   const [error, setError] = useState(null)
   // Les frases de l'editor surten del que ha escrit la persona, no d'un exemple.
@@ -75,7 +77,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
         Array.isArray(frasesEditades) && frasesEditades.length
           ? frasesEditades.map((frase) => frase.text).join(' ')
           : text
-      const projecte = await crearProjecte('escriu', titolDelText(textFinal))
+      const projecte = await crearProjecte('escriu', titol.trim() || titolDelText(textFinal))
       enProjecteCreat?.(projecte)
       await pujarText(projecte.id, textFinal)
       onCompleta?.()
@@ -103,6 +105,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
               titol="Escriu"
               desc="Escriu, enganxa o puja el teu text. El convertirem en veu, subtítols i lectura fàcil."
             />
+            <CampTitol valor={titol} enCanviar={setTitol} />
             <EscriuGuio
               valor={text}
               enCanviar={setText}

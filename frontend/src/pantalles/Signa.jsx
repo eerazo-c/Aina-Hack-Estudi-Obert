@@ -11,6 +11,7 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
+import CampTitol from '../components/CampTitol/CampTitol'
 import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSegment, actualitzarSigne, urlVideoProjecte } from '../api'
 import './Signa.css'
 
@@ -85,6 +86,7 @@ function SignaCap({ desc }) {
  */
 function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState('pujada')
+  const [titol, setTitol] = useState('')
   const [projecteId, setProjecteId] = useState(null)
   const [frases, setFrases] = useState(null)
   const [errorApi, setErrorApi] = useState(null)
@@ -93,7 +95,10 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
     setErrorApi(null)
     setPas('processant')
     try {
-      const projecte = await crearProjecte({ mode: 'signa', titol: titolDelFitxer(fitxer) })
+      const projecte = await crearProjecte({
+        mode: 'signa',
+        titol: titol.trim() || titolDelFitxer(fitxer),
+      })
       setProjecteId(projecte.id)
       enProjecteCreat?.(projecte)
       await pujarFitxer(projecte.id, fitxer)
@@ -170,6 +175,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
         {pas === 'pujada' && (
           <>
             <SignaCap desc="Puja un vídeo on surtis signant o grava'l ara amb la càmera. Reconeixem els signes d'un vocabulari tancat." />
+            <CampTitol valor={titol} enCanviar={setTitol} />
             <ParlaPujada
               enTriaFitxer={gestionaTriaFitxer}
               enGrava={() => setPas('permisos')}

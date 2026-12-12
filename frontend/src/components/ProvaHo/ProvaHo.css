@@ -179,6 +179,7 @@
   font-size: 15px;
   color: var(--color-text-secundari);
   margin: 0;
+}
 
 /* Diverses línies de subtítol reals, una sota l'altra dins del vídeo. */
 .prova-ho__subtitols {
@@ -188,4 +189,7 @@
   width: 100%;
 }
 
+/* Àudio real del projecte publicat. */
+.prova-ho__audio-real {
+  width: 100%;
 }

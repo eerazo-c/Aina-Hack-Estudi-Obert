@@ -249,7 +249,7 @@ def _encuar_processament(projecte: Projecte, ruta: Path, bd: Session) -> Respost
             detail="No s'ha pogut encuar el processament del fitxer.",
         ) from error
 
-    return RespostaPujada(estat=projecte.estat)
+    return RespostaPujada(estat="processant")
 
 
 @enrutador.get("/{projecte_id}/estat", response_model=RespostaEstat)

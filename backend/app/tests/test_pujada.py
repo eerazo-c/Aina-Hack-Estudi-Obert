@@ -73,4 +73,4 @@ def test_api_accepta_un_video_llegible(entorn, tmp_path, monkeypatch):
     )
 
     assert resposta.status_code == 202
-    assert resposta.json() == {"estat": "encuat"}
+    assert resposta.json() == {"estat": "processant"}

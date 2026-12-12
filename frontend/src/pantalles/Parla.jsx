@@ -9,6 +9,7 @@ import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
 import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
+import CampTitol from '../components/CampTitol/CampTitol'
 import './Parla.css'
 
 /* Títol per defecte a partir del fitxer: el nom sense extensió és millor que
@@ -23,6 +24,9 @@ function titolDelFitxer(fitxer) {
 
 function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState(projecte?.id ? 'processant' : 'pujada')
+  const [titol, setTitol] = useState(
+    projecteTitol && projecteTitol !== 'Projecte nou' ? projecteTitol : '',
+  )
   const [projecteActual, setProjecteActual] = useState(projecte)
   const [segments, setSegments] = useState([])
   const [fitxerActual, setFitxerActual] = useState(null)
@@ -49,10 +53,8 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
     try {
       let projecteCreat = projecteActual
       if (!projecteCreat?.id) {
-        const titol = projecteTitol && projecteTitol !== 'Projecte nou'
-          ? projecteTitol
-          : titolDelFitxer(fitxer)
-        projecteCreat = await crearProjecte('parla', titol)
+        const titolFinal = titol.trim() || titolDelFitxer(fitxer)
+        projecteCreat = await crearProjecte('parla', titolFinal)
         setProjecteActual(projecteCreat)
         enProjecteCreat?.(projecteCreat)
       }
@@ -140,6 +142,7 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
         {error && <p className="parla__error" role="alert">{error}</p>}
         {(pas === 'pujada' || pas === 'gravacio') && <>
           <ParlaCap desc="Puja un vídeo o un àudio, o grava’l ara amb la càmera." />
+          <CampTitol valor={titol} enCanviar={setTitol} />
           {pas === 'pujada' ? (
             <ParlaPujada enTriaFitxer={gestionaFitxer} enGrava={() => setPas('gravacio')} />
           ) : (

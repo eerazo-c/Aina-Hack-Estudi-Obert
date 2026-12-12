@@ -281,7 +281,14 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
       </main>
 
       {/* Diàleg "Prova-ho com…" */}
-      <ProvaHo obert={provaOberta} enTancar={() => setProvaOberta(false)} frases={frases} />
+      <ProvaHo
+        obert={provaOberta}
+        enTancar={() => setProvaOberta(false)}
+        frases={frases}
+        projecteId={projecteId}
+        teFacil={Boolean(informe.find((fila) => fila.indicador === 'facil' && fila.correcte))}
+        teVeu={Boolean(informe.find((fila) => fila.indicador === 'audio' && fila.correcte))}
+      />
     </div>
   )
 }
