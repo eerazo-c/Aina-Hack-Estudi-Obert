@@ -33,8 +33,9 @@ Es un objeto JSON `clave → texto`:
   (se valida con `LSC_[A-Z0-9]+`; el `_` separa palabras).
 - **Valor:** el texto en catalán que se verá en los subtítulos.
 - Una **carpeta por identificador** en `data/raw/`.
-- **20 entradas**: los tests existentes cuentan 20. Si decides otro tamaño, hay que
-  ajustar `backend/app/sign_language/tests/test_pipeline.py` (3 asserts de `len(...) == 20`).
+- **Tamaño acordado: 30 signos.** El test del vocabulario comprueba que hay al menos 20 y que
+  las carpetas coinciden con el JSON; los dos tests de la API comparan con el propio fichero,
+  así que si añadís más signos **no hay que tocar los tests**.
 
 Datos que **ya fijan los tests** (no los cambies):
 
@@ -42,43 +43,21 @@ Datos que **ya fijan los tests** (no los cambies):
 { "LSC_ADEU": "Adéu", "LSC_BONA_NIT": "Bona nit", "LSC_NOM": "Nom" }
 ```
 
-> **Ja està creat:** `backend/app/sign_language/data/vocabulari.json` té els 20 signes i una
+> **Ja està creat:** `backend/app/sign_language/data/vocabulari.json` té els **30 signes** i una
 > carpeta per signe a `data/raw/`. Els **8 de la demo** («Pa de pagès») són **PA, FARINA,
 > AIGUA, SAL, PASTAR, MASSA, FORN i AVUI**: amb aquests vuit ja es pot gravar, entrenar i fer
-> la demo. Si canvieu la llista, canvieu el JSON i el nom de les carpetes alhora.
+> la demo. Els altres 22 són per tenir vocabulari de reserva (mercat, comprar, obrir…).
 
-Ejemplo de `data/vocabulari.json` alineado con la demo «Pa de pagès» (20 signos: cópialo tal
-cual y ajústalo si Isra cambia la lista):
+El fichero ya existe. Para **añadir un signo**, añade la clave y crea la carpeta (el script de
+abajo las crea todas de golpe):
 
 ```json
-{
-  "LSC_ADEU": "Adéu",
-  "LSC_AIGUA": "Aigua",
-  "LSC_BON_DIA": "Bon dia",
-  "LSC_BONA_NIT": "Bona nit",
-  "LSC_CASA": "Casa",
-  "LSC_COMPRAR": "Comprar",
-  "LSC_DINERS": "Diners",
-  "LSC_FARINA": "Farina",
-  "LSC_FORN": "Forn",
-  "LSC_GRACIES": "Gràcies",
-  "LSC_HOLA": "Hola",
-  "LSC_MERCAT": "Mercat",
-  "LSC_NOM": "Nom",
-  "LSC_PA": "Pa",
-  "LSC_PAGES": "Pagès",
-  "LSC_PASTAR": "Pastar",
-  "LSC_PREU": "Preu",
-  "LSC_SI": "Sí",
-  "LSC_TARONJA": "Taronja",
-  "LSC_UI": "Ui"
-}
+{ "LSC_PREU": "Preu", "LSC_TARONJA": "Taronja" }
 ```
 
-> **Recomendación:** alinea la lista con el guion de la demo («Pa de pagès»: PA, PAGES,
-> FORN, FARINA, MERCAT, COMPRAR, PREU…) para que el jurado entienda lo que se firma, y
-> revísala con personas signantes antes de grabar (`data/validacio_vocabulari.md`, todavía
-> pendiente de crear).
+> **Recomendación:** la lista va alineada con los dos guiones de la demo («Pa de pagès» y
+> «Com arribar al mercat»), para que el jurado entienda lo que se firma. Revísala con personas
+> signantes antes de grabar (`data/validacio_vocabulari.md`, todavía pendiente de crear).
 
 Crea el fichero y las carpetas de una vez:
 

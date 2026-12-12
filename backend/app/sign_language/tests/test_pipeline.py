@@ -22,10 +22,10 @@ from app.sign_language.processament import carrega_vocabulari, processa_carpeta,
 
 
 class ProvesPipeline(unittest.TestCase):
-    def test_vocabulari_te_vint_identificadors_i_carpetes_coincidents(self):
+    def test_vocabulari_i_carpetes_coincideixen(self):
         vocabulari = carrega_vocabulari()
         carpetes = {ruta.name for ruta in RUTA_CRUES.iterdir() if ruta.is_dir()}
-        self.assertEqual(len(vocabulari), 20)
+        self.assertGreaterEqual(len(vocabulari), 20)  # la mida acordada pot créixer
         self.assertTrue(all(identificador.startswith("LSC_") for identificador in vocabulari))
         self.assertEqual(set(vocabulari), carpetes)
         self.assertEqual(vocabulari["LSC_BONA_NIT"], "Bona nit")
@@ -135,7 +135,9 @@ class ProvesPipeline(unittest.TestCase):
         resposta = TestClient(app).get("/api/signa/estat")
         self.assertEqual(resposta.status_code, 200)
         self.assertEqual(resposta.json()["codi_llengua"], "LSC")
-        self.assertEqual(len(resposta.json()["gravacions_per_signe"]), 20)
+        self.assertEqual(
+            len(resposta.json()["gravacions_per_signe"]), len(carrega_vocabulari())
+        )
         self.assertFalse(resposta.json()["model_disponible"])
 
     def test_api_consulta_vocabulari_catala(self):
@@ -144,7 +146,7 @@ class ProvesPipeline(unittest.TestCase):
         dades = resposta.json()
         self.assertEqual(dades["codi_llengua"], "LSC")
         self.assertEqual(dades["nom_llengua"], "Llengua de Signes Catalana")
-        self.assertEqual(len(dades["signes"]), 20)
+        self.assertEqual(len(dades["signes"]), len(carrega_vocabulari()))
         self.assertIn({"id": "LSC_ADEU", "text": "Adéu"}, dades["signes"])
 
     def test_api_rebutja_format_no_valid(self):
