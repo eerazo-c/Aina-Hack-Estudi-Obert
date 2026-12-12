@@ -3,15 +3,19 @@
 from datetime import datetime
 import json
 from pathlib import Path
+import re
 import shutil
 from typing import Literal
+import unicodedata
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.dades import DIRECTORI_PUJADES, Projecte, obtenir_bd
 from app.processos.parla import obtenir_segments_prova
+from app.processos.transcripcio import aplicar_glossari
+from app.sortides.subtitols import generar_srt, generar_vtt
 from app.treballador import obtenir_cua, processar_projecte
 
 enrutador = APIRouter(prefix="/api/projectes", tags=["projectes"])
@@ -29,6 +33,13 @@ class PeticioCrearProjecte(BaseModel):
 
     titol: str = Field(..., min_length=1)
     mode: Literal["parla", "signa", "escriu"] = "parla"
+    glossari: dict[str, str] | None = None
+
+
+class PeticioGlossari(BaseModel):
+    """Dades d'entrada per actualitzar el glossari d'un projecte."""
+
+    glossari: dict[str, str]
 
 
 class RespostaProjecte(BaseModel):
@@ -41,6 +52,7 @@ class RespostaProjecte(BaseModel):
     mode: str
     estat: str
     ruta_fitxer: str | None = None
+    glossari: dict[str, str] | None = None
     creat_el: datetime
 
 
@@ -83,7 +95,17 @@ def crear_projecte(
             detail="El títol del projecte no pot estar buit.",
         )
 
-    projecte = Projecte(titol=titol_net, mode=peticio.mode, estat="creat")
+    glossari_json = (
+        json.dumps(peticio.glossari, ensure_ascii=False)
+        if peticio.glossari is not None
+        else None
+    )
+    projecte = Projecte(
+        titol=titol_net,
+        mode=peticio.mode,
+        estat="creat",
+        glossari_json=glossari_json,
+    )
     bd.add(projecte)
     bd.commit()
     bd.refresh(projecte)
@@ -162,6 +184,33 @@ def obtenir_estat(
     )
 
 
+@enrutador.put("/{projecte_id}/glossari")
+def actualitzar_glossari(
+    projecte_id: str,
+    peticio: PeticioGlossari,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Actualitza el glossari del projecte i el reaplica als segments ja transcrits."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    projecte.glossari_json = json.dumps(peticio.glossari, ensure_ascii=False)
+
+    segments_actualitzats = 0
+    if projecte.resultat_json:
+        resultat = json.loads(projecte.resultat_json)
+        segments = resultat.get("segments", []) if isinstance(resultat, dict) else resultat
+        for segment in segments:
+            if isinstance(segment, dict) and "text" in segment:
+                segment["text"] = aplicar_glossari(segment["text"], peticio.glossari)
+                segments_actualitzats += 1
+        projecte.resultat_json = json.dumps(resultat, ensure_ascii=False)
+
+    bd.commit()
+    return {
+        "glossari": peticio.glossari,
+        "segments_actualitzats": segments_actualitzats,
+    }
+
+
 @enrutador.get("/{projecte_id}/segments")
 def obtenir_segments(
     projecte_id: str,
@@ -171,6 +220,67 @@ def obtenir_segments(
     projecte = _obtenir_projecte_o_404(bd, projecte_id)
 
     if projecte.estat == "llest" and projecte.resultat_json:
-        return json.loads(projecte.resultat_json)
+        resultat = json.loads(projecte.resultat_json)
+        if isinstance(resultat, dict) and "segments" in resultat:
+            return resultat["segments"]
+        return resultat
 
     return obtenir_segments_prova()
+
+
+def _sanititzar_nom_fitxer(titol: str) -> str:
+    """Converteix el títol d'un projecte en un nom de fitxer segur sense accents."""
+    sense_accents = (
+        unicodedata.normalize("NFKD", titol or "")
+        .encode("ascii", "ignore")
+        .decode("ascii")
+    )
+    net = re.sub(r"[^a-zA-Z0-9_-]+", "_", sense_accents).strip("_").lower()
+    return net or "subtitols"
+
+
+def _exportar_subtitols(
+    projecte_id: str,
+    format_sortida: Literal["srt", "vtt"],
+    bd: Session,
+) -> Response:
+    """Genera la resposta descarregable SRT o VTT per a un projecte completat."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    if projecte.estat != "llest" or not projecte.resultat_json:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El projecte encara no té una transcripció disponible per exportar.",
+        )
+
+    resultat = json.loads(projecte.resultat_json)
+    if format_sortida == "srt":
+        contingut = generar_srt(resultat)
+        tipus_media = "application/x-subrip; charset=utf-8"
+    else:
+        contingut = generar_vtt(resultat)
+        tipus_media = "text/vtt; charset=utf-8"
+
+    nom_fitxer = f"{_sanititzar_nom_fitxer(projecte.titol)}.{format_sortida}"
+    return Response(
+        content=contingut.encode("utf-8"),
+        media_type=tipus_media,
+        headers={"Content-Disposition": f'attachment; filename="{nom_fitxer}"'},
+    )
+
+
+@enrutador.get("/{projecte_id}/exportar/srt")
+def exportar_srt(
+    projecte_id: str,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Exporta els subtítols d'un projecte en format SRT."""
+    return _exportar_subtitols(projecte_id, "srt", bd)
+
+
+@enrutador.get("/{projecte_id}/exportar/vtt")
+def exportar_vtt(
+    projecte_id: str,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Exporta els subtítols d'un projecte en format WebVTT."""
+    return _exportar_subtitols(projecte_id, "vtt", bd)
