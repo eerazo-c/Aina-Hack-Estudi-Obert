@@ -16,14 +16,10 @@
   padding: var(--espai-8) var(--espai-4);
 }
 
-/* Avís si l'API no respon (es mostra dades d'exemple) */
-.pantalla-parla__avis {
+.parla__error {
   padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-error);
   border-radius: var(--radi-s);
-  background: color-mix(in srgb, var(--color-parla) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-parla) 35%, transparent);
-  color: var(--color-text);
-  font-family: var(--font-cos);
-  font-size: 15px;
-  margin: 0;
+  color: var(--color-error);
+  background: var(--color-superficie);
 }

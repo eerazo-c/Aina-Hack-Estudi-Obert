@@ -1,7 +1,5 @@
 /* Pantalla de processament: animació + missatge + passos en curs, adaptada a react-aria-components. */
 
-import { useState, useEffect } from 'react'
-import { Button } from 'react-aria-components'
 import './ParlaProcessant.css'
 
 /**
@@ -14,34 +12,16 @@ import './ParlaProcessant.css'
  * @param {Array<{titol: string, icona: string}>} [props.passos] — Passos del procés
  */
 function ParlaProcessant({
-  onCompletat,
-  onCancela,
+  estat,
   titol = 'Estem escoltant el teu vídeo',
-  desc = 'Trigarà uns 40 segons. Pots tancar aquesta pestanya: ho desem tot.',
-  passos = [
-    { titol: 'Escoltant la veu', icona: '🎙' },
-    { titol: 'Escriptura dels subtítols', icona: '✍' },
-    { titol: 'Preparant la veu en central', icona: '🔊' },
-  ],
+  desc = 'La transcripció s’està processant. Aquesta pantalla s’actualitzarà quan estigui a punt.',
 }) {
-  const [pasActual, setPasActual] = useState(0)
-
-  // Simula el procés (en realitat vindrà del backend)
-  useEffect(() => {
-    if (onCompletat) {
-      const temporitzador = setTimeout(onCompletat, 4000)
-      return () => clearTimeout(temporitzador)
-    }
-  }, [onCompletat])
-
-  // Actualitza el pas actual
-  useEffect(() => {
-    const intervals = [
-      setTimeout(() => setPasActual(1), 1500),
-      setTimeout(() => setPasActual(2), 3000),
-    ]
-    return () => intervals.forEach((t) => clearTimeout(t))
-  }, [])
+  const passos = [
+    { titol: 'Fitxer rebut', icona: '✓' },
+    { titol: estat?.estat === 'encuat' ? 'En cua de processament' : 'Transcrivint l’àudio', icona: '🎙' },
+    { titol: 'Preparant els subtítols', icona: '✍' },
+  ]
+  const pasActual = estat?.estat === 'encuat' ? 1 : estat?.estat === 'processant' ? 2 : 0
 
   return (
     <div className="parla-processant">
@@ -51,7 +31,7 @@ function ParlaProcessant({
       </div>
 
       {/* Títol i descripció */}
-      <h2 className="parla-processant__titol">{titol}</h2>
+      <h2 className="parla-processant__titol">{estat?.missatge || titol}</h2>
       <p className="parla-processant__desc">{desc}</p>
 
       {/* Passos del procés */}
@@ -75,12 +55,8 @@ function ParlaProcessant({
         ))}
       </div>
 
-      {/* Botó cancel·la */}
-      <Button className="parla-processant__cancela" onPress={onCancela}>
-        Cancel·la
-      </Button>
-      <p style={{ fontSize: '15px', color: 'var(--color-text-secundari)', margin: '0' }}>
-        El que ja està fet es desa.
+      <p className="parla-processant__espera" role="status" aria-live="polite">
+        {estat?.estat === 'encuat' ? 'En espera perquè comenci el processament…' : 'Consultem l’estat cada segon…'}
       </p>
     </div>
   )

@@ -151,7 +151,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     try {
       await publicarProjecte(projecteId, { sortides: triades, variant, veu })
       enProjecteActualitzat?.({ estat: 'publicat', variant, veu })
-      enCanviaPantalla?.('pagina_oberta')
+      enCanviaPantalla?.('resultat')
     } catch (error) {
       setAvis(`No hem pogut publicar el projecte. ${error.message || ''}`.trim())
     } finally {
@@ -160,7 +160,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   }
 
   const gestionaProva = () => setProvaOberta(true)
-  const gestionaSegueixSensePublicar = () => enCanviaPantalla?.('pagina_oberta')
+  const gestionaSegueixSensePublicar = () => enCanviaPantalla?.('resultat')
 
   return (
     <div className="publicar" data-tema="clar">

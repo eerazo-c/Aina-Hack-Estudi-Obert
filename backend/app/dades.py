@@ -9,7 +9,7 @@ import shutil
 import time
 import uuid
 
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, text
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 
 URL_BD_PER_DEFECTE = "sqlite:////app/data/ainahack.db"
@@ -57,6 +57,7 @@ class Projecte(Base):
     mode = Column(String, nullable=False, default="parla")
     estat = Column(String, nullable=False, default="creat")
     ruta_fitxer = Column(String, nullable=True)
+    glossari_json = Column(Text, nullable=True)
     resultat_json = Column(Text, nullable=True)
     missatge_error = Column(String, nullable=True)
     creat_el = Column(
@@ -64,6 +65,24 @@ class Projecte(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc),
     )
+
+    @property
+    def glossari(self) -> dict[str, str] | None:
+        """Retorna el glossari desserialitzat si existeix."""
+        if not self.glossari_json:
+            return None
+        return json.loads(self.glossari_json)
+
+
+def _migrar_columnes_sqlite() -> None:
+    """Afegeix columnes noves a taules SQLite existents sense perdre dades."""
+    if not URL_BD.startswith("sqlite"):
+        return
+    with motor.begin() as connexio:
+        files = connexio.execute(text("PRAGMA table_info(projectes)")).fetchall()
+        columnes = {fila[1] for fila in files}
+        if "glossari_json" not in columnes:
+            connexio.execute(text("ALTER TABLE projectes ADD COLUMN glossari_json TEXT"))
 
 
 class Segment(Base):
@@ -230,6 +249,7 @@ def inicialitzar_bd() -> None:
     """Inicialitza les carpetes necessàries i crea les taules a SQLite."""
     _assegurar_directoris()
     Base.metadata.create_all(bind=motor)
+    _migrar_columnes_sqlite()
 
 
 def obtenir_bd():

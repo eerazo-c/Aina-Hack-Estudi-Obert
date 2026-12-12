@@ -14,6 +14,7 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ainahack.db}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - AINA_API_KEY=${AINA_API_KEY:-}
       - PYTHONPATH=/app
     volumes:
       - ./backend/app:/app/app
@@ -38,6 +39,7 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ainahack.db}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - AINA_API_KEY=${AINA_API_KEY:-}
       - PYTHONPATH=/app
     volumes:
       - ./backend/app:/app/app

@@ -1,7 +1,9 @@
 # Cua de tasques amb Redis/RQ i treballador en segon pla per processar projectes.
-# El treballador tria el processador pel mode del projecte (Parla o Signa) i també
-# genera les sortides quan es publica.
+# El treballador tria el processador pel mode: Parla amb Whisper i Signa amb el motor LSC.
+# També genera les sortides quan es publica.
 
+import json
+import logging
 import os
 
 from redis import Redis
@@ -15,17 +17,13 @@ from app.dades import (
     inicialitzar_bd,
     segment_a_diccionari,
 )
-from app.processos.parla import processar_parla
 from app.processos.signa import processar_signa
+from app.processos.transcripcio import transcriure_audio
 from app.sortides import publica_projecte
 
-URL_REDIS_PER_DEFECTE = "redis://redis:6379/0"
+registre = logging.getLogger(__name__)
 
-# Un processador per mode d'entrada: el fitxer puja i en surten segments.
-PROCESSADORS = {
-    "parla": processar_parla,
-    "signa": processar_signa,
-}
+URL_REDIS_PER_DEFECTE = "redis://redis:6379/0"
 
 
 def obtenir_url_redis() -> str:
@@ -56,15 +54,21 @@ def processar_projecte(projecte_id: str) -> None:
         projecte.missatge_error = None
         bd.commit()
 
-        processador = PROCESSADORS.get(projecte.mode)
-        if processador is None:
+        if projecte.mode == "signa":
+            segments = processar_signa(projecte.ruta_fitxer)
+        elif projecte.mode == "parla":
+            if not projecte.ruta_fitxer:
+                raise ValueError("El projecte no té cap fitxer d'àudio o vídeo associat.")
+            glossari = json.loads(projecte.glossari_json) if projecte.glossari_json else None
+            segments = transcriure_audio(projecte.ruta_fitxer, glossari=glossari)["segments"]
+        else:
             raise ValueError(f"El mode «{projecte.mode}» encara no es pot processar.")
 
-        segments = processador(projecte.ruta_fitxer)
         desar_segments(bd, projecte.id, segments)
         projecte.estat = "llest"
         bd.commit()
     except Exception as error:
+        registre.exception("Error processant el projecte %s", projecte_id)
         bd.rollback()
         projecte = bd.query(Projecte).filter(Projecte.id == projecte_id).first()
         if projecte is not None:

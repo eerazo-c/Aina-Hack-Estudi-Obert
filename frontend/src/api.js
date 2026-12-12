@@ -38,9 +38,20 @@ async function envia(ruta, { metode = 'GET', cos, esFormData = false } = {}) {
 
 /* --- Projectes --- */
 
-/** Crea un projecte. `mode`: 'parla' | 'signa' | 'escriu'. */
-export function crearProjecte({ mode, titol }) {
-  return envia('/api/projectes', { metode: 'POST', cos: { mode, titol } })
+/** Crea un projecte. Accepta `{ mode, titol }` o `(mode, titol)`. */
+export function crearProjecte(modeOTitol, titol) {
+  const dades = typeof modeOTitol === 'string' ? { mode: modeOTitol, titol } : modeOTitol
+  return envia('/api/projectes', { metode: 'POST', cos: dades })
+}
+
+/** Un projecte concret. */
+export function obtenirProjecte(projecteId) {
+  return envia(`/api/projectes/${projecteId}`)
+}
+
+/** Tots els projectes, del més nou al més antic. */
+export function llistarProjectes() {
+  return envia('/api/projectes')
 }
 
 /** Puja un fitxer (vídeo) i n'encua el processament. Retorna { estat }. */
@@ -88,6 +99,14 @@ export function actualitzarSigne(projecteId, signeId, triat) {
   })
 }
 
+/** Desa el glossari del projecte (termes que s'han de dir sempre igual). */
+export function desarGlossari(projecteId, glossari) {
+  return envia(`/api/projectes/${projecteId}/glossari`, {
+    metode: 'PUT',
+    cos: { glossari },
+  })
+}
+
 /* --- Veus --- */
 
 /** Llista de veus disponibles: [{ id, nom, variant, mostra_url }]. */
@@ -97,11 +116,18 @@ export function obtenirVeus() {
 
 /* --- Publicació --- */
 
-/** Publica el projecte amb un subconjunt de sortides i variant/veu. */
-export function publicarProjecte(projecteId, { sortides, variant, veu }) {
+/** Publica el projecte. Accepta `{ sortides, variant, veu }` o els tres arguments. */
+export function publicarProjecte(projecteId, sortidesOVeus, variantArg, veuArg) {
+  const dades = Array.isArray(sortidesOVeus)
+    ? { sortides: sortidesOVeus, variant: variantArg || null, veu: veuArg || null }
+    : sortidesOVeus
   return envia(`/api/projectes/${projecteId}/publica`, {
     metode: 'POST',
-    cos: { sortides, variant, veu },
+    cos: {
+      sortides: dades?.sortides || [],
+      variant: dades?.variant || null,
+      veu: dades?.veu || null,
+    },
   })
 }
 
@@ -132,3 +158,24 @@ export function urlPaginaOberta(projecteId) {
 export function urlVideoProjecte(projecteId) {
   return `${BASE}/api/projectes/${projecteId}/video`
 }
+
+/** URL de l'àudio original (el mateix fitxer que el vídeo). */
+export function obtenirUrlAudio(projecteId) {
+  return `${BASE}/api/projectes/${projecteId}/audio`
+}
+
+/** URL per descarregar els subtítols en el format indicat. */
+export function obtenirUrlExportacio(projecteId, format = 'srt') {
+  return `${BASE}/api/projectes/${projecteId}/exportar/${format}`
+}
+
+export function obtenirUrlSubtitols(projecteId, format = 'srt') {
+  return obtenirUrlExportacio(projecteId, format)
+}
+
+/* --- Noms que fan servir les pantalles de l'editor (es mantenen per compatibilitat) --- */
+
+export const pujaFitxer = pujarFitxer
+export const editarSegment = actualitzarSegment
+export const editarSigne = actualitzarSigne
+export const arreglaIndicador = arreglarIndicador

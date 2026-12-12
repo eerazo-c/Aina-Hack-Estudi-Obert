@@ -44,3 +44,7 @@ dist-ssr/
 .DS_Store
 .cline/
 .idea/
+# subtittle
+*.wav
+*.srt
+*.vtt

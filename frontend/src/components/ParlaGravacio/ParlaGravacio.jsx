@@ -1,7 +1,7 @@
 /* Pantalla de gravació amb la càmera, adaptada a react-aria-components.
    Accessible amb controls de vídeo per a lectors de pantalla. */
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { Button } from 'react-aria-components'
 import './ParlaGravacio.css'
 
@@ -15,27 +15,42 @@ function ParlaGravacio({ enEnvia, enTorna }) {
   const [enregistrant, setEnregistrant] = useState(false)
   const [temporitzador, setTemporitzador] = useState(0)
   const [gravacio, setGravacio] = useState(null)
+  const [urlGravacio, setUrlGravacio] = useState(null)
+  const [error, setError] = useState(null)
   const intervalRef = useRef(null)
+  const tempsRef = useRef(0)
   const mediaRecorderRef = useRef(null)
   const streamRef = useRef(null)
 
-  // Atura la gravació (es declara abans d'usar-se al temporitzador)
+  useEffect(() => () => {
+    if (urlGravacio) URL.revokeObjectURL(urlGravacio)
+  }, [urlGravacio])
+
+  useEffect(() => () => {
+    if (intervalRef.current) clearInterval(intervalRef.current)
+    streamRef.current?.getTracks().forEach(pista => pista.stop())
+  }, [])
+
+  // Atura la gravació i allibera la càmera i el micròfon.
   const gestionaAtura = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop()
     }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop())
-    }
+    streamRef.current?.getTracks().forEach(pista => pista.stop())
     setEnregistrant(false)
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-    }
+    if (intervalRef.current) clearInterval(intervalRef.current)
   }, [])
 
   // Inicia la gravació
   const gestionaInicia = useCallback(async () => {
     try {
+      setError(null)
+      setTemporitzador(0)
+      tempsRef.current = 0
+      setUrlGravacio(null)
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        throw new Error('Aquest navegador no permet enregistrar des de la càmera.')
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
       streamRef.current = stream
       const mediaRecorder = new MediaRecorder(stream)
@@ -48,6 +63,7 @@ function ParlaGravacio({ enEnvia, enTorna }) {
       mediaRecorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' })
         setGravacio(blob)
+        setUrlGravacio(URL.createObjectURL(blob))
       }
 
       mediaRecorder.start()
@@ -55,18 +71,13 @@ function ParlaGravacio({ enEnvia, enTorna }) {
 
       // Temporitzador
       intervalRef.current = setInterval(() => {
-        setTemporitzador((t) => {
-          if (t >= 180) {
-            // màxim 3 minuts
-            gestionaAtura()
-            return 180
-          }
-          return t + 1
-        })
+        tempsRef.current += 1
+        setTemporitzador(Math.min(tempsRef.current, 180))
+        if (tempsRef.current >= 180) gestionaAtura()
       }, 1000)
     } catch (err) {
       console.error('Error accedint a la càmera:', err)
-      // No implementat: mostrar error
+      setError(err.message || 'No s’ha pogut accedir a la càmera. Comprova’n els permisos.')
     }
   }, [gestionaAtura])
 
@@ -79,12 +90,9 @@ function ParlaGravacio({ enEnvia, enTorna }) {
 
   // Torna enrere
   const gestionaTorna = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop())
-    }
+    gestionaAtura()
     if (enTorna) enTorna()
-  }, [enTorna])
+  }, [enTorna, gestionaAtura])
 
   // Formata el temporitzador (MM:SS)
   const formataTemp = (segons) => {
@@ -112,7 +120,7 @@ function ParlaGravacio({ enEnvia, enTorna }) {
         ) : gravacio ? (
           <video
             controls
-            src={URL.createObjectURL(gravacio)}
+            src={urlGravacio || undefined}
             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
           />
         ) : (
@@ -178,6 +186,7 @@ function ParlaGravacio({ enEnvia, enTorna }) {
           </>
         )}
       </div>
+      {error && <p role="alert">{error}</p>}
 
       {/* Nota */}
       <p className="parla-gravacio__nota">

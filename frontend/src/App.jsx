@@ -1,5 +1,5 @@
-/* App principal: gestiona la navegació entre pantalles
-   (Portada → Projectes → Parla → Publicar → Pàgina Oberta). */
+/* App principal: gestiona la navegacio entre pantalles
+   (Portada > Onboarding > Inici > Parla/Signa/Escriu > Publicar > Resultat > Pagina Oberta). */
 
 import { useState } from 'react'
 import Portada from './pantalles/Portada'
@@ -11,6 +11,7 @@ import Parla from './pantalles/Parla'
 import Signa from './pantalles/Signa'
 import Escriu from './pantalles/Escriu'
 import Publicar from './pantalles/Publicar'
+import Resultat from './pantalles/Resultat'
 import PaginaOberta from './pantalles/PaginaOberta'
 import EstatsErrors from './pantalles/EstatsErrors'
 import { useProjecte } from './hooks/useProjecte'
@@ -18,8 +19,8 @@ import './App.css'
 
 function App() {
   const [pantalla, setPantalla] = useState('portada')
-  // El projecte obert es conserva entre pantalles: Parla o Signa hi desen el
-  // projecte que crea l'API i Publicar el torna a llegir per publicar-lo.
+  // El projecte obert es conserva entre pantalles: Parla, Signa o Escriu hi desen
+  // el projecte que crea l'API i Publicar i Resultat el tornen a llegir.
   const { projecte, desaProjecte, actualitzaProjecte } = useProjecte()
 
   const gestionaCanviPantalla = (novaPantalla, nouProjecte) => {
@@ -27,52 +28,35 @@ function App() {
     setPantalla(novaPantalla)
   }
 
-  const gestionaEndavant = () => {
-    gestionaCanviPantalla('onboarding')
-  }
-
-  // En acabar l'onboarding, anem a la pantalla d'inici (crear)
-  const gestionaOnboardingCompletat = () => {
-    gestionaCanviPantalla('inici')
-  }
+  const gestionaEndavant = () => gestionaCanviPantalla('onboarding')
+  const gestionaOnboardingCompletat = () => gestionaCanviPantalla('inici')
 
   // Des de la pantalla d'inici, el mode triat obre el seu flux
   const gestionaTriarMode = (mode) => {
     gestionaCanviPantalla(mode, { titol: 'Projecte nou', mode })
   }
 
-  // "Mira com funciona · 1 min": desplaça fins a la secció "Com funciona"
+  // "Mira com funciona": desplac\u0327a fins a la seccio "Com funciona"
   const gestionaMiraComFunciona = () => {
     const el = document.getElementById('com-funciona')
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const gestionaSeleccionarProjecte = (projecte) => {
-    // Cada projecte obre el flux del seu mode; per defecte, Parla.
+  const gestionaSeleccionarProjecte = (projecteTriat) => {
     const desti =
-      projecte?.mode === 'signa'
+      projecteTriat?.mode === 'signa'
         ? 'signa'
-        : projecte?.mode === 'escriu'
+        : projecteTriat?.mode === 'escriu'
           ? 'escriu'
           : 'parla'
-    gestionaCanviPantalla(desti, projecte)
+    gestionaCanviPantalla(desti, projecteTriat)
   }
 
-  const gestionaCompletaSigna = () => {
-    gestionaCanviPantalla('publicar')
-  }
-
-  const gestionaCompletaEscriu = () => {
-    gestionaCanviPantalla('publicar')
-  }
-
-  const gestionaNovaProjecte = () => {
+  const gestionaCompletaSigna = () => gestionaCanviPantalla('publicar')
+  const gestionaCompletaEscriu = () => gestionaCanviPantalla('publicar')
+  const gestionaCompletaParla = () => gestionaCanviPantalla('publicar')
+  const gestionaNovaProjecte = () =>
     gestionaCanviPantalla('parla', { titol: 'Projecte nou', mode: 'parla' })
-  }
-
-  const gestionaCompletaParla = () => {
-    gestionaCanviPantalla('publicar')
-  }
 
   return (
     <>
@@ -113,6 +97,7 @@ function App() {
         <Parla
           onCanviaPantalla={gestionaCanviPantalla}
           projecteTitol={projecte?.titol || 'Projecte nou'}
+          projecte={projecte}
           enProjecteCreat={desaProjecte}
           onCompleta={gestionaCompletaParla}
         />
@@ -125,10 +110,7 @@ function App() {
         />
       )}
       {pantalla === 'escriu' && (
-        <Escriu
-          onCanviaPantalla={gestionaCanviPantalla}
-          onCompleta={gestionaCompletaEscriu}
-        />
+        <Escriu onCanviaPantalla={gestionaCanviPantalla} onCompleta={gestionaCompletaEscriu} />
       )}
       {pantalla === 'publicar' && (
         <Publicar
@@ -137,15 +119,18 @@ function App() {
           enProjecteActualitzat={actualitzaProjecte}
         />
       )}
-      {pantalla === 'pagina_oberta' && (
-        <PaginaOberta
-          projecte={projecte || undefined}
-          teVideo={projecte?.mode !== 'escriu'}
+      {pantalla === 'resultat' && (
+        <Resultat
+          projecte={projecte}
+          enTornar={() => gestionaCanviPantalla('publicar')}
+          enNouProjecte={() => gestionaCanviPantalla('inici')}
+          enVeurePagina={() => gestionaCanviPantalla('pagina_oberta')}
         />
       )}
-      {pantalla === 'estats' && (
-        <EstatsErrors onCanviaPantalla={gestionaCanviPantalla} />
+      {pantalla === 'pagina_oberta' && (
+        <PaginaOberta projecte={projecte || undefined} teVideo={projecte?.mode !== 'escriu'} />
       )}
+      {pantalla === 'estats' && <EstatsErrors onCanviaPantalla={gestionaCanviPantalla} />}
     </>
   )
 }

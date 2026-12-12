@@ -17,6 +17,11 @@
   background: var(--color-fons);
 }
 
+.parla-pujada--arrossegant {
+  border-color: var(--color-parla);
+  background: color-mix(in srgb, var(--color-parla) 8%, transparent);
+}
+
 /* Input de fitxer amagat */
 .parla-pujada__input-amagat {
   display: none;

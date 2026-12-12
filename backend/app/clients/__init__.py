@@ -1,1 +1,1 @@
-"""Clients dels serveis externs (veu amb Matxa; l'API d'Aina hi anirà quan calgui)."""
+"""Clients dels serveis externs: l'API d'Aina (text i transcripció) i la veu (Matxa)."""

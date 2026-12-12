@@ -1,22 +1,7 @@
 /* Estils base per a Estudi Obert.
    Tipografia, resets i utilitats. Els components només fan servir variables de tokens.css. */
 
-/* Carrega les fonts del disseny (allotjades a /public/fonts).
-   Si no arriben a temps, fallback a system-ui. */
-@font-face {
-  font-family: "Funnel Display";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("/fonts/FunnelDisplay-Variable.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Atkinson Hyperlegible Next";
-  font-style: normal;
-  font-weight: 400 600 700;
-  font-display: swap;
-  src: url("/fonts/AtkinsonHyperlegibleNext-Variable.woff2") format("woff2");
-}
+/* Les fonts del disseny encara no són al repositori; usem la pila de sistema. */
 
 /* Reset mínim */
 *,

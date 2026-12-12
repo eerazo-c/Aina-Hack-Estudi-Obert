@@ -6,9 +6,10 @@ sqlalchemy==2.0.36
 redis==5.2.1
 rq==2.1.0
 python-multipart==0.0.20
-openai==1.0
+openai==1.63.2
 mediapipe==0.10.18
 opencv-contrib-python==4.11.0.86
 numpy==1.26.4
 pytest==9.2.0
 segno==1.6.6
+pydub==0.25.1

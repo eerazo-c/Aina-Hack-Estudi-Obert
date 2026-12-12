@@ -12,10 +12,7 @@ const RECORREGUTS = [
   { mode: 'escriu', titol: 'Escriu', desc: 'Escriu o enganxa el teu guió.' },
 ]
 
-const RECENTS = [
-  { id: 1, titol: 'Pa de pagès amb la Carla', mode: 'parla', estat: 'correcte', data: '12/12/2026' },
-  { id: 3, titol: 'Entrevista al mercat de Sant Antoni', mode: 'escriu', estat: 'correcte', data: '10/12/2026' },
-]
+const RECENTS = []
 
 /**
  * Pantalla d'inici: triar com crear.
@@ -55,6 +52,7 @@ function Inici({ onCanviaPantalla, enTriarMode, enSeleccionarProjecte }) {
         <section className="inici__recents" aria-label="Projectes recents">
           <h2 className="inici__recents-titol">Projectes recents</h2>
           <div className="inici__recents-llista">
+            {RECENTS.length === 0 && <p>Els projectes recents apareixeran aquí quan estiguin connectats.</p>}
             {RECENTS.map((p) => (
               <ProjecteCard key={p.id} projecte={p} enSeleccionar={enSeleccionarProjecte} />
             ))}

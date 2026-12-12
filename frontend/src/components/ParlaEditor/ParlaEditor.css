@@ -30,6 +30,118 @@
 
 .parla-editor__video--placeholder {
   color: var(--primitiu-boira);
+  padding: var(--espai-4);
+  text-align: center;
+}
+
+.parla-editor__audio {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--espai-3);
+  aspect-ratio: 16 / 9;
+  padding: var(--espai-4);
+  border-radius: var(--radi-m);
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+}
+
+.parla-editor__audio audio {
+  width: 100%;
+}
+
+.parla-editor__tecles,
+.parla-editor__estat {
+  color: var(--color-text-secundari);
+  font-size: var(--tipus-petit);
+}
+
+.parla-editor__llegenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secundari);
+  font-size: var(--tipus-petit);
+}
+
+.parla-editor__llegenda li,
+.parla-editor__frase__cap {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+}
+
+.parla-editor__punt {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--primitiu-menta);
+}
+
+.parla-editor__punt--dubte {
+  background: var(--color-error);
+}
+
+.parla-editor__frase__cap {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secundari);
+  text-align: left;
+  cursor: pointer;
+}
+
+.parla-editor__frase__cap:focus-visible,
+.parla-editor__accions button:focus-visible,
+.parla-editor__camp textarea:focus-visible {
+  outline: 3px solid var(--anell-focus);
+  outline-offset: 2px;
+}
+
+.parla-editor__frase__avis,
+.parla-editor__error {
+  color: var(--color-error);
+}
+
+.parla-editor__camp textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--espai-2);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.parla-editor__accions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espai-3);
+}
+
+.parla-editor__accions button {
+  padding: var(--espai-3) var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  background: var(--color-superficie);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.parla-editor__accions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.parla-editor__video--placeholder {
+  color: var(--primitiu-boira);
   font-family: var(--font-cos);
   font-size: var(--tipus-cos-m);
 }

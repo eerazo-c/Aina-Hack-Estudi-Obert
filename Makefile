@@ -19,9 +19,11 @@ help:
 	@echo "  make clean       - Limpieza profunda de contenedores y volúmenes"
 
 up:
+	mkdir -p data
 	$(COMPOSE) up -d
 
 build:
+	mkdir -p data
 	$(COMPOSE) up --build -d
 
 down:
