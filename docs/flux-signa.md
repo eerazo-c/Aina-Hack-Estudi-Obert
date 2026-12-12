@@ -131,7 +131,26 @@ Tres cosas importantes:
      --dades app/sign_language/lsc_reconeixement/dades/punts
    ```
 
-Dónde van los vídeos si grabas con la cámara del móvil:
+### Camí ràpid: grabar en tandas (recomanat si hi ha pressa)
+
+Grabar presa a presa té ~4,5 s de sobrecoste cada una (compte enrere + resultat). Amb 300
+tomas són casi mitja hora només d'esperes. Alternativa: **un vídeo per signe i persona**.
+
+1. Graba **un sol vídeo** de 30–60 s amb el signe repetit 10 vegades, **baixant les mans
+   entre repetició i repetició** (1 s n'hi ha prou).
+2. Parteix-lo en preses:
+
+```bash
+cd backend/app/sign_language/lsc_reconeixement
+.venv/bin/python eines/talla_en_tomes.py /ruta/al/video.mov LSC_MERCAT p01
+```
+
+Et diu quantes preses ha desat (`dades/punts/<GLOSA>/<persona>_NN.npz` + el seu vídeo) i
+quantes ha descartat i per què (massa curta, no es veuen bé les mans…).
+
+Temps real: **~1 minut per signe i persona** (un vídeo de 40 s). Els 9 signes del nucli que
+falten, amb dues persones, són ~15–20 min en total.
+
 
 ```text
 backend/app/sign_language/data/raw/
