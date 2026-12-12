@@ -16,6 +16,7 @@ services:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - AINA_API_KEY=${AINA_API_KEY:-}
       - PYTHONPATH=/app
+      - MPLCONFIGDIR=/tmp/matplotlib
     volumes:
       - ./backend/app:/app/app
       - ./data:/app/data
@@ -41,6 +42,7 @@ services:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - AINA_API_KEY=${AINA_API_KEY:-}
       - PYTHONPATH=/app
+      - MPLCONFIGDIR=/tmp/matplotlib
     volumes:
       - ./backend/app:/app/app
       - ./data:/app/data

@@ -214,6 +214,29 @@ def test_si_no_es_pot_cremar_el_video_queda_pendent(entorn, tmp_path, monkeypatc
     bd.close()
 
 
+def test_un_projecte_d_audio_no_crea_video(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    original = tmp_path / "gravacio.mp3"
+    original.write_bytes(b"ID3-audio")
+
+    bd = sessio()
+    projecte = Projecte(
+        id="pa", titol="Només àudio", mode="parla", estat="llest",
+        ruta_fitxer=str(original),
+    )
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(bd, projecte, SEGMENTS, ["srt", "video"])
+
+    assert "video" not in generades and "video" in pendents
+    carpeta = dades.directori_publicat("pa")
+    assert not (carpeta / "video.mp4").exists()
+    assert "<video" not in (carpeta / "index.html").read_text(encoding="utf-8")
+    bd.close()
+
+
 def test_el_client_de_veu_te_dues_formes_de_peticio(monkeypatch):
     from app.clients import matxa
 

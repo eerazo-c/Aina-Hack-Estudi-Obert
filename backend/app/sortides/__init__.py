@@ -9,6 +9,7 @@ from pathlib import Path
 
 from app.clients import matxa
 from app.dades import desar_sortida, directori_publicat
+from app.processos.video import es_video
 from app.sortides.lectura_facil import NOM_AUDIO as NOM_LECTURA_AUDIO
 from app.sortides.lectura_facil import genera_lectura_facil
 from app.sortides.pagina_oberta import genera_pagina_oberta
@@ -54,9 +55,17 @@ def publica_projecte(bd, projecte, segments, tipus, variant=None, veu=None):
     # Vídeo (F06): si es demana, es cremen els subtítols a dins. Si no es pot
     # (sense ffmpeg o sense vídeo), es copia l'original perquè la Pàgina Oberta
     # el pugui reproduir amb la pista de subtítols al costat.
+    #
+    # Només els fitxers que són vídeo de debò: un MP3 o un WebM d'àudio no s'ha
+    # de servir mai com a `video/mp4`, perquè el reproductor de la pàgina fallaria.
     nom_video = None
     pendents = []
-    if projecte.ruta_fitxer and Path(projecte.ruta_fitxer).is_file():
+    te_video_original = (
+        bool(projecte.ruta_fitxer)
+        and Path(projecte.ruta_fitxer).is_file()
+        and es_video(projecte.ruta_fitxer)
+    )
+    if te_video_original:
         if "video" in tipus:
             try:
                 ruta_vtt = carpeta / "subtitols.vtt"
