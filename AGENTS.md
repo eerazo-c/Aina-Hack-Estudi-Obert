@@ -114,16 +114,20 @@ return 202; the worker writes progress that `estat` reads. The frontend polls `e
 | `POST /api/projectes/{id}/fitxer` | multipart `fitxer` (video) or `{"text"}` (Escriu) | 202 | `{"estat": "processant"}` |
 | `GET /api/projectes/{id}/estat` | — | 200 | `{"estat": "processant"\|"llest"\|"error", "pas", "total_passos", "missatge"}` |
 | `GET /api/projectes/{id}/segments` | — | 200 | `[Segment]`, each with `signes: [Signe]` when mode is signa |
-| `PATCH /api/projectes/{id}/segments/{segment_id}` | any of `text`, `inici`, `fi` | 200 | `Segment`; server sets `editat=true`, `dubte=null` |
+| `PATCH /api/projectes/{id}/segments/{segment_id}` | any of `text`, `text_veu`, `inici`, `fi` | 200 | `Segment`; server sets `editat=true`, `dubte=null` |
 | `PATCH /api/projectes/{id}/signes/{signe_id}` | `{"triat": "<glosa>"}` | 200 | `Signe` |
 | `GET /api/veus` | — | 200 | `[{"id", "nom", "variant", "mostra_url"}]` |
+| `POST /api/clar` | `{"text"}` | 200 | `{"frases": [string]}`; 400 if the text is empty or too long, 502 if the model fails |
+| `POST /api/importar` | multipart `fitxer` (`.txt`, `.docx`, `.odt`, `.pdf`, max 5 MB) | 200 | `{"text"}` |
+| `POST /api/pronuncia` | `{"frases": [string]}` (max 60) | 200 | `{"frases": [string]}`, same order; how the voice should read numbers and dates |
 | `POST /api/projectes/{id}/publica` | `{"sortides": ["srt","vtt","video","audio","lectura_facil"], "variant", "veu"}` (any subset) | 202 | `{"estat": "processant"}`. Always also generates the Pàgina Oberta and its QR (see below) |
 | `GET /api/projectes/{id}/informe` | — | 200 | `[IndicadorInforme]` |
 | `POST /api/projectes/{id}/informe/{indicador}/arregla` | — | 200 | `IndicadorInforme` |
 | `GET /p/{id}` | — | 200 | Pàgina Oberta: **static HTML** generated at publish in `dades/projectes/{id}/publicat/`, served by the backend (not a React route) |
 
 Outputs: `srt`/`vtt` subtitle files; `video` = original video with burned-in subtitles (F06);
-`audio` = Matxa voice in the chosen variant; `lectura_facil` = easy-read text + its audio. The
+`audio` = Matxa voice in the chosen variant (it reads `text_veu` when the segment has one);
+`lectura_facil` = easy-read text + its audio. The
 Pàgina Oberta (`pagina_oberta`) is generated on every publish into `dades/projectes/{id}/publicat/`
 (`index.html`, the media files it plays and `qr.svg` pointing to its public URL). The QR library
 needs approval like any dependency.
@@ -144,6 +148,7 @@ the adapter from its output to the tables lives in `processos/signa.py`.
 ```sql
 projectes(id TEXT PK, mode TEXT, titol TEXT, creat_el TEXT, estat TEXT, ruta_origen TEXT)
 segments(id INTEGER PK, projecte_id TEXT FK, ordre INTEGER, inici REAL, fi REAL, text TEXT,
+         text_veu TEXT NULL,        -- how the voice reads it; null = use text
          dubte TEXT NULL,            -- null | 'audio_baix' | 'soroll' | 'confianca_baixa'
          editat INTEGER DEFAULT 0)
 signes(id INTEGER PK, segment_id INTEGER FK, inici REAL, fi REAL, glosa TEXT, confianca REAL,
