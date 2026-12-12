@@ -67,7 +67,7 @@ function DialogAvisError({ obert, minut = '00:09', frase, enCancelar, enEnviar }
               />
 
               <p className="avis-error__nota">
-                No et demanem cap dada. La Carla ho veurà i ho corregirà.
+                No et demanem cap dada. Qui ho ha publicat ho veurà i ho corregirà.
               </p>
 
               <div className="avis-error__accions">

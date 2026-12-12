@@ -1,7 +1,6 @@
 /* Pantalla de publicar: tria de sortides, variant i veu del projecte obert.
-   Construeix el cos que espera POST /api/projectes/{id}/publica i continua cap a
-   la Pàgina Oberta. Si el backend encara no té la ruta, ho diu en català i deixa
-   seguir perquè la demo no es quedi aquí. */
+   Construeix el cos que espera POST /api/projectes/{id}/publica, espera que el
+   worker acabi i només llavors continua cap al resultat. */
 
 import { useEffect, useState } from 'react'
 import { Button } from 'react-aria-components'
@@ -10,8 +9,19 @@ import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
 import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
 import Informe from '../components/Informe/Informe'
 import ProvaHo from '../components/ProvaHo/ProvaHo'
-import { obtenirSegments, obtenirVeus, publicarProjecte, obtenirInforme, arreglarIndicador } from '../api'
+import {
+  obtenirEstat,
+  obtenirSegments,
+  obtenirVeus,
+  publicarProjecte,
+  obtenirInforme,
+  arreglarIndicador,
+} from '../api'
+import { llegeixPreferencies } from '../hooks/usePreferencies'
 import './Publicar.css'
+
+const espera = (ms) => new Promise((resolucio) => setTimeout(resolucio, ms))
+const MAXIM_ESPERA_PUBLICACIO_S = 120
 
 /* Cada casella del formulari es tradueix a les claus de `sortides` del contracte. */
 const SORTIDES_CONTRACTE = {
@@ -30,9 +40,9 @@ const SORTIDES_CONTRACTE = {
  */
 function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   const [provaOberta, setProvaOberta] = useState(false)
-  const [variant, setVariant] = useState('central')
-  // Veu per defecte: la 0 és la de Matxa central (el selector s'ajusta quan arriben les veus reals).
-  const [veu, setVeu] = useState('0')
+  // Variant i veu de partida: les que s'han triat al perfil (es desen al navegador).
+  const [variant, setVariant] = useState(() => llegeixPreferencies().variant)
+  const [veu, setVeu] = useState(() => llegeixPreferencies().veu)
   const [veus, setVeus] = useState(null)
   const [sortides, setSortides] = useState({
     subtitols: true,
@@ -158,6 +168,27 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     setPublicant(true)
     try {
       await publicarProjecte(projecteId, { sortides: triades, variant, veu: veuValida })
+
+      // El worker genera les sortides i la Pàgina Oberta en segon pla: no es pot
+      // navegar fins que l'estat sigui «publicat» o «error».
+      let estatFinal = null
+      for (let segon = 0; segon < MAXIM_ESPERA_PUBLICACIO_S; segon += 1) {
+        estatFinal = await obtenirEstat(projecteId)
+        if (estatFinal.estat === 'publicat' || estatFinal.estat === 'error') break
+        await espera(1000)
+      }
+
+      if (estatFinal?.estat === 'error') {
+        setAvis(`No s'ha pogut publicar. ${estatFinal.missatge || ''}`.trim())
+        return
+      }
+      if (estatFinal?.estat !== 'publicat') {
+        setAvis(
+          'La publicació encara s\'està preparant. Torna-ho a provar d\'aquí a uns segons.',
+        )
+        return
+      }
+
       enProjecteActualitzat?.({ estat: 'publicat', variant, veu: veuValida })
       enCanviaPantalla?.('resultat')
     } catch (error) {
@@ -177,7 +208,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
         mode={projecte?.mode || 'tothom'}
         titolProjecte={projecte?.titol || 'Projecte nou'}
         pas={2}
-        etiquetaContinua="Publica"
+        etiquetaContinua={publicant ? 'Publicant…' : 'Publica'}
         enContinua={gestionaPublica}
         enProva={gestionaProva}
         enCanviarPantalla={enCanviaPantalla}
@@ -196,6 +227,12 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
           <p className="publicar__desc">
             Ja hem marcat el que funciona per a més gent. Pots canviar-ho.
           </p>
+
+          {publicant && (
+            <p className="publicar__estat" role="status">
+              Estem preparant les sortides i la Pàgina Oberta…
+            </p>
+          )}
 
           {dubtes > 0 && (
             <div className="publicar__avís" role="alert">
@@ -280,10 +317,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
             />
           )}
 
-          <Informe
-            indicadors={informe.length ? informe : undefined}
-            onArregla={gestionaArreglar}
-          />
+          <Informe indicadors={informe} onArregla={gestionaArreglar} />
         </div>
       </main>
 

@@ -9,9 +9,9 @@
 .perfil__main {
   flex: 1;
   width: 100%;
-  max-width: 900px;
+  max-width: 1328px;
   margin: 0 auto;
-  padding: var(--espai-8) var(--espai-4) var(--espai-12);
+  padding: var(--espai-6) 0 var(--espai-12);
   display: flex;
   flex-direction: column;
   gap: var(--espai-6);
@@ -25,9 +25,10 @@
 }
 
 .perfil__foto {
-  width: 88px;
-  height: 88px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
+  object-fit: cover;
   background: var(--color-superficie);
   border: 1px solid var(--color-vora);
   flex-shrink: 0;
@@ -35,9 +36,9 @@
 
 .perfil__nom-text {
   font-family: var(--font-titols);
-  font-size: clamp(36px, 6vw, 56px);
+  font-size: clamp(40px, 5vw, 56px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.95;
   color: var(--color-text);
   margin: 0 0 4px;
 }
@@ -49,40 +50,44 @@
   margin: 0;
 }
 
-/* Pestanyes */
+/* Pestanyes (Tabs de React Aria) en píldores */
 .perfil__pestanyes {
   display: flex;
+  flex-direction: column;
+  gap: var(--espai-6);
+}
+
+.perfil__pestanyes-llista {
+  display: flex;
   gap: var(--espai-2);
-  border-bottom: 1px solid var(--color-vora);
   flex-wrap: wrap;
 }
 
 .perfil__pestanya {
-  padding: 10px 14px;
+  padding: 10px 20px;
   border: none;
-  background: none;
-  color: var(--color-text-secundari);
+  border-radius: 999px;
+  background: var(--color-superficie);
+  color: var(--color-text);
   font-family: var(--font-cos);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  transition: background 0.2s, color 0.2s;
 }
 
 .perfil__pestanya:hover {
-  color: var(--color-text);
+  background: var(--color-vora);
 }
 
-.perfil__pestanya--activa {
-  color: var(--color-text);
-  border-bottom-color: var(--color-text);
+.perfil__pestanya[data-selected] {
+  background: var(--color-text);
+  color: var(--color-fons);
 }
 
 .perfil__pestanya[data-focus-visible] {
   box-shadow: var(--anell-focus);
   outline: none;
-  border-radius: 6px;
 }
 
 /* Contingut */
@@ -90,6 +95,30 @@
   display: flex;
   flex-direction: column;
   gap: var(--espai-6);
+}
+
+/* Perfil: dues columnes de blocs i privacitat a tot l'ample. */
+.perfil__contingut--perfil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espai-4);
+  align-items: start;
+}
+
+.perfil__contingut--perfil .perfil__bloc--privacitat {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espai-6);
+}
+
+/* Ajustos: opcions a l'esquerra i vista prèvia a la dreta. */
+.perfil__contingut--ajustos {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--espai-4);
+  align-items: start;
 }
 
 .perfil__bloc {
@@ -130,13 +159,14 @@
 
 .perfil__descarrega {
   align-self: flex-start;
-  padding: 10px 16px;
-  border-radius: 14px 0 14px 14px;
-  border: 1px solid var(--color-vora);
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border-radius: 16px 0 16px 16px;
+  border: 1px solid var(--color-text);
   background: var(--color-fons);
   color: var(--color-text);
   font-family: var(--font-cos);
-  font-size: 15px;
+  font-size: var(--tipus-cos-m);
   font-weight: 600;
   cursor: pointer;
 }
@@ -167,27 +197,95 @@
 
 .perfil__preview-subtitol {
   font-family: var(--font-cos);
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--color-text);
   margin: 0;
 }
 
-.perfil__preview-files {
+/* Mostra de com es veuran els subtítols, la veu i la lectura fàcil. */
+.perfil__preview-mostra {
   display: flex;
-  gap: var(--espai-2);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--espai-3);
 }
 
-.perfil__preview-fitxer {
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: var(--color-fons);
-  border: 1px solid var(--color-vora);
+.perfil__preview-fila {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  align-items: center;
+  gap: var(--espai-4);
   font-family: var(--font-cos);
   font-size: 15px;
-  font-weight: 600;
   color: var(--color-text);
+}
+
+.perfil__preview-barra {
+  height: 20px;
+  border-radius: 6px;
+}
+
+.perfil__preview-barra--subtitols {
+  background: var(--color-text);
+}
+
+.perfil__preview-barra--veu {
+  border: 1px solid var(--color-parla);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-parla) 0 10px,
+    var(--color-fons) 10px 14px
+  );
+}
+
+.perfil__preview-barra--facil {
+  background-color: color-mix(in srgb, var(--color-escriu) 22%, transparent);
+  background-image: radial-gradient(circle, var(--color-escriu) 2px, transparent 2.5px);
+  background-size: 14px 14px;
+}
+
+/* La vista prèvia respon als ajustos triats. */
+.perfil__preview[data-mida='gran'] .perfil__preview-subtitol {
+  font-size: 32px;
+}
+
+.perfil__preview[data-mida='molt-gran'] .perfil__preview-subtitol {
+  font-size: 40px;
+}
+
+.perfil__preview[data-lletra='espaiada'] .perfil__preview-subtitol {
+  letter-spacing: 0.06em;
+}
+
+.perfil__preview[data-contrast='alt'] {
+  border: 2px solid var(--color-text);
+}
+
+.perfil__preview[data-contrast='alt'] .perfil__preview-subtitol {
+  font-weight: 700;
+}
+
+.perfil__preview[data-color='grisos'] {
+  filter: grayscale(1);
+}
+
+@media (max-width: 1200px) {
+  .perfil__main {
+    padding: var(--espai-4) 20px var(--espai-8);
+  }
+}
+
+@media (max-width: 1000px) {
+  .perfil__contingut--perfil,
+  .perfil__contingut--ajustos {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil__contingut--perfil .perfil__bloc--privacitat {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 @media (max-width: 600px) {

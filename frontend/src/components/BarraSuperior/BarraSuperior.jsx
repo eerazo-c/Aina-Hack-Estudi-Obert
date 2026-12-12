@@ -31,6 +31,19 @@ function Avatar() {
   )
 }
 
+/* El logo torna a l'inici des de qualsevol pantalla de projecte. */
+function LogoBoto({ mode, enCanviarPantalla }) {
+  return (
+    <Button
+      className="barra-superior__logo"
+      aria-label="Torna a l'inici"
+      onPress={() => enCanviarPantalla?.('inici')}
+    >
+      <Logo mode={mode} />
+    </Button>
+  )
+}
+
 /* Desplaça suaument fins a un element per id */
 function desplaçaA(id) {
   const el = document.getElementById(id)
@@ -62,7 +75,21 @@ function Passos({ actual }) {
   )
 }
 
-function Utilitats({ enCanviarPantalla }) {
+function Utilitats({ enCanviarPantalla, enAjustos }) {
+  const obreAjustos = () => {
+    if (enAjustos) {
+      enAjustos()
+      return
+    }
+    // Des d'una altra pantalla, es marca que el perfil s'obri a Ajustos.
+    try {
+      window.sessionStorage.setItem('estudi-obert-ajustos', '1')
+    } catch {
+      // Sense emmagatzematge: s'obre el perfil i la persona pot triar Ajustos.
+    }
+    enCanviarPantalla?.('perfil')
+  }
+
   return (
     <div className="barra-superior__utilitats">
       <Button
@@ -76,6 +103,7 @@ function Utilitats({ enCanviarPantalla }) {
       <Button
         className="barra-superior__util barra-superior__util--aa"
         aria-label="Mida del text i contrast"
+        onPress={obreAjustos}
       >
         AA
       </Button>
@@ -94,46 +122,69 @@ function Utilitats({ enCanviarPantalla }) {
 function BarraSuperior({
   variant = 'app',
   mode = 'tothom',
+  mostraNavegacio = true,
+  mostraProjectes = true,
+  enSalta,
+  enNovaProjecte,
+  enObrirEnllac,
+  enAjustos,
   enCanviarPantalla,
   titolProjecte,
   pas = 0,
   etiquetaContinua = 'Continua a publicar',
   enContinua,
   enProva,
+  enEdita,
+  enComparteix,
+  etiquetaComparteix = 'Comparteix',
 }) {
   if (variant === 'landing') {
     return (
       <header className="barra-superior barra-superior--landing" role="banner">
         <div className="barra-superior__illa">
-          <Logo mode={mode} />
+          <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
 
-          <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
-            <Button
-              className="barra-superior__nav-enllac"
-              onPress={() => desplaçaA('com-funciona')}
-            >
-              Com funciona
-            </Button>
-            <Button
-              className="barra-superior__nav-enllac"
-              onPress={() => desplaçaA('com-funciona')}
-            >
-              Per a qui
-            </Button>
-          </nav>
+          {mostraNavegacio && (
+            <nav className="barra-superior__nav" aria-label="Navegació de la pàgina">
+              <Button
+                className="barra-superior__nav-enllac"
+                onPress={() => desplaçaA('com-funciona')}
+              >
+                Com funciona
+              </Button>
+              <Button
+                className="barra-superior__nav-enllac"
+                onPress={() => desplaçaA('com-funciona')}
+              >
+                Per a qui
+              </Button>
+            </nav>
+          )}
 
           <span className="barra-superior__espai" aria-hidden="true" />
 
-          <div className="barra-superior__accions">
-            <Button
-              className="barra-superior__boto barra-superior__boto--tinta"
-              onPress={() => enCanviarPantalla?.('projectes')}
-            >
-              Els meus projectes
-            </Button>
-          </div>
+          {(mostraProjectes || enSalta) && (
+            <div className="barra-superior__accions">
+              {mostraProjectes && (
+                <Button
+                  className="barra-superior__boto barra-superior__boto--tinta"
+                  onPress={() => enCanviarPantalla?.('projectes')}
+                >
+                  Els meus projectes
+                </Button>
+              )}
+              {enSalta && (
+                <Button
+                  className="barra-superior__boto barra-superior__boto--tinta"
+                  onPress={enSalta}
+                >
+                  Salta
+                </Button>
+              )}
+            </div>
+          )}
 
-          <Utilitats enCanviarPantalla={enCanviarPantalla} />
+          <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
         </div>
       </header>
     )
@@ -143,7 +194,7 @@ function BarraSuperior({
     return (
       <header className={`barra-superior barra-superior--${mode} barra-superior--projecte`} role="banner">
         <div className="barra-superior__illa">
-          <Logo mode={mode} />
+          <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
           {titolProjecte && <span className="barra-superior__titol">{titolProjecte}</span>}
           <Passos actual={pas} />
           <span className="barra-superior__espai" aria-hidden="true" />
@@ -155,6 +206,22 @@ function BarraSuperior({
               Prova-ho com…
             </Button>
           )}
+          {enEdita && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--vora"
+              onPress={enEdita}
+            >
+              Edita
+            </Button>
+          )}
+          {enComparteix && (
+            <Button
+              className="barra-superior__boto barra-superior__boto--comparteix"
+              onPress={enComparteix}
+            >
+              {etiquetaComparteix}
+            </Button>
+          )}
           {enContinua && (
             <Button
               className="barra-superior__boto barra-superior__boto--mode"
@@ -163,7 +230,7 @@ function BarraSuperior({
               {etiquetaContinua}
             </Button>
           )}
-          <Utilitats enCanviarPantalla={enCanviarPantalla} />
+          <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
         </div>
       </header>
     )
@@ -172,7 +239,7 @@ function BarraSuperior({
   return (
     <header className={`barra-superior barra-superior--${mode}`} role="banner">
       <div className="barra-superior__illa">
-        <Logo mode={mode} />
+        <LogoBoto mode={mode} enCanviarPantalla={enCanviarPantalla} />
 
         <nav className="barra-superior__nav" aria-label="Navegació principal">
           <Button
@@ -191,7 +258,28 @@ function BarraSuperior({
 
         <span className="barra-superior__espai" aria-hidden="true" />
 
-        <Utilitats enCanviarPantalla={enCanviarPantalla} />
+        {(enObrirEnllac || enNovaProjecte) && (
+          <div className="barra-superior__accions">
+            {enObrirEnllac && (
+              <Button
+                className="barra-superior__boto barra-superior__boto--blanc"
+                onPress={enObrirEnllac}
+              >
+                Obre amb un enllaç d'edició
+              </Button>
+            )}
+            {enNovaProjecte && (
+              <Button
+                className="barra-superior__boto barra-superior__boto--blanc"
+                onPress={enNovaProjecte}
+              >
+                Nou projecte
+              </Button>
+            )}
+          </div>
+        )}
+
+        <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
       </div>
     </header>
   )

@@ -42,6 +42,25 @@
   color: var(--color-fons);
 }
 
+/* Color del mode quan l'opció en té (Parla, Signa, Escriu). */
+.selector-grup__opcio--triada[data-color='parla'] {
+  background: var(--color-parla);
+  border-color: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.selector-grup__opcio--triada[data-color='signa'] {
+  background: var(--color-signa);
+  border-color: var(--color-signa);
+  color: var(--color-sobre-signa);
+}
+
+.selector-grup__opcio--triada[data-color='escriu'] {
+  background: var(--color-escriu);
+  border-color: var(--color-escriu);
+  color: var(--color-sobre-escriu);
+}
+
 .selector-grup__opcio[data-focus-visible] {
   box-shadow: var(--anell-focus);
   outline: none;

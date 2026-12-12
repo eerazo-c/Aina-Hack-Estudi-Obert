@@ -124,3 +124,10 @@
   box-shadow: var(--anell-focus);
   outline: none;
 }
+
+.informe__buit {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+}

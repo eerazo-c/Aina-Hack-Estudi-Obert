@@ -25,7 +25,13 @@ def _calcular_llindar_silenci(audio: AudioSegment) -> float:
 
 def tallar_per_silencis(ruta_audio: str) -> list[dict]:
     """Divideix un fitxer d'àudio en fragments amb veu respectant el límit de 8 minuts."""
-    audio = AudioSegment.from_file(ruta_audio)
+    try:
+        audio = AudioSegment.from_file(ruta_audio)
+    except Exception as error:
+        # Un vídeo sense pista d'àudio fa fallar ffmpeg/pydub amb un IndexError poc clar.
+        raise ValueError(
+            "El fitxer no té cap pista d'àudio. Puja un vídeo amb so o grava la veu."
+        ) from error
     if len(audio) == 0:
         return []
 

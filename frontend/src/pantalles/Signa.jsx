@@ -1,9 +1,9 @@
 /* Pantalla del mode Signa (F02) connectada a l'API.
    Flux: pujar vídeo → gravar → processar (reconeixement) → editor de signes.
-   Crea projecte (mode 'signa'), puja el fitxer, espera l'estat i carrega els
-   segments amb els signes. Si l'API no respon, mostra avís i dades d'exemple. */
+   Crea o reobre el projecte (mode 'signa'), puja el fitxer, espera l'estat i
+   carrega els segments amb els signes. Si l'API no respon, mostra un avís. */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
 import CapturaGravacio from '../components/CapturaGravacio/CapturaGravacio'
@@ -58,6 +58,18 @@ function normalitzaSignes(signes) {
   })
 }
 
+/* Converteix els segments de l'API en frases per a l'editor de signes. */
+function frasesDeSegments(segments) {
+  return segments.map((s) => ({
+    id: s.id,
+    inici: segonsAMmss(s.inici),
+    // Els segons fan falta per saltar al moment del vídeo en triar un signe.
+    iniciSegons: s.inici,
+    text: s.text || '',
+    signes: normalitzaSignes(s.signes),
+  }))
+}
+
 /* Capçalera del mode Signa (símbol blau + títol + descripció). */
 function SignaCap({ desc }) {
   return (
@@ -73,59 +85,113 @@ function SignaCap({ desc }) {
  * Pantalla completa del mode Signa amb connexió a l'API.
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació
+ * @param {Object} [props.projecte] — Projecte obert (per reobrir-lo)
  * @param {Function} [props.enProjecteCreat] — Callback quan l'API crea el projecte
  * @param {Function} [props.onCompleta] — En acabar (anar a publicar)
  */
-function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
-  const [pas, setPas] = useState('pujada')
-  const [titolProjecte, setTitolProjecte] = useState('Projecte nou')
-  const [projecteId, setProjecteId] = useState(null)
-  const [frases, setFrases] = useState(null)
+function Signa({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
+  const [pas, setPas] = useState(
+    projecte?.id ? (projecte.estat === 'creat' ? 'pujada' : 'processant') : 'pujada',
+  )
+  const [titolProjecte, setTitolProjecte] = useState(projecte?.titol || 'Projecte nou')
+  const [projecteId, setProjecteId] = useState(projecte?.id || null)
+  const [frases, setFrases] = useState([])
   const [errorApi, setErrorApi] = useState(null)
+
+  /* Reobre un projecte existent: consulta l'estat i carrega els segments. */
+  useEffect(() => {
+    if (!projecte?.id) return undefined
+    let vigent = true
+
+    async function carregaProjecte() {
+      try {
+        const estat = await obtenirEstat(projecte.id)
+        if (!vigent) return
+        if (estat.estat === 'creat') {
+          setPas('pujada')
+          return
+        }
+        if (estat.estat === 'error') {
+          setErrorApi(estat.missatge || 'No hem pogut reconèixer els signes del vídeo.')
+          setPas('pujada')
+          return
+        }
+        if (estat.estat === 'processant' || estat.estat === 'encuat') {
+          setPas('processant')
+          for (let i = 0; i < MAXIM_ESPERA_S; i += 1) {
+            await espera(1000)
+            if (!vigent) return
+            const nou = await obtenirEstat(projecte.id)
+            if (!vigent) return
+            if (nou.estat === 'llest' || nou.estat === 'publicat') break
+            if (nou.estat === 'error') {
+              setErrorApi(nou.missatge || 'No hem pogut reconèixer els signes del vídeo.')
+              setPas('pujada')
+              return
+            }
+          }
+        }
+
+        const segments = await obtenirSegments(projecte.id)
+        if (!vigent) return
+        setFrases(frasesDeSegments(segments))
+        setPas('editor')
+      } catch (error) {
+        if (vigent) {
+          setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
+          setPas('pujada')
+        }
+      }
+    }
+
+    carregaProjecte()
+    return () => {
+      vigent = false
+    }
+  }, [projecte?.id])
 
   async function processaFitxer(fitxer) {
     setErrorApi(null)
     setPas('processant')
     try {
-      const projecte = await crearProjecte({
-        mode: 'signa',
-        titol: titolDelFitxer(fitxer),
-      })
-      setTitolProjecte(projecte.titol)
-      setProjecteId(projecte.id)
-      enProjecteCreat?.(projecte)
-      await pujarFitxer(projecte.id, fitxer)
+      let id = projecteId
+      if (!id) {
+        const projecteCreat = await crearProjecte({
+          mode: 'signa',
+          titol: titolDelFitxer(fitxer),
+        })
+        id = projecteCreat.id
+        setTitolProjecte(projecteCreat.titol)
+        setProjecteId(id)
+        enProjecteCreat?.(projecteCreat)
+      }
+      await pujarFitxer(id, fitxer)
 
       let estatFinal = null
       for (let i = 0; i < MAXIM_ESPERA_S; i += 1) {
         await espera(1000)
-        const estat = await obtenirEstat(projecte.id)
+        const estat = await obtenirEstat(id)
         estatFinal = estat
         if (estat.estat === 'llest' || estat.estat === 'error') break
       }
 
-      const segments = await obtenirSegments(projecte.id)
-      // Si el processament ha fallat, es mostra el missatge del backend (en català).
       if (estatFinal?.estat === 'error') {
         setErrorApi(estatFinal.missatge || 'No hem pogut reconèixer els signes del vídeo.')
+        setPas('pujada')
+        return
       }
-      // Sense segments reconeguts, l'editor mostra les frases d'exemple.
-      setFrases(
-        segments.length
-          ? segments.map((s) => ({
-              id: s.id,
-              inici: segonsAMmss(s.inici),
-              // Els segons fan falta per saltar al moment del vídeo en triar un signe.
-              iniciSegons: s.inici,
-              text: s.text || '',
-              signes: normalitzaSignes(s.signes),
-            }))
-          : null,
-      )
+      if (estatFinal?.estat !== 'llest' && estatFinal?.estat !== 'publicat') {
+        setErrorApi('El processament triga massa. Torna-ho a provar.')
+        setPas('pujada')
+        return
+      }
+
+      const segments = await obtenirSegments(id)
+      setFrases(frasesDeSegments(segments))
+      setPas('editor')
     } catch (error) {
       setErrorApi(error.message || "No s'ha pogut connectar amb el servidor.")
-    } finally {
-      setPas('editor')
+      setPas('pujada')
     }
   }
 
@@ -172,6 +238,12 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
       />
 
       <main className="pantalla-signa__main">
+        {errorApi && (
+          <p className="pantalla-signa__avis" role="alert">
+            ⚠️ {errorApi}
+          </p>
+        )}
+
         {pas === 'pujada' && (
           <section className="pantalla-captura pantalla-captura--signa">
             <div className="pantalla-captura__cap">
@@ -223,21 +295,13 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
         )}
 
         {pas === 'editor' && (
-          <>
-            {errorApi && (
-              <p className="pantalla-signa__avis" role="alert">
-                ⚠️ {errorApi} Mostrem dades d'exemple.
-              </p>
-            )}
-            <EditorSignes
-              frases={frases ?? undefined}
-              enTriar={gestionaTriarSigne}
-              enEditarText={gestionaEditarText}
-              videoUrl={projecteId ? urlVideoProjecte(projecteId) : undefined}
-              onDescripcio={() => {}}
-              onPublicar={onCompleta}
-            />
-          </>
+          <EditorSignes
+            frases={frases}
+            enTriar={gestionaTriarSigne}
+            enEditarText={gestionaEditarText}
+            videoUrl={projecteId ? urlVideoProjecte(projecteId) : undefined}
+            onPublicar={onCompleta}
+          />
         )}
       </main>
     </div>

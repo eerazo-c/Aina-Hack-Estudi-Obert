@@ -461,6 +461,7 @@ def test_la_pagina_publicada_es_serveix_amb_els_seus_fitxers(entorn, tmp_path, m
     pagina = client.get(f"/p/{projecte_id}")
     assert pagina.status_code == 200
     assert "Prova publicació" in pagina.text
+    assert '<base href="/p/' in pagina.text
     assert "balear" in pagina.text
 
     subtitols = client.get(f"/p/{projecte_id}/subtitols.vtt")

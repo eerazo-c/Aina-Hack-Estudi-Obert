@@ -244,6 +244,47 @@
   outline: none;
 }
 
+.escribu-editor__publica[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Editor sense frases */
+.escribu-editor__buit {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espai-2);
+  padding: var(--espai-6);
+  border: 1px dashed var(--color-vora);
+  border-radius: var(--radi-m);
+  background: var(--color-superficie);
+  font-family: var(--font-cos);
+  color: var(--color-text);
+}
+
+.escribu-editor__buit p {
+  margin: 0;
+}
+
+.escribu-editor__torna {
+  margin-top: var(--espai-2);
+  padding: 10px 18px;
+  border: 1px solid var(--color-text);
+  border-radius: 14px 0 14px 14px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.escribu-editor__torna[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
 @media (max-width: 640px) {
   .escribu-editor__input {
     font-size: 20px;

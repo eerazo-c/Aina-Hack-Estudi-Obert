@@ -172,16 +172,14 @@ function EditorSignes({
             ! {perRevisar} per revisar · Següent N
           </span>
           <span className="editor-subtitols__espai" />
-          <Button
-            className="editor-subtitols__enllac"
-            onPress={desfer}
-            isDisabled={!historial.length}
-          >
+          <Button className="editor-subtitols__enllac" onPress={desfer} isDisabled={!historial.length}>
             ↶ Desfés
           </Button>
-          <Button className="editor-subtitols__enllac" onPress={onDescripcio}>
-            + Descripció
-          </Button>
+          {onDescripcio && (
+            <Button className="editor-subtitols__enllac" onPress={onDescripcio}>
+              + Descripció
+            </Button>
+          )}
         </header>
 
         <ol className="editor-subtitols__llista">

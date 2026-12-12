@@ -25,6 +25,14 @@ function dataCurta(valor) {
   return Number.isNaN(data.getTime()) ? null : data.toLocaleDateString('ca-ES')
 }
 
+/* Segons → mm:ss, per citar el moment d'un avís. */
+function minutCurta(segons) {
+  const total = Math.max(0, Math.floor(Number(segons) || 0))
+  const minuts = String(Math.floor(total / 60)).padStart(2, '0')
+  const resta = String(total % 60).padStart(2, '0')
+  return `${minuts}:${resta}`
+}
+
 /* Textos d'exemple mentre no hi ha segments (projecte d'exemple "Pa de pagès amb la Carla"). */
 const TRANSCRIPCIO =
   "Bon dia, sóc la Carla. Treballo al forn de Cal Puig, a Vic. Avui us ensenyo " +
@@ -45,11 +53,13 @@ const TEXT_FACIL = [
   'Al cap de 45 minuts, el pa ja està.',
 ]
 
-/* Fitxers que deixa la publicació: són els que serveix GET /p/{id}/{fitxer}. */
-const DESCARREGABLES = [
-  { nom: 'Subtítols .srt', fitxer: 'subtitols.srt' },
-  { nom: 'Subtítols .vtt', fitxer: 'subtitols.vtt' },
-  { nom: 'Vídeo .mp4', fitxer: 'video.mp4' },
+/* Fitxers que pot deixar la publicació a publicat/. Es comprova quins hi són. */
+const CANDIDATS_DESCARREGA = [
+  { nom: 'Subtítols · VTT', fitxer: 'subtitols.vtt' },
+  { nom: 'Subtítols · SRT', fitxer: 'subtitols.srt' },
+  { nom: 'Lectura fàcil · TXT', fitxer: 'lectura_facil.txt' },
+  { nom: 'Àudio · MP3', fitxer: 'veu.mp3' },
+  { nom: 'Vídeo · MP4', fitxer: 'video.mp4' },
 ]
 
 /**
@@ -70,17 +80,50 @@ function PaginaOberta({
   const [mode, setMode] = useState('subtitols')
   const [avisObert, setAvisObert] = useState(false)
   const [avisEnviat, setAvisEnviat] = useState(null)
+  const [descarregables, setDescarregables] = useState(null)
+  const [ajustosOberts, setAjustosOberts] = useState(false)
+  const [mida, setMida] = useState('normal')
+  const [contrast, setContrast] = useState('normal')
 
   const projecteId = projecte?.id
   const publicat = Boolean(projecteId && projecte.estat === 'publicat')
   // URL de la pàgina pública: només té sentit (i només respon) quan s'ha publicat.
   const url = publicat ? urlPaginaOberta(projecteId) : null
 
+  /* Només s'ofereixen els fitxers que existeixen de debò a publicat/. */
+  useEffect(() => {
+    if (!publicat || !url) {
+      return undefined
+    }
+    let vigent = true
+    const candidats = CANDIDATS_DESCARREGA.filter(
+      (fitxer) => teVideo || fitxer.fitxer !== 'video.mp4',
+    )
+    Promise.all(
+      candidats.map(async (fitxer) => {
+        try {
+          const resposta = await fetch(`${url}/${fitxer.fitxer}`, {
+            headers: { Range: 'bytes=0-0' },
+          })
+          return resposta.ok ? fitxer : null
+        } catch {
+          return null
+        }
+      }),
+    ).then((resultats) => {
+      if (vigent) setDescarregables(resultats.filter(Boolean))
+    })
+    return () => {
+      vigent = false
+    }
+  }, [publicat, url, teVideo])
+
   /* La transcripció surt dels segments reals del projecte. Es desa amb el
      projecte al qual pertany per no ensenyar mai el text d'un altre. */
-  const [transcripcioDesada, setTranscripcioDesada] = useState({
+  const [segmentsDesats, setSegmentsDesats] = useState({
     projecteId: null,
     text: null,
+    primer: null,
   })
 
   useEffect(() => {
@@ -93,7 +136,10 @@ function PaginaOberta({
           .map((segment) => (segment.text || '').trim())
           .filter(Boolean)
           .join(' ')
-        setTranscripcioDesada({ projecteId, text: text || null })
+        const primer = segments[0]
+          ? { inici: segments[0].inici, text: (segments[0].text || '').trim() }
+          : null
+        setSegmentsDesats({ projecteId, text: text || null, primer })
       })
       .catch(() => {})
     return () => {
@@ -101,8 +147,11 @@ function PaginaOberta({
     }
   }, [projecteId])
 
-  const transcripcio =
-    transcripcioDesada.projecteId === projecteId ? transcripcioDesada.text : null
+  const dadesSegments =
+    segmentsDesats.projecteId === projecteId
+      ? segmentsDesats
+      : { text: null, primer: null }
+  const transcripcio = dadesSegments.text
 
   /* Lectura fàcil publicada: el backend la deixa a publicat/lectura_facil.txt. */
   const [facilDesat, setFacilDesat] = useState({ projecteId: null, frases: null })
@@ -126,12 +175,15 @@ function PaginaOberta({
     }
   }, [publicat, projecteId, url])
 
+  const teProjecte = Boolean(projecteId)
   const frasesFacils =
     facilDesat.projecteId === projecteId && facilDesat.frases
       ? facilDesat.frases
-      : TEXT_FACIL
+      : teProjecte
+        ? []
+        : TEXT_FACIL
 
-  const textTranscripcio = transcripcio || TRANSCRIPCIO
+  const textTranscripcio = teProjecte ? (transcripcio || '') : TRANSCRIPCIO
   // Línia d'informació: dades reals si hi ha projecte; si no, les de l'exemple.
   const meta = projecte?.mode
     ? [NOMS_MODE[projecte.mode] || projecte.mode, dataCurta(projecte.creat_el)]
@@ -140,9 +192,19 @@ function PaginaOberta({
     : `${projecte.autor} · ${projecte.durada}`
   const variant = projecte?.variant || 'Central'
   const autor = projecte?.autor || "la persona que l'ha publicat"
+  const minutAvis = minutCurta(dadesSegments.primer?.inici ?? 9)
+  const fraseAvis =
+    dadesSegments.primer?.text ||
+    (teProjecte ? '' : 'Avui us ensenyo com fem el pa de pagès.')
+  const potAvisar = !teProjecte || Boolean(dadesSegments.primer?.text)
 
   return (
-    <div className="pagina-oberta" data-tema="clar">
+    <div
+      className="pagina-oberta"
+      data-tema="clar"
+      data-mida={mida}
+      data-contrast={contrast}
+    >
       {/* Barra: logo + mida i contrast */}
       <header className="pagina-oberta__barra">
         <Logo />
@@ -156,10 +218,38 @@ function PaginaOberta({
             Obre la pàgina pública
           </Link>
         )}
-        <Button className="pagina-oberta__contrast" aria-label="Mida del text i contrast">
+        <Button
+          className="pagina-oberta__contrast"
+          aria-label="Mida del text i contrast"
+          aria-expanded={ajustosOberts}
+          onPress={() => setAjustosOberts((obert) => !obert)}
+        >
           Aa <span>Mida i contrast</span>
         </Button>
       </header>
+
+      {ajustosOberts && (
+        <div className="pagina-oberta__ajustos" role="group" aria-label="Mida i contrast">
+          <Button
+            className={`pagina-oberta__ajustos-boto${
+              mida === 'gran' ? ' pagina-oberta__ajustos-boto--triat' : ''
+            }`}
+            onPress={() => setMida(mida === 'gran' ? 'normal' : 'gran')}
+            aria-pressed={mida === 'gran'}
+          >
+            {mida === 'gran' ? 'Text normal' : 'Text més gran'}
+          </Button>
+          <Button
+            className={`pagina-oberta__ajustos-boto${
+              contrast === 'alt' ? ' pagina-oberta__ajustos-boto--triat' : ''
+            }`}
+            onPress={() => setContrast(contrast === 'alt' ? 'normal' : 'alt')}
+            aria-pressed={contrast === 'alt'}
+          >
+            {contrast === 'alt' ? 'Contrast normal' : 'Contrast alt'}
+          </Button>
+        </div>
+      )}
 
       <div className="pagina-oberta__cos">
         {/* Mitjans: vídeo amb subtítols, o només àudio si no hi ha vídeo */}
@@ -224,11 +314,12 @@ function PaginaOberta({
             {autor}. Si veus o sents alguna cosa que no està bé,
             avisa-la: marcarem el moment del vídeo.
           </p>
-          <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
-            Avisa d'un error
-          </Button>
+          {potAvisar && (
+            <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
+              Avisa d'un error
+            </Button>
+          )}
         </div>
-
         {/* Confirmació d'avís enviat */}
         {avisEnviat && (
           <div className="pagina-oberta__avis-enviat" role="status">
@@ -250,7 +341,9 @@ function PaginaOberta({
             <h2 className="pagina-oberta__bloc-titol">
               {teVideo ? 'Transcripció' : 'Llegeix-ho'}
             </h2>
-            <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
+            <p className="pagina-oberta__bloc-text">
+              {textTranscripcio || 'Encara no hi ha transcripció publicada.'}
+            </p>
           </section>
         )}
 
@@ -276,7 +369,9 @@ function PaginaOberta({
               </div>
             )}
             {mode === 'escolta' && (
-              <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
+              <p className="pagina-oberta__bloc-text">
+                {textTranscripcio || 'Encara no hi ha transcripció publicada.'}
+              </p>
             )}
           </section>
         )}
@@ -284,11 +379,17 @@ function PaginaOberta({
         {mode === 'facil' && (
           <section className="pagina-oberta__bloc" aria-label="Versió fàcil">
             <h2 className="pagina-oberta__bloc-titol">Versió fàcil</h2>
-            <ul className="pagina-oberta__facil">
-              {frasesFacils.map((frase, i) => (
-                <li key={i}>{frase}</li>
-              ))}
-            </ul>
+            {frasesFacils.length ? (
+              <ul className="pagina-oberta__facil">
+                {frasesFacils.map((frase, i) => (
+                  <li key={i}>{frase}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pagina-oberta__nota">
+                Encara no hi ha versió fàcil publicada.
+              </p>
+            )}
           </section>
         )}
 
@@ -297,8 +398,12 @@ function PaginaOberta({
           <h2 className="pagina-oberta__bloc-titol">Baixa-ho</h2>
           <div className="pagina-oberta__fitxers">
             {publicat ? (
-              DESCARREGABLES.filter((fitxer) => teVideo || fitxer.fitxer !== 'video.mp4').map(
-                (fitxer) => (
+              descarregables === null ? (
+                <p className="pagina-oberta__nota" role="status">
+                  Comprovant els fitxers…
+                </p>
+              ) : descarregables.length ? (
+                descarregables.map((fitxer) => (
                   <Link
                     key={fitxer.fitxer}
                     className="pagina-oberta__fitxer"
@@ -307,7 +412,11 @@ function PaginaOberta({
                   >
                     {fitxer.nom}
                   </Link>
-                ),
+                ))
+              ) : (
+                <p className="pagina-oberta__nota">
+                  Encara no hi ha cap fitxer per baixar en aquesta publicació.
+                </p>
               )
             ) : (
               <p className="pagina-oberta__nota">
@@ -346,14 +455,14 @@ function PaginaOberta({
 
       {/* Dock "Com ho vols" */}
       <div className="pagina-oberta__dock">
-        <DockComHoVols mode={mode} enCanviarMode={setMode} />
+        <DockComHoVols mode={mode} enCanviarMode={setMode} teVideo={teVideo} />
       </div>
 
       {/* Diàleg "Avisa d'un error" */}
       <DialogAvisError
         obert={avisObert}
-        minut="00:09"
-        frase="Avui us ensenyo com fem el pa de pagès."
+        minut={minutAvis}
+        frase={fraseAvis}
         enCancelar={() => setAvisObert(false)}
         enEnviar={(avis) => setAvisEnviat(avis)}
       />

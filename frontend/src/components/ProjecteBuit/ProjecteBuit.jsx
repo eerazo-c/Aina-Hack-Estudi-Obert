@@ -25,9 +25,11 @@ function ProjecteBuit({ enComenca, enObreEnllac }) {
         <Button className="projecte-buit__boto projecte-buit__boto--principal" onPress={enComenca}>
           Comença el primer
         </Button>
-        <Button className="projecte-buit__boto" onPress={enObreEnllac}>
-          Obre amb un enllaç d'edició
-        </Button>
+        {enObreEnllac && (
+          <Button className="projecte-buit__boto" onPress={enObreEnllac}>
+            Obre amb un enllaç d'edició
+          </Button>
+        )}
       </div>
     </div>
   )

@@ -24,6 +24,7 @@ function SelectorGrup({ etiqueta, opcions, valor, enCanviar, nota }) {
             className={`selector-grup__opcio ${
               valor === o.id ? 'selector-grup__opcio--triada' : ''
             }`}
+            data-color={o.color}
             onPress={() => enCanviar(o.id)}
             aria-pressed={valor === o.id}
           >

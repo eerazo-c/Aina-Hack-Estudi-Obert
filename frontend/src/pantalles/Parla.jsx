@@ -71,12 +71,16 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
         const resultat = await obtenirEstat(projecteActual.id)
         if (!actiu) return
         setEstatProc(resultat)
-        if (resultat.estat === 'llest' || resultat.estat === 'completat') {
+        if (resultat.estat === 'llest' || resultat.estat === 'completat'
+            || resultat.estat === 'publicat') {
           const segmentsCarregats = await obtenirSegments(projecteActual.id)
           if (actiu) {
             setSegments(segmentsCarregats)
             setPas('editor')
           }
+        } else if (resultat.estat === 'creat') {
+          // Projecte sense fitxer: torna a la pujada en lloc de consultar per sempre.
+          if (actiu) setPas('pujada')
         } else if (resultat.estat === 'error') {
           setError(resultat.missatge || 'No s’ha pogut processar el fitxer.')
           setPas('pujada')

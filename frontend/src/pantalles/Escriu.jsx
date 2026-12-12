@@ -3,7 +3,7 @@
    de frases amb proposta de veu. En continuar, el text editat es puja a l'API i
    el projecte queda a punt per publicar. */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import EscriuGuio from '../components/EscriuGuio/EscriuGuio'
 import EscriuClar from '../components/EscriuClar/EscriuClar'
@@ -67,6 +67,17 @@ function frasesDelText(text) {
   })
 }
 
+/* Converteix els segments de l'API en frases per a l'editor. */
+function frasesDeSegments(segments) {
+  return segments.map((segment, index) => ({
+    id: segment.id ?? index + 1,
+    inici: segonsAMmss(segment.inici ?? 0),
+    iniciSegons: segment.inici,
+    text: segment.text || '',
+    textVeu: segment.text_veu || '',
+  }))
+}
+
 /* Títol del projecte a partir del text: la primera frase, escurçada si cal. */
 function titolDelText(text) {
   const primera = (text || '').trim().split(/[.!?\n]/)[0].trim()
@@ -78,17 +89,82 @@ function titolDelText(text) {
  * Pantalla completa del mode Escriu.
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació entre pantalles
+ * @param {Object} [props.projecte] — Projecte obert (per reobrir-lo)
  * @param {Function} [props.onCompleta] — Continuar a publicar
  * @param {Function} [props.enProjecteCreat] — Callback quan l'API crea el projecte
  */
-function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
-  const [pas, setPas] = useState('guio')
-  const [text, setText] = useState(TEXT_INICIAL)
-  const [titol, setTitol] = useState('')
+function Escriu({ onCanviaPantalla, projecte, onCompleta, enProjecteCreat }) {
+  const [pas, setPas] = useState(projecte?.id ? 'carregant' : 'guio')
+  const [text, setText] = useState(projecte?.id ? '' : TEXT_INICIAL)
+  const [titol, setTitol] = useState(projecte?.titol || '')
+  const [projecteId, setProjecteId] = useState(projecte?.id || null)
+  const [frasesCarregades, setFrasesCarregades] = useState(null)
   const [enviant, setEnviant] = useState(false)
   const [error, setError] = useState(null)
-  // Les frases de l'editor surten del que ha escrit la persona, no d'un exemple.
-  const frases = frasesDelText(text)
+  // Les frases surten dels segments carregats o del text que s'està escrivint.
+  const frases = frasesCarregades ?? frasesDelText(text)
+
+  /* Reobre un projecte existent: carrega els segments i obre l'editor. */
+  useEffect(() => {
+    if (!projecte?.id) return undefined
+    let vigent = true
+
+    async function carregaProjecte() {
+      try {
+        const segments = await obtenirSegments(projecte.id)
+        if (!vigent) return
+        if (segments.length) {
+          const carregades = frasesDeSegments(segments)
+          setFrasesCarregades(carregades)
+          setText(carregades.map((frase) => frase.text).join(' '))
+          setPas('editor')
+          return
+        }
+
+        const estat = await obtenirEstat(projecte.id)
+        if (!vigent) return
+        if (estat.estat === 'error') {
+          setError(estat.missatge || 'No hem pogut preparar el projecte.')
+          setPas('guio')
+          return
+        }
+        if (estat.estat === 'processant' || estat.estat === 'encuat') {
+          for (let segon = 0; segon < MAXIM_ESPERA_PROCESSAT_S; segon += 1) {
+            await espera(1000)
+            if (!vigent) return
+            const nou = await obtenirEstat(projecte.id)
+            if (!vigent) return
+            if (nou.estat === 'llest') {
+              const nous = await obtenirSegments(projecte.id)
+              if (!vigent) return
+              const carregades = frasesDeSegments(nous)
+              setFrasesCarregades(carregades)
+              setText(carregades.map((frase) => frase.text).join(' '))
+              setPas('editor')
+              return
+            }
+            if (nou.estat === 'error') {
+              setError(nou.missatge || 'No hem pogut preparar el projecte.')
+              setPas('guio')
+              return
+            }
+          }
+          setError('El projecte triga massa a preparar-se. Torna-ho a provar.')
+        }
+        setPas('guio')
+      } catch (err) {
+        if (vigent) {
+          setError(err.message || "No s'ha pogut connectar amb el servidor.")
+          setPas('guio')
+        }
+      }
+    }
+
+    carregaProjecte()
+    return () => {
+      vigent = false
+    }
+  }, [projecte?.id])
 
   /* En acceptar les propostes, el text canvia i l'editor en surt amb les frases. */
   const gestionaContinuaClar = (textNou) => {
@@ -96,47 +172,64 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
     setPas('editor')
   }
 
-  /* Crea el projecte, hi puja el text editat i continua cap a publicar. */
+  /* Crea o reobre el projecte, hi puja el text editat i continua cap a publicar. */
   const gestionaPublicar = async (frasesEditades) => {
     if (enviant) return
     setError(null)
+    const textFinal =
+      Array.isArray(frasesEditades) && frasesEditades.length
+        ? frasesEditades.map((frase) => frase.text).join(' ')
+        : text
+    if (!textFinal.trim()) {
+      setError('Escriu o enganxa una mica de text abans de publicar.')
+      return
+    }
+
     setEnviant(true)
     try {
-      const textFinal =
-        Array.isArray(frasesEditades) && frasesEditades.length
-          ? frasesEditades.map((frase) => frase.text).join(' ')
-          : text
-      const projecte = await crearProjecte('escriu', titol.trim() || titolDelText(textFinal))
-      enProjecteCreat?.(projecte)
-      await pujarText(projecte.id, textFinal)
-
-      // El worker converteix el text en segments: cal esperar-lo abans de
-      // publicar, o la pantalla de publicar no trobaria cap segment.
-      let preparat = false
-      for (let segon = 0; segon < MAXIM_ESPERA_PROCESSAT_S; segon += 1) {
-        const estat = await obtenirEstat(projecte.id)
-        if (estat.estat === 'llest') {
-          preparat = true
-          break
-        }
-        if (estat.estat === 'error') {
-          throw new Error(estat.missatge || 'No hem pogut preparar el projecte.')
-        }
-        await espera(1000)
+      let id = projecteId
+      if (!id) {
+        const projecteCreat = await crearProjecte(
+          'escriu',
+          titol.trim() || titolDelText(textFinal),
+        )
+        id = projecteCreat.id
+        setProjecteId(id)
+        setTitol(projecteCreat.titol)
+        enProjecteCreat?.(projecteCreat)
       }
-      if (!preparat) {
-        throw new Error('El projecte triga massa a preparar-se. Torna-ho a provar.')
+
+      // Si el projecte encara no té segments, el worker ha de convertir el text.
+      // Si ja els té (projecte reobert), només cal actualitzar-los.
+      const teSegments = Array.isArray(frasesCarregades) && frasesCarregades.length > 0
+      if (!teSegments) {
+        await pujarText(id, textFinal)
+        let preparat = false
+        for (let segon = 0; segon < MAXIM_ESPERA_PROCESSAT_S; segon += 1) {
+          const estat = await obtenirEstat(id)
+          if (estat.estat === 'llest') {
+            preparat = true
+            break
+          }
+          if (estat.estat === 'error') {
+            throw new Error(estat.missatge || 'No hem pogut preparar el projecte.')
+          }
+          await espera(1000)
+        }
+        if (!preparat) {
+          throw new Error('El projecte triga massa a preparar-se. Torna-ho a provar.')
+        }
       }
 
       // Desa les frases revisades i, si en tenen, com les ha de llegir la veu.
       if (Array.isArray(frasesEditades) && frasesEditades.length) {
-        const segments = await obtenirSegments(projecte.id)
+        const segments = await obtenirSegments(id)
         const quants = Math.min(segments.length, frasesEditades.length)
         for (let index = 0; index < quants; index += 1) {
           const frase = frasesEditades[index]
           const canvis = { text: frase.text }
           if (frase.textVeu) canvis.text_veu = frase.textVeu
-          await actualitzarSegment(projecte.id, segments[index].id, canvis)
+          await actualitzarSegment(id, segments[index].id, canvis)
         }
       }
 
@@ -153,7 +246,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
       <BarraSuperior
         variant="projecte"
         mode="escriu"
-        titolProjecte={titol || 'Projecte nou'}
+        titolProjecte={titol || projecte?.titol || 'Projecte nou'}
         pas={pas === 'editor' ? 1 : 0}
         enCanviarPantalla={onCanviaPantalla}
       />
@@ -168,6 +261,12 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
         {enviant && (
           <p className="pantalla-escribu__estat" role="status">
             Estem preparant el projecte…
+          </p>
+        )}
+
+        {pas === 'carregant' && (
+          <p className="pantalla-escribu__estat" role="status">
+            Carregant el projecte…
           </p>
         )}
 
@@ -203,7 +302,12 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
               titol="Frases"
               desc="Revisa les frases i decideix com les ha de dir la veu."
             />
-            <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={gestionaPublicar} />
+            <EscriuEditor
+              key={projecteId ?? 'nou'}
+              frases={frases}
+              onTornar={() => setPas('guio')}
+              onPublicar={gestionaPublicar}
+            />
           </>
         )}
       </main>

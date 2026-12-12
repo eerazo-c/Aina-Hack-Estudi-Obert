@@ -1,5 +1,5 @@
-/* Pas 1 de l'onboarding: "Com treballes?" (04.1.2_Benvinguda).
-   Dues opcions grans: Amb so / Sense so. Elecció única accessible amb RadioGroup. */
+/* Pas 1 de l'onboarding: «Com treballes?» (04.1.2_Benvinguda).
+   Dues targetes grans de color; la triada es marca amb el cercle i «Triat». */
 
 import { Radio, RadioGroup } from 'react-aria-components'
 import './EleccioSo.css'
@@ -19,8 +19,40 @@ const OPCIONS = [
   },
 ]
 
+/* Ona de so decorativa de la targeta «Amb so». */
+function OnaSo() {
+  const alcades = [18, 30, 44, 22, 36, 52, 28, 40, 60, 34, 26, 48, 20, 38, 54, 30, 44, 24, 36, 50, 28, 40, 32, 46, 22, 34]
+  return (
+    <svg className="eleccio-so__ona" viewBox="0 0 420 100" aria-hidden="true" focusable="false">
+      {alcades.map((alcada, index) => (
+        <rect
+          key={index}
+          x={index * 16}
+          y={50 - alcada / 2}
+          width="6"
+          height={alcada}
+          rx="3"
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  )
+}
+
+/* Mostra de subtítol i avís de la targeta «Sense so». */
+function MostraSubtitol() {
+  return (
+    <span className="eleccio-so__mostra">
+      <span className="eleccio-so__mostra-text">[Música suau] Bon dia, sóc la Carla.</span>
+      <span className="eleccio-so__mostra-avis">
+        <span aria-hidden="true">ⓘ</span> Revisa: massa ràpida a 00:19
+      </span>
+    </span>
+  )
+}
+
 /**
- * Elecció "Com treballes?".
+ * Elecció «Com treballes?».
  * @param {Object} props
  * @param {string} props.valor — Opció triada
  * @param {Function} props.enCanviar — Callback en canviar
@@ -34,13 +66,35 @@ function EleccioSo({ valor, enCanviar }) {
       aria-label="Com treballes"
     >
       {OPCIONS.map((op) => (
-        <Radio key={op.id} value={op.id} className="eleccio-so__targeta">
-          <span className={`eleccio-so__simbol eleccio-so__simbol--${op.color}`} aria-hidden="true" />
-          <span className="eleccio-so__cos">
-            <span className="eleccio-so__titol">{op.titol}</span>
-            <span className="eleccio-so__desc">{op.desc}</span>
-          </span>
-          <span className="eleccio-so__marca" aria-hidden="true" />
+        <Radio
+          key={op.id}
+          value={op.id}
+          className="eleccio-so__targeta"
+          data-color={op.color}
+        >
+          {({ isSelected }) => (
+            <>
+              <span className="eleccio-so__decoracio">
+                {op.id === 'amb-so' ? <OnaSo /> : <MostraSubtitol />}
+              </span>
+
+              <span className="eleccio-so__cos">
+                <span className="eleccio-so__titol">{op.titol}</span>
+                <span className="eleccio-so__desc">{op.desc}</span>
+              </span>
+
+              <span className="eleccio-so__marca" aria-hidden="true">
+                <span>{isSelected ? 'Triat' : 'Tria'}</span>
+                <span
+                  className={`eleccio-so__cercle${
+                    isSelected ? ' eleccio-so__cercle--triat' : ''
+                  }`}
+                >
+                  {isSelected ? '✓' : ''}
+                </span>
+              </span>
+            </>
+          )}
         </Radio>
       ))}
     </RadioGroup>
