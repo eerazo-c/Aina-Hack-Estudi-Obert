@@ -22,6 +22,7 @@ from app.dades import (
 )
 from app.processos.parla import obtenir_segments_prova
 from app.processos.signa import text_de_glosa
+from app.processos.video import es_video, valida_video
 from app.sortides import TIPUS_PERMESOS
 from app.treballador import obtenir_cua, processar_projecte
 from app.treballador import publicar_projecte as encuar_publicacio
@@ -149,6 +150,17 @@ def pujar_fitxer(
             shutil.copyfileobj(fitxer.file, sortida)
     finally:
         fitxer.file.close()
+
+    # El vídeo es valida abans d'encuar res: si no es pot llegir, no arriba al treballador.
+    if es_video(ruta_desti):
+        try:
+            valida_video(ruta_desti)
+        except ValueError as error:
+            ruta_desti.unlink(missing_ok=True)
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(error),
+            ) from error
 
     projecte.ruta_fitxer = str(ruta_desti)
     projecte.estat = "encuat"
