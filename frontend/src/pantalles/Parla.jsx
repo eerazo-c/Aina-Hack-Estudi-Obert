@@ -186,8 +186,7 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
               estat={pas === 'pujant' ? { missatge: 'Pujant el fitxer…' } : estatProc}
             />
           )}
-          {pas === 'editor' && <>
-            <ParlaCap desc="Revisa i desa els subtítols abans de publicar." />
+          {pas === 'editor' && (
             <ParlaEditor
               frases={segments}
               urlVideo={fitxerEsVideo ? urlOriginal : null}
@@ -196,7 +195,7 @@ function Parla({ onCanviaPantalla, projecte, enProjecteCreat, onCompleta }) {
               onDesa={gestionaDesaEditor}
               onPublicar={gestionaPublicaEditor}
             />
-          </>}
+          )}
         </main>
       )}
     </div>

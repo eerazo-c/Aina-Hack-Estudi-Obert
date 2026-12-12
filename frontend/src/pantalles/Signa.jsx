@@ -224,7 +224,6 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
 
         {pas === 'editor' && (
           <>
-            <SignaCap desc="Revisa els signes que hem reconegut. On dubtem, tria l'opció correcta." />
             {errorApi && (
               <p className="pantalla-signa__avis" role="alert">
                 ⚠️ {errorApi} Mostrem dades d'exemple.
