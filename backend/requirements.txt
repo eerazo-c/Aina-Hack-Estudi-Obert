@@ -6,3 +6,5 @@ sqlalchemy==2.0.36
 redis==5.2.1
 rq==2.1.0
 python-multipart==0.0.20
+openai==1.63.2
+pydub==0.25.1
