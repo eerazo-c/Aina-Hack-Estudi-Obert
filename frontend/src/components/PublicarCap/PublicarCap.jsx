@@ -1,36 +1,23 @@
-/* Capçalera de la pantalla de publicar amb símbol Parla. */
+/* Capçalera de la pantalla de publicar amb el símbol de la marca. */
 
+import SimbolMarca from '../SimbolMarca/SimbolMarca'
 import './PublicarCap.css'
-
-/* Símbol del mode Parla */
-function SimbolParla() {
-  return (
-    <svg
-      className="publicar-cap__simbol"
-      viewBox="0 0 48 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {/* Fons corall */}
-      <rect width="48" height="48" rx="8" fill="var(--color-parla)" />
-      {/* Cantó obert */}
-      <circle cx="48" cy="48" r="30" fill="var(--color-fons)" />
-    </svg>
-  )
-}
 
 /**
  * Capçalera de la pantalla de publicar.
  * @param {Object} props
  * @param {string} [props.titol='Com vols arribar?'] — Títol principal
  * @param {string} [props.desc='Ja hem marcat el que funciona per a més gent. Pots canviar-ho.'] — Descripció
+ * @param {'parla'|'signa'|'escriu'} [props.mode='parla'] — Color del mode
  */
-function PublicarCap({ titol = 'Com vols arribar?', desc = 'Ja hem marcat el que funciona per a més gent. Pots canviar-ho.' }) {
+function PublicarCap({
+  titol = 'Com vols arribar?',
+  desc = 'Ja hem marcat el que funciona per a més gent. Pots canviar-ho.',
+  mode = 'parla',
+}) {
   return (
-    <div className="publicar-cap">
-      <SimbolParla />
+    <div className={`publicar-cap publicar-cap--${mode}`}>
+      <SimbolMarca className="publicar-cap__simbol" />
       <h1 className="publicar-cap__titol">{titol}</h1>
       <p className="publicar-cap__desc">{desc}</p>
     </div>

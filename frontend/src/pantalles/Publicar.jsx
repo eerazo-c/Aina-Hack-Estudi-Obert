@@ -187,6 +187,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
       <main className="publicar__cos">
         {/* Capçalera */}
         <PublicarCap
+          mode={projecte?.mode || 'parla'}
           titol="Com vols arribar?"
           desc={
             projecte?.titol

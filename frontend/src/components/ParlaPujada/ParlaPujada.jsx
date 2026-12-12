@@ -56,7 +56,7 @@ function ParlaPujada({ enTriaFitxer, enGrava }) {
       </div>
 
       {/* Text "Arrossega aquí" */}
-      <h2 className="parla-pujada__titol">Arrossega el vídeo aquí</h2>
+      <h2 className="parla-pujada__titol">Arrossega el vídeo o l'àudio aquí</h2>
 
       {/* Text "o bé" */}
       <p className="parla-pujada__o">o bé</p>
