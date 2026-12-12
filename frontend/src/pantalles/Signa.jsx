@@ -11,7 +11,7 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import SignaEditor from '../components/SignaEditor/SignaEditor'
 import PermisosGravacio from '../components/PermisosGravacio/PermisosGravacio'
 import ConsentimentGravacio from '../components/ConsentimentGravacio/ConsentimentGravacio'
-import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSigne } from '../api'
+import { crearProjecte, pujarFitxer, obtenirEstat, obtenirSegments, actualitzarSigne, urlVideoProjecte } from '../api'
 import './Signa.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
@@ -108,6 +108,8 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
           ? segments.map((s) => ({
               id: s.id,
               inici: segonsAMmss(s.inici),
+              // Els segons fan falta per saltar al moment del vídeo en triar un signe.
+              iniciSegons: s.inici,
               text: s.text || '',
               signes: normalitzaSignes(s.signes),
             }))
@@ -208,6 +210,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
             <SignaEditor
               frases={frases ?? undefined}
               enTriar={gestionaTriarSigne}
+              videoUrl={projecteId ? urlVideoProjecte(projecteId) : undefined}
               onDescripcio={() => {}}
               onPublicar={onCompleta}
             />

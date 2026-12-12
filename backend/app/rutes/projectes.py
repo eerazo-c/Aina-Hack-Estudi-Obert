@@ -7,6 +7,7 @@ import shutil
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -329,6 +330,30 @@ def triar_signe(
     bd.commit()
     bd.refresh(signe)
     return signe_a_diccionari(signe)
+
+
+@enrutador.get("/{projecte_id}/video")
+def obtenir_video(
+    projecte_id: str,
+    bd: Session = Depends(obtenir_bd),
+):
+    """Serveix el vídeo original del projecte (perquè l'editor el pugui reproduir)."""
+    projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    if not projecte.ruta_fitxer:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Aquest projecte no té cap vídeo.",
+        )
+    ruta = Path(projecte.ruta_fitxer)
+    if not ruta.is_file():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El vídeo del projecte ja no és al disc.",
+        )
+    tipus = {".mp4": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
+             ".mkv": "video/x-matroska", ".avi": "video/x-msvideo"}.get(
+        ruta.suffix.lower(), "application/octet-stream")
+    return FileResponse(ruta, media_type=tipus)
 
 
 @enrutador.post(

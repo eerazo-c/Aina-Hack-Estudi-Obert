@@ -125,3 +125,10 @@ export function arreglarIndicador(projecteId, indicador) {
 export function urlPaginaOberta(projecteId) {
   return `${BASE}/p/${projecteId}`
 }
+
+/* --- Vídeo del projecte --- */
+
+/** URL del vídeo original, per reproduir-lo a l'editor mentre es revisa. */
+export function urlVideoProjecte(projecteId) {
+  return `${BASE}/api/projectes/${projecteId}/video`
+}

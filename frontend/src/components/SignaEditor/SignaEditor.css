@@ -302,4 +302,15 @@
   .signa-editor__titol {
     font-size: var(--tipus-titol-2);
   }
+
+/* Vídeo del projecte: el reproductor que permet mirar el fragment d'un signe. */
+.signa-editor__video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  margin-bottom: var(--espai-4);
+  border-radius: 12px;
+  background: var(--primitiu-tinta);
+}
+
 }

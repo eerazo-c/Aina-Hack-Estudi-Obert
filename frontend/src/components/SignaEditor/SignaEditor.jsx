@@ -2,7 +2,7 @@
    Frases amb els signes reconeguts (glosses), selector per als dubtosos i
    partitura de les tres versions (subtítols, veu, fàcil). */
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from 'react-aria-components'
 import './SignaEditor.css'
 
@@ -63,10 +63,25 @@ function XipSigne({ signe, enTriar }) {
  * @param {Function} [props.onPublicar] — Callback per continuar a publicar
  * @param {Array} [props.frases] — Frases amb signes
  * @param {Function} [props.enTriar] — Callback en triar una glosa (signeId, glosa)
+ * @param {string} [props.videoUrl] — Vídeo del projecte (es salta al moment del signe)
  */
-function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTriar }) {
+function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTriar, videoUrl }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
   const [signeActiu, setSigneActiu] = useState(null)
+  const videoRef = useRef(null)
+
+  // En triar un signe dubtós, el vídeo salta al moment d'aquell signe: així es pot
+  // mirar el fragment abans de decidir, com demana la targeta «Quin signe és?».
+  useEffect(() => {
+    if (signeActiu === null || !videoRef.current) return
+    for (const frase of frasesLocal) {
+      const hi_es = frase.signes.some((signe) => signe.id === signeActiu)
+      if (hi_es && frase.iniciSegons != null) {
+        videoRef.current.currentTime = frase.iniciSegons
+        return
+      }
+    }
+  }, [signeActiu, frasesLocal])
 
   const perRevisar = frasesLocal.reduce(
     (n, f) => n + f.signes.filter((s) => s.alternatives).length,
@@ -112,6 +127,18 @@ function SignaEditor({ onDescripcio, onPublicar, frases = FRASES_EXEMPLE, enTria
           Descripció
         </Button>
       </header>
+
+      {/* Vídeo del projecte: en triar un signe dubtós salta al seu moment */}
+      {videoUrl && (
+        <video
+          ref={videoRef}
+          className="signa-editor__video"
+          src={videoUrl}
+          controls
+          preload="metadata"
+          aria-label="Vídeo del projecte per revisar els signes"
+        />
+      )}
 
       {/* Frases */}
       <ul className="signa-editor__frases">
