@@ -151,6 +151,23 @@ quantes ha descartat i per què (massa curta, no es veuen bé les mans…).
 Temps real: **~1 minut per signe i persona** (un vídeo de 40 s). Els 9 signes del nucli que
 falten, amb dues persones, són ~15–20 min en total.
 
+### Montar una demo con las tomas que ya hay (sin grabar nada)
+
+Une varias tomas en un solo vídeo con pausas y ya tienes «alguien signando una frase»:
+
+```bash
+cd backend/app/sign_language/lsc_reconeixement
+.venv/bin/python eines/uneix_preses.py dades/demo.mp4 \
+  dades/videos/LSC_HOLA/p02_00.mp4 dades/videos/LSC_MERCAT/p02_00.mp4 \
+  dades/videos/LSC_TROBAR/p02_00.mp4 dades/videos/LSC_CASA/p02_00.mp4 \
+  dades/videos/LSC_ADEU/p02_00.mp4
+```
+
+El resultado se sube a la app (Signa) o se pasa por `eines/reconeixer.py`. Sirve para
+ensayar el flujo y para demos cortas; **ojo**: si las tomas están en el álbum, el modelo
+las acierta siempre. Para un número honesto, entrena sin esa persona (copia `dades/punts`
+sin sus `.npz` y pasa esa carpeta a `entrenament --dades`).
+
 
 ```text
 backend/app/sign_language/data/raw/
