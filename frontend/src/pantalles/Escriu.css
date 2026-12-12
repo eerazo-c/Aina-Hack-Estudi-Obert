@@ -17,6 +17,14 @@
   padding: var(--espai-8) var(--espai-4);
 }
 
+/* Avís d'error en desar el text del projecte. */
+.pantalla-escribu__error {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-error);
+}
+
 /* Capçalera del mode Escriu */
 .escribu-cap {
   display: flex;

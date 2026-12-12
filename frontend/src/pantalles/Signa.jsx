@@ -16,6 +16,15 @@ import './Signa.css'
 
 const espera = (ms) => new Promise((resol) => setTimeout(resol, ms))
 
+/* Títol per defecte a partir del fitxer: el nom sense extensió. */
+function titolDelFitxer(fitxer) {
+  const nom = (fitxer?.name || '').replace(/\.[^.]+$/, '').trim()
+  if (!nom || /^gravacio$/i.test(nom)) {
+    return `Gravació del ${new Date().toLocaleDateString('ca-ES')}`
+  }
+  return nom.charAt(0).toUpperCase() + nom.slice(1)
+}
+
 /* MediaPipe analitza uns 26 ms per fotograma: un vídeo de 2 minuts triga més d'un minut.
    Es consulta l'estat fins a 3 minuts i s'atura abans si ja ha acabat o ha fallat. */
 const MAXIM_ESPERA_S = 180
@@ -84,7 +93,7 @@ function Signa({ onCanviaPantalla, enProjecteCreat, onCompleta }) {
     setErrorApi(null)
     setPas('processant')
     try {
-      const projecte = await crearProjecte({ mode: 'signa', titol: 'Projecte nou' })
+      const projecte = await crearProjecte({ mode: 'signa', titol: titolDelFitxer(fitxer) })
       setProjecteId(projecte.id)
       enProjecteCreat?.(projecte)
       await pujarFitxer(projecte.id, fitxer)

@@ -28,10 +28,14 @@ function IconaReprodueix() {
 /**
  * Reproductor de vídeo amb subtítol i controls.
  * @param {Object} props
- * @param {string} [props.subtitul] — Text del subtítol visible
+ * @param {string} [props.subtitul] — Text del subtítol visible (maqueta)
+ * @param {string} [props.urlVideo] — Vídeo real publicat; si hi és, es reprodueix
+ * @param {string} [props.urlSubtitols] — Pista VTT del vídeo publicat
  */
 function ReproductorVideo({
   subtitul = 'Avui us ensenyo com fem el pa de pagès.',
+  urlVideo,
+  urlSubtitols,
 }) {
   const [reproduint, setReproduint] = useState(true)
   const [volum, setVolum] = useState(70)
@@ -43,10 +47,21 @@ function ReproductorVideo({
     <div className="reproductor">
       {/* Vídeo amb subtítol */}
       <div className="reproductor__video" role="region" aria-label="Vídeo del projecte">
-        <div className="reproductor__placeholder" aria-hidden="true">
-          <span className="reproductor__play">▶</span>
-        </div>
-        <p className="reproductor__subtitol">{subtitul}</p>
+        {urlVideo ? (
+          <video className="reproductor__real" controls preload="metadata" src={urlVideo}>
+            {urlSubtitols ? (
+              <track kind="subtitles" src={urlSubtitols} srcLang="ca" label="Català" default />
+            ) : null}
+            El teu navegador no pot reproduir aquest vídeo.
+          </video>
+        ) : (
+          <>
+            <div className="reproductor__placeholder" aria-hidden="true">
+              <span className="reproductor__play">▶</span>
+            </div>
+            <p className="reproductor__subtitol">{subtitul}</p>
+          </>
+        )}
       </div>
 
       {/* Controls */}

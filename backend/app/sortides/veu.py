@@ -21,6 +21,14 @@ VEUS_PER_VARIANT = {
 }
 
 
+NOMS_VARIANT = {
+    "central": "Central",
+    "balear": "Balear",
+    "nord-occidental": "Nord-occidental",
+    "valencia": "Valencià",
+}
+
+
 def _veu_per_variant(variant: str | None, veu: str | None = None) -> str | None:
     """Veu concreta per a una variant del català (o la que arriba, o la per defecte)."""
     if veu:
@@ -30,6 +38,26 @@ def _veu_per_variant(variant: str | None, veu: str | None = None) -> str | None:
     nom = variant.upper().replace("-", "_")
     propia = os.getenv(f"MATXA_VEU_{nom}", "").strip()
     return propia or VEUS_PER_VARIANT.get(variant)
+
+
+def llista_veus() -> list[dict]:
+    """Veus que ofereix el producte, una per variant, amb el format de GET /api/veus.
+
+    `mostra_url` queda buit mentre no hi hagi mostres gravades: el selector del
+    frontend no les necessita per triar.
+    """
+    veus = []
+    for variant in VEUS_PER_VARIANT:
+        identificador = _veu_per_variant(variant)
+        veus.append(
+            {
+                "id": identificador,
+                "nom": f"Veu {identificador} · {NOMS_VARIANT[variant]}",
+                "variant": variant,
+                "mostra_url": None,
+            }
+        )
+    return veus
 
 
 def text_per_llegir(segments) -> str:

@@ -1,6 +1,6 @@
 # Cua de tasques amb Redis/RQ i treballador en segon pla per processar projectes.
-# El treballador tria el processador pel mode: Parla amb Whisper i Signa amb el motor LSC.
-# També genera les sortides quan es publica.
+# El treballador tria el processador pel mode: Parla amb Whisper, Signa amb el
+# motor LSC i Escriu a partir del text. També genera les sortides quan es publica.
 
 import json
 import logging
@@ -17,6 +17,7 @@ from app.dades import (
     inicialitzar_bd,
     segment_a_diccionari,
 )
+from app.processos.escriu import processar_escriu
 from app.processos.signa import processar_signa
 from app.processos.transcripcio import transcriure_audio
 from app.sortides import publica_projecte
@@ -61,6 +62,8 @@ def processar_projecte(projecte_id: str) -> None:
                 raise ValueError("El projecte no té cap fitxer d'àudio o vídeo associat.")
             glossari = json.loads(projecte.glossari_json) if projecte.glossari_json else None
             segments = transcriure_audio(projecte.ruta_fitxer, glossari=glossari)["segments"]
+        elif projecte.mode == "escriu":
+            segments = processar_escriu(projecte.ruta_fitxer)
         else:
             raise ValueError(f"El mode «{projecte.mode}» encara no es pot processar.")
 

@@ -8,10 +8,11 @@ import shutil
 from typing import Literal
 import unicodedata
 
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile as FitxerPujat
 
 from app.dades import (
     DIRECTORI_PUJADES,
@@ -142,16 +143,70 @@ def crear_projecte(
     response_model=RespostaPujada,
     status_code=status.HTTP_202_ACCEPTED,
 )
-def pujar_fitxer(
+async def pujar_fitxer(
     projecte_id: str,
-    fitxer: UploadFile = File(...),
+    peticio: Request,
     bd: Session = Depends(obtenir_bd),
 ):
-    """Desa el fitxer pujat al volum persistent i n'encua el processament a RQ."""
+    """Desa el fitxer (o el text, en mode Escriu) i n'encua el processament a RQ."""
     projecte = _obtenir_projecte_o_404(bd, projecte_id)
+    tipus_contingut = peticio.headers.get("content-type", "")
+
+    # El contracte accepta dues formes: multipart amb `fitxer` (vídeo o àudio)
+    # o JSON amb `{"text"}` per al mode Escriu.
+    if tipus_contingut.startswith("application/json"):
+        return await _pujar_text(projecte, peticio, bd)
+    return await _pujar_fitxer(projecte, peticio, bd)
+
+
+async def _pujar_text(projecte: Projecte, peticio: Request, bd: Session) -> RespostaPujada:
+    """Desa el guió escrit d'un projecte Escriu i n'encua el processament."""
+    if projecte.mode != "escriu":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Aquest projecte espera un fitxer de vídeo o àudio, no text.",
+        )
+    try:
+        dades = await peticio.json()
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No s'ha pogut llegir el text enviat.",
+        ) from error
+
+    text = (dades.get("text") if isinstance(dades, dict) else "") or ""
+    text = text.strip()
+    if not text:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El text del projecte no pot estar buit.",
+        )
+
+    directori_projecte = DIRECTORI_PUJADES / projecte.id
+    directori_projecte.mkdir(parents=True, exist_ok=True)
+    ruta_desti = directori_projecte / "guio.txt"
+    ruta_desti.write_text(text, encoding="utf-8")
+    return _encuar_processament(projecte, ruta_desti, bd)
+
+
+async def _pujar_fitxer(projecte: Projecte, peticio: Request, bd: Session) -> RespostaPujada:
+    """Desa el vídeo o àudio pujat i n'encua el processament."""
+    if projecte.mode == "escriu":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El mode Escriu espera text, no un fitxer.",
+        )
+
+    formulari = await peticio.form()
+    fitxer = formulari.get("fitxer")
+    if not isinstance(fitxer, FitxerPujat):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No s'ha rebut cap fitxer per pujar.",
+        )
 
     nom_segur = Path(fitxer.filename or "").name or "fitxer.bin"
-    directori_projecte = DIRECTORI_PUJADES / projecte_id
+    directori_projecte = DIRECTORI_PUJADES / projecte.id
     directori_projecte.mkdir(parents=True, exist_ok=True)
     ruta_desti = directori_projecte / nom_segur
 
@@ -159,7 +214,7 @@ def pujar_fitxer(
         with ruta_desti.open("wb") as sortida:
             shutil.copyfileobj(fitxer.file, sortida)
     finally:
-        fitxer.file.close()
+        await fitxer.close()
 
     # El vídeo es valida abans d'encuar res: si no es pot llegir, no arriba al treballador.
     if es_video(ruta_desti):
@@ -172,7 +227,12 @@ def pujar_fitxer(
                 detail=str(error),
             ) from error
 
-    projecte.ruta_fitxer = str(ruta_desti)
+    return _encuar_processament(projecte, ruta_desti, bd)
+
+
+def _encuar_processament(projecte: Projecte, ruta: Path, bd: Session) -> RespostaPujada:
+    """Desa la ruta del fitxer al projecte i l'encua a Redis; 502 si no pot."""
+    projecte.ruta_fitxer = str(ruta)
     projecte.estat = "encuat"
     projecte.missatge_error = None
     bd.commit()

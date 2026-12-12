@@ -19,7 +19,7 @@ const FRASES_EXEMPLE = [
 /**
  * Editor de frases del mode Escriu.
  * @param {Object} props
- * @param {Function} [props.onPublicar] — Continuar a publicar
+ * @param {Function} [props.onPublicar] — Continuar a publicar (rep les frases editades)
  * @param {Array} [props.frases] — Frases
  */
 function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
@@ -123,7 +123,7 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
 
       {/* Continua */}
       <div className="escribu-editor__accions">
-        <Button className="escribu-editor__publica" onPress={onPublicar}>
+        <Button className="escribu-editor__publica" onPress={() => onPublicar?.(frasesLocal)}>
           Continua a publicar
         </Button>
       </div>

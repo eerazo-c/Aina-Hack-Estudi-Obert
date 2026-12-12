@@ -138,11 +138,17 @@ export function obtenirInforme(projecteId) {
   return envia(`/api/projectes/${projecteId}/informe`)
 }
 
-/** Aplica l'arranjament automàtic d'un indicador. */
-export function arreglarIndicador(projecteId, indicador) {
-  return envia(`/api/projectes/${projecteId}/informe/${indicador}/arregla`, {
-    metode: 'POST',
-  })
+/** Aplica l'arranjament automàtic d'un indicador. La variant i la veu hi van
+ *  perquè «Arregla-ho» generi l'àudio en la variant que s'ha triat. */
+export function arreglarIndicador(projecteId, indicador, variant, veu) {
+  const parametres = new URLSearchParams()
+  if (variant) parametres.set('variant', variant)
+  if (veu) parametres.set('veu', veu)
+  const consulta = parametres.toString()
+  return envia(
+    `/api/projectes/${projecteId}/informe/${indicador}/arregla${consulta ? `?${consulta}` : ''}`,
+    { metode: 'POST' },
+  )
 }
 
 /* --- Pàgina Oberta --- */

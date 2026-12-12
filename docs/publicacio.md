@@ -24,13 +24,13 @@ L'estat del projecte passa a **`publicant`** i, en acabar, a **`publicat`** (ho 
 | `srt` | ✅ | `subtitols.srt` (numerat, `HH:MM:SS,mmm`, dues línies com a UNE 153010) |
 | `vtt` | ✅ | `subtitols.vtt` (el que reprodueix el navegador; text escapat) |
 | `pagina_oberta` | ✅ sempre | `index.html` + `qr.svg` |
-| `video` | ⏳ pendent | El vídeo original **sí** que es copia com a `video.mp4` perquè la pàgina el reprodueixi amb `<track>`; el que falta és cremar els subtítols a dins (necessita ffmpeg) |
+| `video` | ✅ amb ffmpeg | `video.mp4` amb els subtítols **cremats** (`sortides/video.py`). Si ffmpeg no hi és o falla, es copia l'original i la sortida queda pendent |
 | `audio` | ✅ si Matxa está configurado | `veu.mp3` (la voz de la variante elegida) |
-| `lectura_facil` | ⏳ pendent | Text fàcil amb Aina (F09) |
+| `lectura_facil` | ✅ | `lectura_facil.txt` (model d'Aina) i `lectura_facil.mp3` (Matxa) |
 
-Les que estan pendents **no fan fallar la publicació**: es queden fora de `sortides` i el
-worker les anota a la sortida estàndard (`Sortides encara no connectades: …`). La pàgina es
-genera igualment, així la demo no es trenca.
+Aquestes sortides **no fan fallar la publicació**: si una falla (sense `MATXA_URL`, sense
+ffmpeg, sense clau d'Aina), es queda fora de `sortides`, el worker n'anota el motiu a la
+sortida estàndard (`Sortides encara no connectades: …`) i la pàgina es genera igualment.
 
 ## La Pàgina Oberta
 
@@ -39,8 +39,8 @@ genera igualment, així la demo no es trenca.
 - `<html lang="ca">`, títol i transcripció **escatats amb `html.escape()`**; res de text
   d'usuari dins d'atributs sense escapar.
 - `<video controls>` amb `<track kind="subtitles" src="subtitols.vtt">` si hi ha subtítols.
-- Transcripció en un paràgraf (uneix els `text` dels segments) i bloc de versió fàcil si un
-  dia se'n genera.
+- Transcripció en un paràgraf (uneix els `text` dels segments) i bloc de versió fàcil amb
+  el text generat (i el seu àudio, si hi és).
 - `qr.svg` amb **segno** (Python pur) apuntant a `URL_PUBLICA/p/{id}`, més l'enllaç en text.
 
 Les rutes només serveixen una **llista blanca** de noms (`index.html`, `subtitols.vtt`,
@@ -92,6 +92,14 @@ Quan `MATXA_URL` i la clau hi són, publicar genera `veu.mp3`, el desa a la taul
 la Pàgina Oberta en treu el reproductor. Si no hi són, la veu queda **pendent** i la
 publicació no falla.
 
+## Les veus (F08): GET /api/veus
+
+`rutes/veus.py` retorna una veu per variant amb el format del contracte
+(`[{id, nom, variant, mostra_url}]`). Els identificadors surten de `VEUS_PER_VARIANT`
+(`sortides/veu.py`) i es poden canviar per entorn (`MATXA_VEU_BALEAR`…). El selector de
+Publicar s'hi ajusta i **mai envia una veu que Matxa no conegui**; `mostra_url` és `null`
+fins que hi hagi mostres gravades.
+
 
 | Variable | Per defecte | Què fa |
 |---|---|---|
@@ -116,9 +124,10 @@ curl -s -w '%{content_type}\n' localhost:8000/p/$PID/qr.svg
 
 ## Proves
 
-`backend/app/tests/test_publicacio.py` (11 proves): format de temps i de línies, SRT/VTT,
-escapament del text a la pàgina, generació de fitxers + files de `sortides`, `POST /publica`
-(202, 400 i 404) i `GET /p/{id}` amb els seus fitxers.
+`backend/app/tests/test_publicacio.py` (23 proves): format de temps i de línies, SRT/VTT,
+escapament del text a la pàgina, generació de fitxers + files de `sortides`, quema del vídeo
+(amb ffmpeg simulat), veu i lectura fàcil, `POST /publica` (202, 400 i 404) i `GET /p/{id}`
+amb els seus fitxers.
 
 ```bash
 docker compose exec backend python -m pytest app/tests/test_publicacio.py -q

@@ -110,7 +110,11 @@ function App() {
         />
       )}
       {pantalla === 'escriu' && (
-        <Escriu onCanviaPantalla={gestionaCanviPantalla} onCompleta={gestionaCompletaEscriu} />
+        <Escriu
+          onCanviaPantalla={gestionaCanviPantalla}
+          enProjecteCreat={desaProjecte}
+          onCompleta={gestionaCompletaEscriu}
+        />
       )}
       {pantalla === 'publicar' && (
         <Publicar

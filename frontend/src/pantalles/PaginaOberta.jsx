@@ -104,6 +104,33 @@ function PaginaOberta({
   const transcripcio =
     transcripcioDesada.projecteId === projecteId ? transcripcioDesada.text : null
 
+  /* Lectura fàcil publicada: el backend la deixa a publicat/lectura_facil.txt. */
+  const [facilDesat, setFacilDesat] = useState({ projecteId: null, frases: null })
+
+  useEffect(() => {
+    if (!publicat || !url) return undefined
+    let vigent = true
+    fetch(`${url}/lectura_facil.txt`)
+      .then((resposta) => (resposta.ok ? resposta.text() : ''))
+      .then((contingut) => {
+        if (!vigent) return
+        const frases = contingut
+          .split('\n')
+          .map((linia) => linia.trim())
+          .filter(Boolean)
+        setFacilDesat({ projecteId, frases: frases.length ? frases : null })
+      })
+      .catch(() => {})
+    return () => {
+      vigent = false
+    }
+  }, [publicat, projecteId, url])
+
+  const frasesFacils =
+    facilDesat.projecteId === projecteId && facilDesat.frases
+      ? facilDesat.frases
+      : TEXT_FACIL
+
   const textTranscripcio = transcripcio || TRANSCRIPCIO
   // Línia d'informació: dades reals si hi ha projecte; si no, les de l'exemple.
   const meta = projecte?.mode
@@ -137,28 +164,39 @@ function PaginaOberta({
       <div className="pagina-oberta__cos">
         {/* Mitjans: vídeo amb subtítols, o només àudio si no hi ha vídeo */}
         {teVideo ? (
-          <ReproductorVideo />
+          <ReproductorVideo
+            urlVideo={publicat ? `${url}/video.mp4` : undefined}
+            urlSubtitols={publicat ? `${url}/subtitols.vtt` : undefined}
+          />
         ) : (
           <div
             className="pagina-oberta__media-audio"
             role="region"
             aria-label="Àudio del contingut (sense vídeo)"
           >
-            <span className="pagina-oberta__media-audio-temps">
-              00:08 / 00:31 · Velocitat 1×
-            </span>
-            <div className="pagina-oberta__media-audio-fila">
-              <button
-                type="button"
-                className="pagina-oberta__media-audio-play"
-                aria-label="Reprodueix l'àudio"
-              >
-                <span aria-hidden="true">▶</span>
-              </button>
-              <span className="pagina-oberta__media-audio-pista" aria-hidden="true">
-                <span className="pagina-oberta__media-audio-nivell" />
-              </span>
-            </div>
+            {publicat ? (
+              <audio className="pagina-oberta__audio-real" controls src={`${url}/veu.mp3`}>
+                El teu navegador no pot reproduir l'àudio.
+              </audio>
+            ) : (
+              <>
+                <span className="pagina-oberta__media-audio-temps">
+                  00:08 / 00:31 · Velocitat 1×
+                </span>
+                <div className="pagina-oberta__media-audio-fila">
+                  <button
+                    type="button"
+                    className="pagina-oberta__media-audio-play"
+                    aria-label="Reprodueix l'àudio"
+                  >
+                    <span aria-hidden="true">▶</span>
+                  </button>
+                  <span className="pagina-oberta__media-audio-pista" aria-hidden="true">
+                    <span className="pagina-oberta__media-audio-nivell" />
+                  </span>
+                </div>
+              </>
+            )}
             <p className="pagina-oberta__media-audio-etiqueta">Sense vídeo</p>
           </div>
         )}
@@ -224,13 +262,19 @@ function PaginaOberta({
             <h2 className="pagina-oberta__bloc-titol">
               {mode === 'audio' ? 'Només àudio' : 'Escolta-ho'}
             </h2>
-            <div className="pagina-oberta__audio" role="group" aria-label="Reproductor d'àudio">
-              <span className="pagina-oberta__audio-play" aria-hidden="true">▶</span>
-              <div className="pagina-oberta__audio-pista" aria-hidden="true">
-                <span className="pagina-oberta__audio-nivell" />
+            {publicat ? (
+              <audio className="pagina-oberta__audio-real" controls src={`${url}/veu.mp3`}>
+                El teu navegador no pot reproduir l'àudio.
+              </audio>
+            ) : (
+              <div className="pagina-oberta__audio" role="group" aria-label="Reproductor d'àudio">
+                <span className="pagina-oberta__audio-play" aria-hidden="true">▶</span>
+                <div className="pagina-oberta__audio-pista" aria-hidden="true">
+                  <span className="pagina-oberta__audio-nivell" />
+                </div>
+                <span className="pagina-oberta__audio-temps">00:12 / 02:04</span>
               </div>
-              <span className="pagina-oberta__audio-temps">00:12 / 02:04</span>
-            </div>
+            )}
             {mode === 'escolta' && (
               <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
             )}
@@ -241,7 +285,7 @@ function PaginaOberta({
           <section className="pagina-oberta__bloc" aria-label="Versió fàcil">
             <h2 className="pagina-oberta__bloc-titol">Versió fàcil</h2>
             <ul className="pagina-oberta__facil">
-              {TEXT_FACIL.map((frase, i) => (
+              {frasesFacils.map((frase, i) => (
                 <li key={i}>{frase}</li>
               ))}
             </ul>

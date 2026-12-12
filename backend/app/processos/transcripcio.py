@@ -12,6 +12,8 @@ from app.clients.aina import obtenir_client_aina, transcriure_fragment_aina
 DURADA_MAXIMA_MS = 8 * 60 * 1000
 SILENCI_MINIM_MS = 500
 LLINDAR_SILENCI_PER_DEFECTE_DB = -40
+# Per sota d'aquest nivell la veu no s'ha sentit prou bé: el segment es marca.
+LLINDAR_DUBTE_AUDIO_DB = -38.0
 
 
 def _calcular_llindar_silenci(audio: AudioSegment) -> float:
@@ -100,6 +102,15 @@ def transcriure_audio(
             text_brut = transcriure_fragment_aina(ruta_wav, client=client)
             text_net = aplicar_glossari(text_brut, glossari)
 
+            # El dubte surt del so del fragment, no del text: l'editor ha de poder
+            # assenyalar les frases que la persona haurà de revisar sí o sí.
+            nivell = tros.dBFS
+            dubte = None
+            if not text_net:
+                dubte = "soroll"
+            elif nivell != float("-inf") and nivell < LLINDAR_DUBTE_AUDIO_DB:
+                dubte = "audio_baix"
+
             segments.append(
                 {
                     "id": idx,
@@ -107,7 +118,7 @@ def transcriure_audio(
                     "inici": fragment["inici"],
                     "fi": fragment["fi"],
                     "text": text_net,
-                    "dubte": None,
+                    "dubte": dubte,
                     "editat": False,
                 }
             )

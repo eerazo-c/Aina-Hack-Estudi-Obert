@@ -1,5 +1,5 @@
-/* Resultat de la publicacio (04.6.3_Resultat): enllac public, QR, descarregues
-   dels subtitols i acces a la Pagina Oberta. */
+/* Resultat de la publicació (04.6.3_Resultat): enllaç públic, QR, descàrregues
+   dels subtítols, el vídeo amb subtítols i accés a la Pàgina Oberta. */
 
 import { Button, Link } from 'react-aria-components'
 import { obtenirUrlSubtitols, urlPaginaOberta } from '../api.js'
@@ -11,13 +11,14 @@ function Resultat({ projecte, enTornar, enNouProjecte, enVeurePagina }) {
   const urlVtt = projecteId ? obtenirUrlSubtitols(projecteId, 'vtt') : null
   const urlPublica = projecteId ? urlPaginaOberta(projecteId) : null
   const publicat = projecte?.estat === 'publicat'
+  const teVideo = publicat && projecte?.mode !== 'escriu'
 
   return (
     <main className="pantalla--resultat">
-      <h1>Ja est\u00e0 a punt</h1>
+      <h1>Ja està a punt</h1>
       <p>
-        El projecte &laquo;{projecte?.titol || 'Projecte'}&raquo; ja t\u00e9 els subt\u00ectols, la veu i la
-        versi\u00f3 f\u00e0cil generats.
+        El projecte &laquo;{projecte?.titol || 'Projecte'}&raquo; ja té els subtítols, la veu i la
+        versió fàcil generats.
       </p>
 
       {publicat && urlPublica ? (
@@ -25,7 +26,7 @@ function Resultat({ projecte, enTornar, enNouProjecte, enVeurePagina }) {
           <img
             className="resultat__qr"
             src={`${urlPublica}/qr.svg`}
-            alt="Codi QR per obrir la p\u00e0gina p\u00fablica"
+            alt="Codi QR per obrir la pàgina pública"
             width="160"
             height="160"
           />
@@ -34,7 +35,7 @@ function Resultat({ projecte, enTornar, enNouProjecte, enVeurePagina }) {
               {urlPublica}
             </Link>
           </p>
-          <Button onPress={enVeurePagina}>Veure la P\u00e0gina Oberta</Button>
+          <Button onPress={enVeurePagina}>Veure la Pàgina Oberta</Button>
         </section>
       ) : (
         <p role="alert">Encara no s'ha pogut publicar el projecte.</p>
@@ -43,11 +44,16 @@ function Resultat({ projecte, enTornar, enNouProjecte, enVeurePagina }) {
       {urlSrt && urlVtt ? (
         <div className="resultat__baixades">
           <a className="resultat__baixa" href={urlSrt}>
-            Baixa els subt\u00ectols (.srt)
+            Baixa els subtítols (.srt)
           </a>
           <a className="resultat__baixa" href={urlVtt}>
-            Baixa els subt\u00ectols (.vtt)
+            Baixa els subtítols (.vtt)
           </a>
+          {teVideo ? (
+            <a className="resultat__baixa" href={`${urlPublica}/video.mp4`} download>
+              Baixa el vídeo amb subtítols (.mp4)
+            </a>
+          ) : null}
         </div>
       ) : null}
 

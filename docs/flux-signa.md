@@ -327,7 +327,7 @@ Así Eli graba y procesa en su portátil y Jon entrena en el suyo **sin pasar un
 backend/app/
 ├── procesos/signa.py          adaptador motor LSC → segmentos  ← el único sitio que hay que tocar si cambia el contrato
 ├── rutes/projectes.py         POST /projectes, /fitxer, GET /estat, GET/PATCH /segments, PATCH /signes
-├── treballador.py             PROCESSADORS = {"parla", "signa"}; escribe en segments/signes
+├── treballador.py             tria el processador pel mode (parla/signa/escriu); escribe en segments/signes
 ├── dades.py                   tablas segments/signes + helpers + borrado de pujadas a los 30 días
 ├── sign_language/
 │   ├── rutes.py               /api/signa/vocabulari · /estat · /prediccions (uso interno)

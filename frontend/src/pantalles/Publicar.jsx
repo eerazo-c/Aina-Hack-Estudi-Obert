@@ -19,6 +19,7 @@ import './Publicar.css'
 /* Cada casella del formulari es tradueix a les claus de `sortides` del contracte. */
 const SORTIDES_CONTRACTE = {
   subtitols: ['srt', 'vtt'],
+  video: ['video'],
   veu: ['audio'],
   lectura_facil: ['lectura_facil'],
 }
@@ -33,10 +34,12 @@ const SORTIDES_CONTRACTE = {
 function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
   const [provaOberta, setProvaOberta] = useState(false)
   const [variant, setVariant] = useState('central')
-  const [veu, setVeu] = useState('veu-1')
+  // Veu per defecte: la 0 és la de Matxa central (el selector s'ajusta quan arriben les veus reals).
+  const [veu, setVeu] = useState('0')
   const [veus, setVeus] = useState(null)
   const [sortides, setSortides] = useState({
     subtitols: true,
+    video: true,
     veu: true,
     lectura_facil: false,
   })
@@ -97,7 +100,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     setAvis(null)
     try {
       for (const indicador of indicadors) {
-        await arreglarIndicador(projecteId, indicador)
+        await arreglarIndicador(projecteId, indicador, variant, veuValida)
       }
       setInformeDesat({ projecteId, indicadors: await obtenirInforme(projecteId) })
     } catch (error) {
@@ -119,21 +122,28 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
     }
   }, [])
 
+  /* La veu que s'envia ha de ser sempre del catàleg i de la variant triada: si la
+     triada no hi és, s'usa la primera de la variant (mai un identificador inventat). */
+  const veusDisponibles = veus?.length ? veus : []
+  const delVariant = veusDisponibles.filter((v) => !v.variant || v.variant === variant)
+  const opcionsVeu = delVariant.length ? delVariant : veusDisponibles
+  const veuValida = opcionsVeu.some((v) => v.id === veu) ? veu : (opcionsVeu[0]?.id ?? veu)
+
   const gestionaCanviaSortida = (id, checked) => {
     setSortides((prev) => ({ ...prev, [id]: checked }))
   }
 
   const gestionaCanviVariant = (nouVariant) => {
+    // La veu vàlida de la nova variant la resol `veuValida` en el render següent.
     setVariant(nouVariant)
-    // En canviar de variant, la veu passa a la primera que en tingui.
-    const primera = veus?.find((v) => v.variant === nouVariant)
-    if (primera) setVeu(primera.id)
   }
 
   const sortidesTriades = () =>
-    Object.entries(SORTIDES_CONTRACTE).flatMap(([casella, claus]) =>
-      sortides[casella] ? claus : [],
-    )
+    Object.entries(SORTIDES_CONTRACTE).flatMap(([casella, claus]) => {
+      // Sense vídeo (Escriu) no es pot cremar res: la casella no existeix.
+      if (casella === 'video' && projecte?.mode === 'escriu') return []
+      return sortides[casella] ? claus : []
+    })
 
   const gestionaPublica = async () => {
     setAvis(null)
@@ -149,8 +159,8 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
 
     setPublicant(true)
     try {
-      await publicarProjecte(projecteId, { sortides: triades, variant, veu })
-      enProjecteActualitzat?.({ estat: 'publicat', variant, veu })
+      await publicarProjecte(projecteId, { sortides: triades, variant, veu: veuValida })
+      enProjecteActualitzat?.({ estat: 'publicat', variant, veu: veuValida })
       enCanviaPantalla?.('resultat')
     } catch (error) {
       setAvis(`No hem pogut publicar el projecte. ${error.message || ''}`.trim())
@@ -214,6 +224,17 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
             onCheckedChange={(checked) => gestionaCanviaSortida('subtitols', checked)}
           />
 
+          {/* El mode Escriu no té vídeo: només s'ofereix la quema de subtítols si n'hi ha. */}
+          {projecte?.mode !== 'escriu' && (
+            <SortidaCheckbox
+              id="video"
+              titol="Vídeo amb els subtítols a dins"
+              desc="El teu vídeo amb els subtítols cremats, per compartir tal qual."
+              checked={sortides.video}
+              onCheckedChange={(checked) => gestionaCanviaSortida('video', checked)}
+            />
+          )}
+
           <SortidaCheckbox
             id="veu"
             titol="Veu en la teva variant"
@@ -238,7 +259,7 @@ function Publicar({ enCanviaPantalla, projecte, enProjecteActualitzat }) {
           <h2 className="publicar__veu-titol">Veu en la teva variant</h2>
           <SelectorVeu
             variant={variant}
-            veu={veu}
+            veu={veuValida}
             veus={veus ?? undefined}
             enCanviarVariant={gestionaCanviVariant}
             enCanviarVeu={setVeu}

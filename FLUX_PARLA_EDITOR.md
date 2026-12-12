@@ -4,9 +4,9 @@
 
 El recorregut Parla ara puja un vídeo, un àudio o una gravació de càmera al backend, espera la transcripció real amb Whisper-ca, carrega els segments a l’editor, desa les edicions i permet baixar-ne els subtítols SRT i VTT. La pantalla de processament consulta l’estat del projecte cada segon; no avança amb un temporitzador de demostració.
 
-L’exportació actual és de fitxers `.srt` i `.vtt`. Encara no es genera un MP4 amb els subtítols incrustats, ni s’exporten veu o lectura fàcil des d’aquest recorregut. La gravació des de càmera es puja en acabar: no hi ha subtítols en directe.
+L’exportació pot incloure els fitxers `.srt` i `.vtt`, el vídeo amb els subtítols cremats (ffmpeg), la veu amb Matxa i la lectura fàcil: totes quatre es trien a la pantalla de publicar. La gravació des de càmera es puja en acabar: no hi ha subtítols en directe.
 
-Les marques de l’editor només mostren el camp `dubte` que retorna el processament. El transcriptor actual deixa aquest camp a `null`, així que encara no classifica automàticament paraules de confiança baixa, noms propis o termes tècnics.
+Les marques de l’editor només mostren el camp `dubte` que retorna el processament. El transcriptor ja el marca sol: `soroll` quan el fragment no ha donat text i `audio_baix` quan el so queda per sota del llindar. Els noms propis i els termes tècnics es poden fixar amb el glossari del projecte.
 
 ## Recorregut
 
@@ -15,7 +15,7 @@ Les marques de l’editor només mostren el camp `dubte` que retorna el processa
 3. La pantalla consulta `GET /api/projectes/{id}/estat` cada segon. Quan l’estat és `llest`, carrega `GET /api/projectes/{id}/segments`.
 4. L’editor permet triar un segment per la seva marca de temps, editar-ne el text, desfer amb `Ctrl+Z`, navegar amb `N` i `P`, desar i continuar.
 5. El desat envia `PATCH /api/projectes/{id}/segments/{segment_id}` per cada segment editat.
-6. A la pantalla d’exportació, **Prepara la descàrrega** obre el resultat. **Baixa el SRT** i **Baixa el VTT** descarreguen `GET /api/projectes/{id}/exportar/srt` i `/vtt`, generats pel backend a partir dels segments desats.
+6. A la pantalla d’exportació, **Prepara la descàrrega** obre el resultat. **Baixa el SRT** i **Baixa el VTT** descarreguen `GET /api/projectes/{id}/exportar/srt` i `/vtt`, generats pel backend a partir dels segments desats. Si has triat el vídeo, també hi ha el MP4 amb els subtítols cremats a la Pàgina Oberta.
 
 ## On és cada part
 
@@ -31,6 +31,9 @@ Les marques de l’editor només mostren el camp `dubte` que retorna el processa
 | Creació, pujada, estat, segments, àudio i export SRT/VTT | `backend/app/rutes/projectes.py` |
 | Cua de processament i transcripció Whisper-ca | `backend/app/treballador.py`, `backend/app/processos/transcripcio.py`, `backend/app/clients/aina.py` |
 | Generació del fitxer SRT | `backend/app/sortides/subtitols.py` |
+| Vídeo amb els subtítols cremats | `backend/app/sortides/video.py` |
+| Veus disponibles per al selector (F08) | `backend/app/rutes/veus.py`, `backend/app/sortides/veu.py` |
+| Mode Escriu: text → segments | `backend/app/processos/escriu.py`, `frontend/src/pantalles/Escriu.jsx` |
 
 `frontend/src/pantalles/Editor.jsx` és una pantalla anterior sense ús a `App.jsx`. L’editor que s’obre en el recorregut actiu és `frontend/src/components/ParlaEditor/ParlaEditor.jsx`.
 

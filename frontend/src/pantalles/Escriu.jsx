@@ -1,12 +1,14 @@
 /* Pantalla del mode Escriu (F03).
    Flux: escriure/enganxar text → "Fes-ho més clar" (llenguatge clar) → editor
-   de frases amb proposta de veu. */
+   de frases amb proposta de veu. En continuar, el text editat es puja a l'API i
+   el projecte queda a punt per publicar. */
 
 import { useState } from 'react'
 import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
 import EscriuGuio from '../components/EscriuGuio/EscriuGuio'
 import EscriuClar from '../components/EscriuClar/EscriuClar'
 import EscriuEditor from '../components/EscriuEditor/EscriuEditor'
+import { crearProjecte, pujarText } from '../api'
 import './Escriu.css'
 
 /* Capçalera del mode Escriu (símbol menta + títol + descripció). */
@@ -41,23 +43,60 @@ function frasesDelText(text) {
   }))
 }
 
+/* Títol del projecte a partir del text: la primera frase, escurçada si cal. */
+function titolDelText(text) {
+  const primera = (text || '').trim().split(/[.!?\n]/)[0].trim()
+  if (!primera) return 'Projecte escrit'
+  return primera.length > 60 ? `${primera.slice(0, 57)}…` : primera
+}
+
 /**
  * Pantalla completa del mode Escriu.
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació entre pantalles
  * @param {Function} [props.onCompleta] — Continuar a publicar
+ * @param {Function} [props.enProjecteCreat] — Callback quan l'API crea el projecte
  */
-function Escriu({ onCanviaPantalla, onCompleta }) {
+function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
   const [pas, setPas] = useState('guio')
   const [text, setText] = useState(TEXT_INICIAL)
+  const [enviant, setEnviant] = useState(false)
+  const [error, setError] = useState(null)
   // Les frases de l'editor surten del que ha escrit la persona, no d'un exemple.
   const frases = frasesDelText(text)
+
+  /* Crea el projecte, hi puja el text editat i continua cap a publicar. */
+  const gestionaPublicar = async (frasesEditades) => {
+    if (enviant) return
+    setError(null)
+    setEnviant(true)
+    try {
+      const textFinal =
+        Array.isArray(frasesEditades) && frasesEditades.length
+          ? frasesEditades.map((frase) => frase.text).join(' ')
+          : text
+      const projecte = await crearProjecte('escriu', titolDelText(textFinal))
+      enProjecteCreat?.(projecte)
+      await pujarText(projecte.id, textFinal)
+      onCompleta?.()
+    } catch (err) {
+      setError(err.message || 'No hem pogut desar el text del projecte.')
+    } finally {
+      setEnviant(false)
+    }
+  }
 
   return (
     <div className="pantalla-escribu" data-tema="clar">
       <BarraSuperior enCanviarPantalla={onCanviaPantalla} />
 
       <main className="pantalla-escribu__main">
+        {error && (
+          <p className="pantalla-escribu__error" role="alert">
+            {error}
+          </p>
+        )}
+
         {pas === 'guio' && (
           <>
             <EscriuCap
@@ -89,7 +128,7 @@ function Escriu({ onCanviaPantalla, onCompleta }) {
               titol="Frases"
               desc="Revisa les frases i decideix com les ha de dir la veu."
             />
-            <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={onCompleta} />
+            <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={gestionaPublicar} />
           </>
         )}
       </main>

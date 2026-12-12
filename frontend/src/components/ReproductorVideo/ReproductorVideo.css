@@ -12,6 +12,15 @@
   overflow: hidden;
 }
 
+/* Vídeo real de la Pàgina Oberta (quan el projecte ja s'ha publicat). */
+.reproductor__real {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--primitiu-tinta);
+}
+
 .reproductor__placeholder {
   position: absolute;
   inset: 0;

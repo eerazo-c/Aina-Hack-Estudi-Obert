@@ -97,6 +97,12 @@
   font-weight: 600;
 }
 
+/* Àudio real publicat (veu.mp3), en lloc de la maqueta. */
+.pagina-oberta__audio-real {
+  width: 100%;
+  margin: 0 0 var(--espai-2);
+}
+
 /* Marca IA */
 .pagina-oberta__marca-ia {
   padding: var(--espai-4);

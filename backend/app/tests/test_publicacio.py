@@ -1,5 +1,7 @@
 """Proves de la publicació: subtítols, Pàgina Oberta amb QR i les rutes /publica i /p."""
 
+from pathlib import Path
+
 import app.dades as dades
 from app.dades import Projecte, Sortida, desar_segments
 from app.sortides import publica_projecte
@@ -149,6 +151,66 @@ def test_sense_matxa_la_veu_queda_pendent(entorn, tmp_path, monkeypatch):
 
     assert "audio" not in generades and pendents == ["audio"]
     assert not (dades.directori_publicat("p3") / "veu.mp3").exists()
+    bd.close()
+
+
+def test_publica_crema_els_subtitols_al_video(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    original = tmp_path / "original.mp4"
+    original.write_bytes(b"video-original")
+    escrits = {}
+
+    def cremar_fals(ruta_video, ruta_subtitols, ruta_sortida):
+        escrits["vtt"] = Path(ruta_subtitols).read_text(encoding="utf-8")
+        Path(ruta_sortida).write_bytes(b"video-amb-subtitols")
+        return Path(ruta_sortida)
+
+    monkeypatch.setattr("app.sortides.cremar_subtitols", cremar_fals)
+
+    bd = sessio()
+    projecte = Projecte(
+        id="pv", titol="Amb vídeo", mode="parla", estat="llest",
+        ruta_fitxer=str(original),
+    )
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(
+        bd, projecte, SEGMENTS, ["srt", "vtt", "video"], variant="central"
+    )
+
+    assert "video" in generades and pendents == []
+    assert escrits["vtt"].startswith("WEBVTT")
+    assert (dades.directori_publicat("pv") / "video.mp4").read_bytes() == b"video-amb-subtitols"
+    assert "video" in {sortida.tipus for sortida in bd.query(Sortida).filter_by(projecte_id="pv")}
+    bd.close()
+
+
+def test_si_no_es_pot_cremar_el_video_queda_pendent(entorn, tmp_path, monkeypatch):
+    _client, sessio = entorn
+    monkeypatch.setattr(dades, "DIRECTORI_PROJECTES", tmp_path / "projectes")
+    original = tmp_path / "original.mp4"
+    original.write_bytes(b"video-original")
+
+    def cremar_peta(*_args, **_kwargs):
+        raise ValueError("Falta ffmpeg al servidor.")
+
+    monkeypatch.setattr("app.sortides.cremar_subtitols", cremar_peta)
+
+    bd = sessio()
+    projecte = Projecte(
+        id="pv2", titol="Sense ffmpeg", mode="parla", estat="llest",
+        ruta_fitxer=str(original),
+    )
+    bd.add(projecte)
+    bd.commit()
+
+    generades, pendents = publica_projecte(bd, projecte, SEGMENTS, ["srt", "video"])
+
+    assert "video" not in generades and "video" in pendents
+    # Encara que no s'hagi pogut cremar, la pàgina pot reproduir l'original.
+    assert (dades.directori_publicat("pv2") / "video.mp4").read_bytes() == b"video-original"
     bd.close()
 
 

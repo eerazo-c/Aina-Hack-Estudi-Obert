@@ -11,6 +11,16 @@ import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
 import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
 import './Parla.css'
 
+/* Títol per defecte a partir del fitxer: el nom sense extensió és millor que
+   «Projecte nou», que és el que es veuria a la Pàgina Oberta. */
+function titolDelFitxer(fitxer) {
+  const nom = (fitxer?.name || '').replace(/\.[^.]+$/, '').trim()
+  if (!nom || /^gravacio$/i.test(nom)) {
+    return `Gravació del ${new Date().toLocaleDateString('ca-ES')}`
+  }
+  return nom.charAt(0).toUpperCase() + nom.slice(1)
+}
+
 function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enProjecteCreat, onCompleta }) {
   const [pas, setPas] = useState(projecte?.id ? 'processant' : 'pujada')
   const [projecteActual, setProjecteActual] = useState(projecte)
@@ -39,7 +49,10 @@ function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', projecte, enP
     try {
       let projecteCreat = projecteActual
       if (!projecteCreat?.id) {
-        projecteCreat = await crearProjecte('parla', projecteTitol)
+        const titol = projecteTitol && projecteTitol !== 'Projecte nou'
+          ? projecteTitol
+          : titolDelFitxer(fitxer)
+        projecteCreat = await crearProjecte('parla', titol)
         setProjecteActual(projecteCreat)
         enProjecteCreat?.(projecteCreat)
       }
