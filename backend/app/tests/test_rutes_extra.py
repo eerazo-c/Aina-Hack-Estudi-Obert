@@ -1,9 +1,6 @@
 """Proves de les rutes que venen del flux de l'editor: glossari, llista de projectes i àudio."""
 
-from pathlib import Path
-
-import app.dades as dades
-from app.dades import Projecte, Segment, desar_segments
+from app.dades import Projecte, desar_segments
 
 SEGMENTS = [
     {"inici": 0.0, "fi": 2.0, "text": "El forn de cal puig fa pa.", "dubte": None},

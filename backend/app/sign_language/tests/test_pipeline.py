@@ -12,7 +12,7 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.sign_language.configuracio import RUTA_CRUES, RUTA_MODELS, RUTA_VOCABULARI
+from app.sign_language.configuracio import RUTA_CRUES
 from app.sign_language.entrenament import avalua_dades, compta_mostres, entrena
 from app.sign_language.lsc_reconeixement.lsc.album import Album
 from app.sign_language.lsc_reconeixement.lsc.classificador import Classificador

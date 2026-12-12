@@ -1,26 +1,19 @@
 {
-    "mcpServers": {
-        "google-drive": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "@modelcontextprotocol/server-google-drive"
-            ],
-            "env": {
-                "GOOGLE_CLIENT_ID": "TU_CLIENT_ID",
-                "GOOGLE_CLIENT_SECRET": "TU_CLIENT_SECRET",
-                "GOOGLE_REFRESH_TOKEN": "TU_REFRESH_TOKEN"
-            }
-        },
-        "figma": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "@modelcontextprotocol/server-figma"
-            ],
-            "env": {
-                "FIGMA_ACCESS_TOKEN": "TU_ACCESS_TOKEN"
-            }
-        }
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend",
+        "${workspaceFolder}/backend/app/sign_language/lsc_reconeixement",
+        "${workspaceFolder}/backend/app/sign_language/lsc_reconeixement/eines",
+        "${workspaceFolder}/backend/app/sign_language/lsc_reconeixement/tests"
+    ],
+    "search.exclude": {
+        "**/node_modules": true,
+        "**/.venv": true,
+        "**/__pycache__": true
+    },
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/.venv/**": true,
+        "**/__pycache__/**": true
     }
 }

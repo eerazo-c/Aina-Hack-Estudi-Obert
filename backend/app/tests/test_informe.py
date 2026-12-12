@@ -1,7 +1,5 @@
 """Proves de l'informe d'accessibilitat (F11) i de «Arregla-ho»."""
 
-import pytest
-
 import app.dades as dades
 from app.dades import Projecte, desar_segments
 from app.informe import calcula_indicadors

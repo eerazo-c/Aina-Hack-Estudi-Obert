@@ -1,7 +1,6 @@
 """Construeix el model DTW amb les gravacions processades i n'avalua la generalització."""
 import argparse
 import json
-from collections import Counter
 from pathlib import Path
 
 import numpy as np

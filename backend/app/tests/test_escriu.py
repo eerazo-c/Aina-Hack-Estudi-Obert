@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-import app.dades as dades
 from app.dades import Projecte
 from app.processos.escriu import dividir_en_frases, processar_escriu, segments_del_text
 

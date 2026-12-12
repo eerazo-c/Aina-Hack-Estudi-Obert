@@ -18,7 +18,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import cv2
-import numpy as np
 
 ARREL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ARREL))  # per poder importar lsc
