@@ -7,7 +7,7 @@
 import { Button } from 'react-aria-components'
 import Logo from '../Logo/Logo'
 import BotoPrincipal from '../BotoPrincipal/BotoPrincipal'
-import './BarraSuperiorNova.css'
+import './BarraSuperior.css'
 
 /* Icona d'interrogant (Ajuda) */
 function IconaAjuda() {
