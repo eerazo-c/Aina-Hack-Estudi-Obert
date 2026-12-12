@@ -25,6 +25,14 @@
   color: var(--color-error);
 }
 
+/* Estat mentre el worker converteix el text en segments. */
+.pantalla-escribu__estat {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text-secundari);
+}
+
 /* Capçalera del mode Escriu */
 .escribu-cap {
   display: flex;

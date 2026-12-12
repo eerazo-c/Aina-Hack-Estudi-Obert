@@ -5,13 +5,16 @@ s'ha afegit per al llenguatge clar.
 
 ## Flux
 
-1. A **Escriu**, la persona escriu o enganxa el text (i hi pot posar el títol).
+1. A **Escriu**, la persona escriu, enganxa o puja un fitxer `.txt` (i hi pot
+   posar el títol). Els `.docx`, `.pdf` i `.odt` necessiten una dependència que
+   l'equip encara no ha aprovat.
 2. **Fes-ho més clar** demana `POST /api/clar` i ensenya les propostes frase a
    frase. Pot descartar-ne o continuar amb el text original si el model falla.
 3. L'**editor de frases** parteix el text per signes de puntuació.
 4. **Continua a publicar** crea el projecte (`mode: "escriu"`), hi puja el text
-   amb `POST /api/projectes/{id}/fitxer` (`{"text": "..."}`) i el worker el
-   converteix en segments amb temps (`processos/escriu.py`).
+   amb `POST /api/projectes/{id}/fitxer` (`{"text": "..."}`), espera que el
+   worker el deixi en estat `llest` i llavors obre Publicar. Així no es pot
+   publicar abans que existeixin els segments.
 5. Publicar genera les sortides triades (substítols, veu, lectura fàcil) i la
    Pàgina Oberta amb el QR.
 
@@ -40,6 +43,14 @@ Fa servir `clients/aina.chat` amb `AINA_MODEL_CLAR`. El prompt i el parseo
 | Prompt i parseo | `backend/app/processos/llenguatge_clar.py` |
 | Ruta | `backend/app/rutes/clar.py` |
 | Text → segments | `backend/app/processos/escriu.py` |
+
+## Limitacions conegudes
+
+- Només s'accepta text pla (`.txt`). Per llegir `.docx`, `.pdf` o `.odt` cal una
+  dependència nova: s'ha de demanar abans d'afegir-la.
+- L'editor de frases no proposa com ha de sonar cada número: la proposta de veu
+  que hi ha a `EscriuEditor` és de la maqueta i només surt amb les frases
+  d'exemple. El text editat sí que passa al projecte i a la veu final.
 
 ## Proves
 

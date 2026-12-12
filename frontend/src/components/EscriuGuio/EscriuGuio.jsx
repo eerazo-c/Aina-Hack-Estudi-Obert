@@ -1,6 +1,9 @@
 /* Pas 1 del mode Escriu: escriure/enganxar el text (04.5.1_Escriu_Guio).
-   Full de text + "Què passarà" (3 passos) + "Proposta més clara" + peu. */
+   Full de text + "Què passarà" (3 passos) + "Proposta més clara" + peu.
+   També permet pujar un fitxer .txt: els formats de document requereixen
+   dependències que l'equip encara no ha aprovat. */
 
+import { useRef, useState } from 'react'
 import { TextField, TextArea, Label, Button } from 'react-aria-components'
 import './EscriuGuio.css'
 
@@ -19,6 +22,28 @@ const PASSOS = [
  * @param {Function} [props.enRevisa] — "Revisa-les" (anar a Fes-ho més clar)
  */
 function EscriuGuio({ valor, enCanviar, enContinua, enRevisa }) {
+  const inputFitxer = useRef(null)
+  const [errorFitxer, setErrorFitxer] = useState(null)
+
+  /* Llegeix un .txt i el posa al full de text. Els altres formats, més endavant. */
+  const gestionaFitxer = async (esdeveniment) => {
+    const fitxer = esdeveniment.target.files?.[0]
+    esdeveniment.target.value = ''
+    if (!fitxer) return
+
+    setErrorFitxer(null)
+    try {
+      const contingut = await fitxer.text()
+      if (!contingut.trim()) {
+        setErrorFitxer('Aquest fitxer és buit.')
+        return
+      }
+      enCanviar(contingut)
+    } catch {
+      setErrorFitxer('No hem pogut llegir el fitxer.')
+    }
+  }
+
   return (
     <div className="escribu-guio">
       {/* Què passarà */}
@@ -44,6 +69,27 @@ function EscriuGuio({ valor, enCanviar, enContinua, enRevisa }) {
         <TextArea className="escribu-guio__area" rows={8} />
       </TextField>
 
+      {/* Pujar un .txt (l'alternativa a enganxar-lo) */}
+      <div className="escribu-guio__fitxer">
+        <Button className="escribu-guio__boto" onPress={() => inputFitxer.current?.click()}>
+          Puja un fitxer .txt
+        </Button>
+        <input
+          ref={inputFitxer}
+          type="file"
+          accept=".txt,text/plain"
+          className="escribu-guio__input-fitxer"
+          onChange={gestionaFitxer}
+          aria-label="Puja un fitxer de text"
+          hidden
+        />
+        {errorFitxer && (
+          <p className="escribu-guio__error" role="alert">
+            {errorFitxer}
+          </p>
+        )}
+      </div>
+
       {/* Proposta més clara */}
       <section className="escribu-guio__proposta">
         <h2 className="escribu-guio__proposta-titol">Tenim 3 propostes per fer-ho més clar</h2>
@@ -63,7 +109,7 @@ function EscriuGuio({ valor, enCanviar, enContinua, enRevisa }) {
       {/* Peu */}
       <div className="escribu-guio__peu">
         <p className="escribu-guio__peu-nota">
-          Enganxa'l o puja'l: .txt, .docx, .pdf o .odt, fins a 10 pàgines.
+          Escriu-lo aquí, enganxa'l o puja un fitxer .txt.
         </p>
         <Button className="escribu-guio__continua" onPress={enContinua}>
           Continua a l'editor

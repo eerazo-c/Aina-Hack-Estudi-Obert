@@ -9,8 +9,12 @@ import EscriuGuio from '../components/EscriuGuio/EscriuGuio'
 import EscriuClar from '../components/EscriuClar/EscriuClar'
 import EscriuEditor from '../components/EscriuEditor/EscriuEditor'
 import CampTitol from '../components/CampTitol/CampTitol'
-import { crearProjecte, pujarText } from '../api'
+import { crearProjecte, obtenirEstat, pujarText } from '../api'
 import './Escriu.css'
+
+/* El worker és asíncron: el text s'ha de convertir en segments abans de publicar. */
+const espera = (ms) => new Promise((resolucio) => setTimeout(resolucio, ms))
+const MAXIM_ESPERA_PROCESSAT_S = 60
 
 /* Capçalera del mode Escriu (símbol menta + títol + descripció). */
 function EscriuCap({ titol, desc }) {
@@ -86,6 +90,25 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
       const projecte = await crearProjecte('escriu', titol.trim() || titolDelText(textFinal))
       enProjecteCreat?.(projecte)
       await pujarText(projecte.id, textFinal)
+
+      // El worker converteix el text en segments: cal esperar-lo abans de
+      // publicar, o la pantalla de publicar no trobaria cap segment.
+      let preparat = false
+      for (let segon = 0; segon < MAXIM_ESPERA_PROCESSAT_S; segon += 1) {
+        const estat = await obtenirEstat(projecte.id)
+        if (estat.estat === 'llest') {
+          preparat = true
+          break
+        }
+        if (estat.estat === 'error') {
+          throw new Error(estat.missatge || 'No hem pogut preparar el projecte.')
+        }
+        await espera(1000)
+      }
+      if (!preparat) {
+        throw new Error('El projecte triga massa a preparar-se. Torna-ho a provar.')
+      }
+
       onCompleta?.()
     } catch (err) {
       setError(err.message || 'No hem pogut desar el text del projecte.')
@@ -102,6 +125,12 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
         {error && (
           <p className="pantalla-escribu__error" role="alert">
             {error}
+          </p>
+        )}
+
+        {enviant && (
+          <p className="pantalla-escribu__estat" role="status">
+            Estem preparant el projecte…
           </p>
         )}
 
@@ -135,7 +164,7 @@ function Escriu({ onCanviaPantalla, onCompleta, enProjecteCreat }) {
           <>
             <EscriuCap
               titol="Frases"
-              desc="Revisa les frases i decideix com les ha de dir la veu."
+              desc="Revisa les frases abans de publicar."
             />
             <EscriuEditor frases={frases.length ? frases : undefined} onPublicar={gestionaPublicar} />
           </>

@@ -6,6 +6,21 @@
   width: 100%;
 }
 
+/* Pujada d'un .txt */
+.escribu-guio__fitxer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espai-2);
+}
+
+.escribu-guio__error {
+  margin: 0;
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-error);
+}
+
 /* Què passarà */
 .escribu-guio__quina-titol {
   font-family: var(--font-titols);
