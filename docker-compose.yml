@@ -4,14 +4,50 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       args:
-        PYTHON_VERSION: ${PYTHON_VERSION}
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.11-slim}
     container_name: hackathon_backend
+    user: "${UID:-1000}:${GID:-1000}"
     ports:
-      - "${BACKEND_PORT}:8000"
+      - "${BACKEND_PORT:-8000}:8000"
     env_file:
-      - .env
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ainahack.db}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - AINA_API_KEY=${AINA_API_KEY:-}
+      - PYTHONPATH=/app
     volumes:
       - ./backend/app:/app/app
+      - ./data:/app/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - hackathon_net
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PYTHON_VERSION: ${PYTHON_VERSION:-3.11-slim}
+    container_name: hackathon_worker
+    user: "${UID:-1000}:${GID:-1000}"
+    command: ["rq", "worker", "--url", "${REDIS_URL:-redis://redis:6379/0}"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/data/ainahack.db}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - AINA_API_KEY=${AINA_API_KEY:-}
+      - PYTHONPATH=/app
+    volumes:
+      - ./backend/app:/app/app
+      - ./data:/app/data
+    depends_on:
+      - redis
     restart: unless-stopped
     networks:
       - hackathon_net
@@ -21,13 +57,13 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        NODE_VERSION: ${NODE_VERSION}
+        NODE_VERSION: ${NODE_VERSION:-20-slim}
     container_name: hackathon_frontend
     user: "${UID:-1000}:${GID:-1000}"
     ports:
-      - "${FRONTEND_PORT}:5173"
+      - "${FRONTEND_PORT:-5173}:5173"
     environment:
-      - VITE_API_URL=${VITE_API_URL}
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
       - NPM_CONFIG_CACHE=/tmp/.npm
     volumes:
       - ./frontend:/app
@@ -39,10 +75,11 @@ services:
       - hackathon_net
 
   redis:
-    image: redis:${REDIS_VERSION}
+    image: redis:${REDIS_VERSION:-7-alpine}
     container_name: hackathon_redis
     ports:
-      - "${REDIS_PORT}:6379"
+      - "${REDIS_PORT:-6379}:6379"
+    restart: unless-stopped
     networks:
       - hackathon_net
 

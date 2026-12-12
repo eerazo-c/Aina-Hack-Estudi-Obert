@@ -1,0 +1,71 @@
+/* Pantalla Inici. */
+.inici {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
+
+.inici__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-8);
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--espai-8) 56px var(--espai-12);
+}
+
+.inici__titol {
+  font-family: var(--font-titols);
+  font-size: clamp(44px, 7vw, 88px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-3);
+}
+
+.inici__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-l);
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+  margin: 0;
+  max-width: 640px;
+}
+
+/* Recorreguts */
+.inici__recorreguts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espai-4);
+}
+
+/* Recents */
+.inici__recents-titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-3);
+}
+
+.inici__recents-llista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+}
+
+@media (max-width: 800px) {
+  .inici__recorreguts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .inici__main {
+    padding: var(--espai-6) 20px var(--espai-8);
+  }
+}

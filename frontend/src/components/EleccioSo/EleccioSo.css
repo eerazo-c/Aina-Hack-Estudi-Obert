@@ -1,0 +1,96 @@
+/* Elecció "Com treballes?": dues targetes grans. */
+.eleccio-so {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espai-4);
+  width: 100%;
+}
+
+.eleccio-so__targeta {
+  position: relative;
+  display: flex;
+  gap: var(--espai-4);
+  align-items: flex-start;
+  padding: var(--espai-6);
+  background: var(--color-superficie);
+  border: 2px solid var(--color-vora);
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.eleccio-so__targeta:hover {
+  border-color: var(--color-text-secundari);
+  background: var(--color-fons);
+}
+
+.eleccio-so__targeta[data-selected] {
+  border-color: var(--color-text);
+  background: var(--color-fons);
+}
+
+.eleccio-so__targeta[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Peça de color */
+.eleccio-so__simbol {
+  width: 40px;
+  height: 40px;
+  border-radius: 100% 0 0 0;
+  flex-shrink: 0;
+}
+
+.eleccio-so__simbol--parla {
+  background: var(--color-parla);
+}
+.eleccio-so__simbol--signa {
+  background: var(--color-signa);
+}
+
+.eleccio-so__cos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+  flex: 1;
+}
+
+.eleccio-so__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.eleccio-so__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+}
+
+/* Marca d'opció triada */
+.eleccio-so__marca {
+  position: absolute;
+  top: var(--espai-4);
+  right: var(--espai-4);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--color-vora);
+  background: var(--color-fons);
+  flex-shrink: 0;
+}
+
+.eleccio-so__targeta[data-selected] .eleccio-so__marca {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  box-shadow: inset 0 0 0 3px var(--color-fons);
+}
+
+@media (max-width: 720px) {
+  .eleccio-so {
+    grid-template-columns: 1fr;
+  }
+}

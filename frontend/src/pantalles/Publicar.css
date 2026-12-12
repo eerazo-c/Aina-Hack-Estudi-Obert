@@ -1,73 +1,65 @@
-/* Estils de la pantalla de publicaci */
+/* Pantalla de publicar amb react-aria-components per accessibilitat. */
+.publicar {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fons);
+}
 
-.pantalla--publicar {
+.publicar__cos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-8);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--espai-8) var(--espai-4);
+}
+
+.publicar__avís {
+  padding: var(--espai-4) var(--espai-6);
+  background: color-mix(in srgb, var(--color-parla) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-parla) 30%, transparent);
+  border-radius: var(--radi-s);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-petit);
+  color: var(--color-parla);
+  display: flex;
+  gap: var(--espai-2);
+  align-items: flex-start;
+}
+
+.publicar__avís span {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.publicar__avís p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.publicar__sortides {
   display: flex;
   flex-direction: column;
   gap: var(--espai-4);
-  max-width: 600px;
-  margin: 0 auto;
-  padding: var(--espai-6) var(--espai-4);
 }
 
-.pantalla--publicar h1 {
-  font-size: var(--tipus-titol-2);
-  margin: 0;
-}
-
-.publicar__gruix {
+/* Tria de variant i veu */
+.publicar__veu {
   display: flex;
   flex-direction: column;
   gap: var(--espai-3);
-}
-
-.publicar__opcio {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--espai-3);
-  padding: var(--espai-3);
-  border: 1px solid var(--color-vora);
-  border-radius: var(--radi-s);
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.publicar__opcio:hover {
+  padding: var(--espai-4) var(--espai-6);
   background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-m);
 }
 
-.publicar__opcio input[type="checkbox"] {
-  margin-top: 4px;
-  width: var(--mida-objectiu-minim);
-  height: var(--mida-objectiu-minim);
-}
-
-.publicar__opcio__cap {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.publicar__opcio__etiqueta {
+.publicar__veu-titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
   font-weight: 600;
   color: var(--color-text);
-}
-
-.publicar__opcio__desc {
-  font-size: var(--tipus-petit);
-  color: var(--color-text-secundari);
-}
-
-.publicar__veus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--espai-3);
-  padding: var(--espai-4);
-  background: var(--color-superficie);
-  border-radius: var(--radi-s);
-}
-
-@media (max-width: 600px) {
-  .publicar__veus {
-    grid-template-columns: 1fr;
-  }
+  margin: 0;
 }

@@ -1,0 +1,119 @@
+/* Pantalla de processament: animació + missatge + passos en curs.
+   Estil: cercle animat + text central + llista de passos amb check. */
+.parla-processant {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espai-6);
+  min-height: 300px;
+  text-align: center;
+  padding: var(--espai-8);
+}
+
+.parla-processant__simbol {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--color-parla);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulsa 2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+.parla-processant__simbol--icona {
+  font-size: 48px;
+  color: var(--color-sobre-parla);
+}
+
+@keyframes pulsa {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.parla-processant__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.parla-processant__desc {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text-secundari);
+  margin: 0;
+  max-width: 400px;
+}
+
+.parla-processant__passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  margin-top: var(--espai-4);
+}
+
+.parla-processant__pas {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text);
+}
+
+.parla-processant__pas--completat {
+  color: var(--color-parla);
+}
+
+.parla-processant__pas--actual {
+  color: var(--color-parla);
+  font-weight: 600;
+}
+
+.parla-processant__pas--pendent {
+  color: var(--color-text-secundari);
+  opacity: 0.5;
+}
+
+.parla-processant__pas--icona {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Botó cancel·la */
+.parla-processant__cancela {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  color: var(--color-text-secundari);
+  background: var(--color-fons);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  padding: var(--espai-2) var(--espai-4);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
+  margin-top: var(--espai-4);
+}
+
+.parla-processant__cancela:hover {
+  border-color: var(--color-text-secundari);
+  color: var(--color-text);
+  background: var(--color-superficie);
+}
+
+.parla-processant__cancela:focus-visible {
+  box-shadow: var(--anell-focus);
+}

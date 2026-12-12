@@ -1,0 +1,182 @@
+/* Diàleg "Prova-ho com…": overlay + modal + previsualització. */
+.prova-ho__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espai-4);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.prova-ho__modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--color-fons);
+  color: var(--color-text);
+  border-radius: 20px 0 20px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  outline: none;
+}
+
+.prova-ho__dialog {
+  padding: var(--espai-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+  outline: none;
+}
+
+/* Capçalera */
+.prova-ho__cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espai-3);
+}
+
+.prova-ho__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-2);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.prova-ho__tanca {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-size: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.prova-ho__tanca:hover {
+  background: var(--color-superficie);
+}
+
+.prova-ho__tanca[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Selector de públic */
+.prova-ho__modes {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+}
+
+.prova-ho__mode {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-superficie);
+  color: var(--color-text-secundari);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prova-ho__mode:hover {
+  background: var(--color-fons);
+}
+
+.prova-ho__mode--triat {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-fons);
+}
+
+.prova-ho__mode[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Previsualització */
+.prova-ho__preview {
+  min-height: 160px;
+}
+
+.prova-ho__video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--primitiu-tinta);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--espai-4);
+}
+
+.prova-ho__subtitol {
+  margin: 0;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--primitiu-blanc);
+  font-family: var(--font-cos);
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 6px;
+  text-align: center;
+}
+
+.prova-ho__facil {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+  font-family: var(--font-cos);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+.prova-ho__audio {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: 12px;
+}
+
+.prova-ho__audio-pista {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-vora);
+  overflow: hidden;
+}
+
+.prova-ho__audio-nivell {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--color-parla);
+}
+
+.prova-ho__audio-temps {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  color: var(--color-text-secundari);
+  white-space: nowrap;
+}
+
+.prova-ho__nota {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}

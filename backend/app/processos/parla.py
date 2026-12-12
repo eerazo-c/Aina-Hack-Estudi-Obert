@@ -1,58 +1,18 @@
-# Stub del mode "Parla": retorna segments fixos per a la demo "Pa de pagès".
-# Reemplazar amb el pipeline real quan funcioni end-to-end.
+# Processament d'àudio o vídeo parlat (Parla) cap a segments de text.
+# Ara retorna segments fixos de prova ("Pa de pagès") fins que s'hi connecti el pipeline real.
 
-from datetime import datetime, timezone
+import json
+from pathlib import Path
 
-SEGMENTS_DEMO = [
-    {
-        "inici": 0.00,
-        "fi": 4.50,
-        "text": "Benvinguts i benvingudes a aquest programa.",
-        "dubte": None,
-    },
-    {
-        "inici": 4.50,
-        "fi": 9.20,
-        "text": "Avui parlarem del pa de pagès, un producte tradicional català.",
-        "dubte": None,
-    },
-    {
-        "inici": 9.20,
-        "fi": 14.80,
-        "text": "El pa de pagès es fa amb massa mare i es cou al forn de llenya.",
-        "dubte": None,
-    },
-    {
-        "inici": 14.80,
-        "fi": 19.00,
-        "text": "Aquest mètode de coccion li dona un sabor únic.",
-        "dubte": "confianca_baixa",
-    },
-    {
-        "inici": 19.00,
-        "fi": 23.50,
-        "text": "Els pagesos el fabricen des de fa generacions.",
-        "dubte": None,
-    },
-]
+RUTA_PROVA_PA_DE_PAGES = Path(__file__).resolve().parent / "pa_de_pages.json"
 
 
-def processar_parla(id_projecte: str) -> list[dict]:
-    """
-    Processa un projecte en mode 'parla'.
-    Retorna la llista de segments amb els camps necessaris.
-    """
-    from .. import dades
+def obtenir_segments_prova() -> list[dict]:
+    """Llegeix i retorna els segments fixos de demostració per a Pa de pagès."""
+    with RUTA_PROVA_PA_DE_PAGES.open("r", encoding="utf-8") as fitxer:
+        return json.load(fitxer)
 
-    segments: list[dict] = []
-    for ordre, d in enumerate(SEGMENTS_DEMO, start=1):
-        seg = dades.crear_segment(
-            id_projecte,
-            ordre=ordre,
-            inici=d["inici"],
-            fi=d["fi"],
-            text=d["text"],
-            dubte=d["dubte"],
-        )
-        segments.append(seg)
-    return segments
+
+def processar_parla(ruta_fitxer: str | None = None) -> list[dict]:
+    """Genera els segments d'un fitxer en mode Parla (stub inicial sense crides a models)."""
+    return obtenir_segments_prova()

@@ -1,3 +1,10 @@
+.env
+data/
+dades/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
 # Entorn i secrets
 .env
 .env.*
@@ -26,3 +33,7 @@ dist-ssr/
 .DS_Store
 .cline/
 .idea/
+# subtittle
+
+*.srt
+*.vtt

@@ -1,0 +1,98 @@
+/* Boto principal: fons de color (corall per defecte), cantonada oberta a la dreta.
+   Usa el component set "Botó · Tipus=Principal" del Figma. */
+.boto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espai-2);
+  height: var(--mida-boto);
+  padding-inline: var(--espai-6);
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  font-family: var(--font-cos);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  text-decoration: none;
+  border: none;
+}
+
+.boto:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.boto:active {
+  transform: translateY(0);
+}
+
+.boto:focus-visible {
+  box-shadow: var(--anell-focus);
+}
+
+.boto--principal {
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+
+.boto--principal:hover {
+  background: #e04a2a;
+}
+
+.boto--secundari {
+  background: var(--color-fons);
+  color: var(--color-text);
+  border: 2px solid var(--color-vora);
+}
+
+.boto--secundari:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+}
+
+/* Icona interna */
+.boto__icona {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.boto__etiqueta {
+  white-space: nowrap;
+}
+
+/* Mida adaptativa */
+.boto--gran {
+  font-size: 20px;
+  height: 56px;
+  padding-inline: var(--espai-8);
+}
+
+.boto--petit {
+  font-size: 15px;
+  height: 44px;
+  padding-inline: var(--espai-4);
+}
+
+/* En tema fosc, el botó principal passa a clar (boira) amb tinta */
+[data-tema="fosc"] .boto--principal {
+  background: var(--primitiu-boira);
+  color: var(--primitiu-tinta);
+}
+
+[data-tema="fosc"] .boto--principal:hover {
+  background: var(--primitiu-blanc);
+}
+
+[data-tema="fosc"] .boto--secundari {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-vora);
+}
+
+[data-tema="fosc"] .boto--secundari:hover {
+  background: var(--color-superficie);
+  border-color: var(--color-text-secundari);
+}

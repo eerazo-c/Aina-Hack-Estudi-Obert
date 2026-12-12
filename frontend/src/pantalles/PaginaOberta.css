@@ -1,0 +1,259 @@
+/* Pàgina Oberta: vista pública mòbil. Centrada a escriptori com un mòbil. */
+.pagina-oberta {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--color-fons);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 0 1px var(--color-vora);
+}
+
+/* Barra superior */
+.pagina-oberta__barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--color-fons);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+/* Botó "Mida i contrast" */
+.pagina-oberta__contrast {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 14px 0 14px 14px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagina-oberta__contrast:hover {
+  background: var(--color-superficie);
+}
+
+.pagina-oberta__contrast[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Contingut */
+.pagina-oberta__contingut {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-6);
+  padding: var(--espai-6) 20px 96px;
+}
+
+.pagina-oberta__titol {
+  font-family: var(--font-titols);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-text);
+  margin: 0 0 4px;
+}
+
+.pagina-oberta__meta {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+/* Variant de la veu */
+.pagina-oberta__variant {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-2);
+  font-family: var(--font-cos);
+  font-size: 15px;
+}
+
+.pagina-oberta__variant-etiqueta {
+  color: var(--color-text-secundari);
+}
+
+.pagina-oberta__variant-valor {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Marca IA */
+.pagina-oberta__marca-ia {
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: 14px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.pagina-oberta__marca-ia p {
+  margin: 0 0 var(--espai-3);
+}
+
+.pagina-oberta__avisar {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 14px 0 14px 14px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagina-oberta__avisar:hover {
+  background: var(--color-superficie);
+}
+
+.pagina-oberta__avisar[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Blocs de contingut */
+.pagina-oberta__bloc-titol {
+  font-family: var(--font-titols);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-3);
+}
+
+.pagina-oberta__bloc-text {
+  font-family: var(--font-cos);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Reproductor d'àudio (Escolta-ho / Només àudio) */
+.pagina-oberta__audio {
+  display: flex;
+  align-items: center;
+  gap: var(--espai-3);
+  padding: var(--espai-3) var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: 14px;
+  margin-bottom: var(--espai-4);
+}
+
+.pagina-oberta__audio-play {
+  font-size: 16px;
+}
+
+.pagina-oberta__audio-pista {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-vora);
+  overflow: hidden;
+}
+
+.pagina-oberta__audio-nivell {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: var(--color-parla);
+}
+
+.pagina-oberta__audio-temps {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  color: var(--color-text-secundari);
+  white-space: nowrap;
+}
+
+/* Versió fàcil */
+.pagina-oberta__facil {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-2);
+  font-family: var(--font-cos);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+
+/* Baixa-ho */
+.pagina-oberta__fitxers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espai-2);
+}
+
+.pagina-oberta__fitxer {
+  padding: 12px 16px;
+  border-radius: 14px 0 14px 14px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.pagina-oberta__fitxer:hover {
+  background: var(--color-superficie);
+}
+
+.pagina-oberta__fitxer[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.pagina-oberta__nota {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secundari);
+  margin: var(--espai-3) 0 0;
+}
+
+/* Dock fix a baix */
+.pagina-oberta__dock {
+  position: sticky;
+  bottom: 0;
+  padding: 8px 12px 12px;
+  background: linear-gradient(transparent, var(--color-fons) 30%);
+}
+
+@media (min-width: 640px) {
+  .pagina-oberta {
+    margin-block: var(--espai-8);
+    min-height: calc(100vh - 64px);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+}

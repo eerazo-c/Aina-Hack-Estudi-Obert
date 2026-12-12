@@ -1,0 +1,61 @@
+/* Secció "Com funciona" de la portada: 3 passos amb número + títol + descripció. */
+.com-funciona {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--espai-8) 0;
+}
+
+.com-funciona__graella {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espai-12);
+}
+
+.com-funciona__pas {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espai-3);
+}
+
+/* Número del pas (01/02/03) */
+.com-funciona__num {
+  font-family: var(--font-titols);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-text-secundari);
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.com-funciona__text {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Títol del pas */
+.com-funciona__titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 2px;
+}
+
+/* Descripció del pas */
+.com-funciona__desc {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+/* Responsiu: a mòbil, columna única */
+@media (max-width: 768px) {
+  .com-funciona__graella {
+    grid-template-columns: 1fr;
+    gap: var(--espai-6);
+  }
+}

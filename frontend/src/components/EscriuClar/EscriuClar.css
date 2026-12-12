@@ -1,0 +1,180 @@
+/* EscriuClar: comparació Abans/Ara per proposta. */
+.escribu-clar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-6);
+  width: 100%;
+}
+
+/* Com es llegeix */
+.escribu-clar__llegir {
+  padding: var(--espai-4);
+  background: var(--color-superficie);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+}
+
+.escribu-clar__llegir-titol {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 var(--espai-2);
+}
+
+.escribu-clar__llegir-metriques {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--espai-2);
+}
+
+.escribu-clar__metrica {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.escribu-clar__metrica--abans {
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  color: var(--color-error);
+}
+
+.escribu-clar__metrica--ara {
+  background: color-mix(in srgb, var(--color-escriu) 20%, transparent);
+  color: var(--color-text);
+}
+
+.escribu-clar__nota {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  margin: 0;
+}
+
+/* Llista de propostes */
+.escribu-clar__llista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+}
+
+.escribu-clar__proposta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espai-4);
+  padding: var(--espai-4);
+  border: 1px solid var(--color-vora);
+  border-radius: var(--radi-s);
+  background: var(--color-fons);
+}
+
+.escribu-clar__comparacio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-3);
+  flex: 1;
+}
+
+.escribu-clar__abans,
+.escribu-clar__ara {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.escribu-clar__etiqueta {
+  font-family: var(--font-cos);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-error);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.escribu-clar__etiqueta--ara {
+  color: var(--color-text);
+}
+
+.escribu-clar__abans p {
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text-secundari);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-error) 60%, transparent);
+  margin: 0;
+}
+
+.escribu-clar__ara p {
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+/* Toggle acceptar/descartar */
+.escribu-clar__toggle {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-vora);
+  background: var(--color-superficie);
+  color: var(--color-text-secundari);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.escribu-clar__toggle--triada {
+  background: var(--color-escriu);
+  border-color: var(--color-escriu);
+  color: var(--color-sobre-escriu);
+}
+
+.escribu-clar__toggle[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Continua */
+.escribu-clar__accions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.escribu-clar__continua {
+  padding: 12px 24px;
+  border-radius: var(--radi-m) 0 var(--radi-m) var(--radi-m);
+  background: var(--color-escriu);
+  color: var(--color-sobre-escriu);
+  font-family: var(--font-cos);
+  font-size: var(--tipus-cos-m);
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.escribu-clar__continua:hover {
+  opacity: 0.92;
+}
+
+.escribu-clar__continua[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+/* Responsiu */
+@media (max-width: 640px) {
+  .escribu-clar__proposta {
+    flex-direction: column;
+  }
+}

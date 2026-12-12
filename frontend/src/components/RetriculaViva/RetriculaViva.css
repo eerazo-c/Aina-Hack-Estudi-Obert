@@ -1,0 +1,165 @@
+/* Retícula viva de la marca. Graella 4×4 de peces + xips de sortides.
+   Geometria: mòdul quadrat = 3 cantonades arrodonides (obert a dalt-dreta);
+   quart = una sola cantonada amb radi complet (quart de cercle). */
+.retacula-viva {
+  position: relative;
+  width: 100%;
+  max-width: 656px;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+
+/* Graella de peces */
+.retacula-viva__graella {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 1.4%;
+  width: 100%;
+  height: 100%;
+}
+
+.retacula-viva__modul {
+  width: 100%;
+  height: 100%;
+}
+
+/* Peces de la marca */
+.retacula-viva__modul--quadrat {
+  border-radius: 11% 0 11% 11%;
+}
+.retacula-viva__modul--quart-br {
+  border-radius: 0 0 100% 0;
+}
+.retacula-viva__modul--quart-tr {
+  border-radius: 0 100% 0 0;
+}
+.retacula-viva__modul--quart-bl {
+  border-radius: 0 0 0 100%;
+}
+.retacula-viva__modul--quart-tl {
+  border-radius: 100% 0 0 0;
+}
+
+/* Colors de les peces */
+.retacula-viva__modul--parla {
+  background: var(--color-parla);
+}
+.retacula-viva__modul--signa {
+  background: var(--color-signa);
+}
+.retacula-viva__modul--escriu {
+  background: var(--color-escriu);
+}
+.retacula-viva__modul--boira {
+  background: var(--primitiu-boira);
+}
+.retacula-viva__modul--cap {
+  background: transparent;
+}
+/* Mòduls amb foto de creador (placeholder fins que hi hagi les imatges) */
+.retacula-viva__modul--foto {
+  background:
+    radial-gradient(circle at 50% 38%, var(--primitiu-gris-clar) 0 22%, transparent 23%),
+    radial-gradient(circle at 50% 118%, var(--primitiu-gris-clar) 0 42%, transparent 43%),
+    var(--primitiu-gris);
+  background-color: var(--primitiu-gris);
+}
+
+/* Xips de sortides (flotants) */
+.retacula-viva__xips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.retacula-viva__xip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espai-2);
+  padding: 8px 14px;
+  border-radius: 16px 0 16px 16px;
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
+}
+
+.retacula-viva__xip__icona {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  font-size: 14px;
+}
+
+/* Colors dels xips (contrast AA sobre el fons corresponent) */
+.retacula-viva__xip--tinta {
+  background: var(--primitiu-tinta);
+  color: var(--primitiu-boira);
+}
+.retacula-viva__xip--parla {
+  background: var(--color-parla);
+  color: var(--color-sobre-parla);
+}
+.retacula-viva__xip--escriu {
+  background: var(--color-escriu);
+  color: var(--color-sobre-escriu);
+}
+.retacula-viva__xip--signa {
+  background: var(--color-signa);
+  color: var(--color-sobre-signa);
+}
+
+/* Posicions (segons el Figma, relatives a la graella) */
+.retacula-viva__xip--subtitols {
+  top: 6.5%;
+  left: -6.5%;
+}
+.retacula-viva__xip--veu {
+  top: 33%;
+  left: 55%;
+}
+.retacula-viva__xip--lectura {
+  top: 63%;
+  left: -10%;
+}
+.retacula-viva__xip--pagina {
+  top: 86%;
+  left: 50%;
+}
+
+/* Responsiu: a tauletes arreglem les posicions que sobreïxen */
+@media (max-width: 1024px) {
+  .retacula-viva__xip {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .retacula-viva__xip--subtitols {
+    left: 0;
+  }
+  .retacula-viva__xip--lectura {
+    left: 0;
+  }
+}
+
+/* A mòbil la retícula queda reduïda i els xips passen a sota */
+@media (max-width: 768px) {
+  .retacula-viva {
+    max-width: 420px;
+  }
+  .retacula-viva__xip {
+    position: static;
+    font-size: 13px;
+  }
+  .retacula-viva__xips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espai-2);
+    justify-content: center;
+    margin-top: var(--espai-4);
+  }
+}

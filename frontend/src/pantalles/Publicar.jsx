@@ -1,105 +1,122 @@
-// Pantalla de publicaci: l'usuari tria quines sortides generar.
-// En enviar, crida POST /api/projectes/{id}/publica i redirigeix a Resultat.
+/* Pantalla de publicar amb react-aria-components per accessibilitat. */
 
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { publicarProjecte } from '../api.js';
-import '../estils/tokens.css';
-import './Publicar.css';
+import { useState } from 'react'
+import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
+import BarraPassos from '../components/BarraPassos/BarraPassos'
+import PublicarCap from '../components/PublicarCap/PublicarCap'
+import SortidaCheckbox from '../components/SortidaCheckbox/SortidaCheckbox'
+import SelectorVeu from '../components/SelectorVeu/SelectorVeu'
+import Informe from '../components/Informe/Informe'
+import ProvaHo from '../components/ProvaHo/ProvaHo'
+import PublicarAccions from '../components/PublicarAccions/PublicarAccions'
+import './Publicar.css'
 
-const SORTIDES_OPTIONS = [
-  { valor: 'srt', etiqueta: 'Subtítols SRT', descripcio: 'Fitxer de subtítols .srt' },
-  { valor: 'vtt', etiqueta: 'Subtítols VTT', descripcio: 'Fitxer WebVTT' },
-  { valor: 'video', etiqueta: 'Video amb subtítols', descripcio: 'Video amb subtítols gravats' },
-  { valor: 'audio', etiqueta: 'Audio (veu)', descripcio: 'Veu generada per Matxa' },
-  { valor: 'lectura_facil', etiqueta: 'Lectura fàcil', descripcio: 'Text fàcil + audio' },
-];
+/**
+ * Pantalla de publicació del projecte.
+ * @param {Object} props
+ * @param {Function} [props.enCanviaPantalla] — Callback per navegar
+ * @param {Object} [props.projecte] — Objecte del projecte actual
+ */
+function Publicar({ enCanviaPantalla, projecte = { titol: 'Projecte nou' } }) {
+  const [provaOberta, setProvaOberta] = useState(false)
+  const [variant, setVariant] = useState('central')
+  const [veu, setVeu] = useState('veu-1')
+  const [sortides, setSortides] = useState({
+    subtítols: true,
+    veu: true,
+    lectura_facil: false,
+    video_vertical: false,
+    pagina_oberta: true,
+  })
 
-export default function Publicar() {
-  const { id } = useParams();
-  const navegar = useNavigate();
-  const [sortides, setSortides] = useState(['srt']);
-  const [variant, setVariant] = useState('central');
-  const [veu, setVeu] = useState('');
-  const [publicant, setPublicant] = useState(false);
-  const [error, setError] = useState(null);
-
-  function alternarSortida(valor) {
-    setSortides(prev =>
-      prev.includes(valor) ? prev.filter(s => s !== valor) : [...prev, valor]
-    );
+  const gestionaCanviaSortida = (id, checked) => {
+    setSortides((prev) => ({ ...prev, [id]: checked }))
   }
 
-  async function gestionaPublicar() {
-    if (sortides.length === 0) {
-      setError('Selecciona almenys una sortida.');
-      return;
-    }
-    setPublicant(true);
-    setError(null);
-    try {
-      await publicarProjecte(id, sortides, variant, veu);
-      navegar(`/resultat/${id}`);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setPublicant(false);
-    }
+  const gestionaPublica = () => {
+    console.log('Publicant amb sortides:', sortides)
+    enCanviaPantalla?.('pagina_oberta')
   }
+
+  const gestionaProva = () => setProvaOberta(true)
 
   return (
-    <div className="pantalla--publicar">
-      <h1>Publica el projecte</h1>
-      <p>Selecciona les sortides que vols generar:</p>
+    <div className="publicar" data-tema="clar">
+      <BarraSuperior enCanviarPantalla={enCanviaPantalla} />
 
-      {error && <p className="error">{error}</p>}
+      <main className="publicar__cos">
+        {/* Barra de passos */}
+        <BarraPassos pasActual="publica" />
 
-      <div className="publicar__gruix">
-        {SORTIDES_OPTIONS.map(opcio => (
-          <label key={opcio.valor} className="publicar__opcio">
-            <input
-              type="checkbox"
-              checked={sortides.includes(opcio.valor)}
-              onChange={() => alternarSortida(opcio.valor)}
-            />
-            <span className="publicar__opcio__cap">
-              <span className="publicar__opcio__etiqueta">{opcio.etiqueta}</span>
-              <span className="publicar__opcio__desc">{opcio.descripcio}</span>
-            </span>
-          </label>
-        ))}
-      </div>
+        {/* Capçalera */}
+        <PublicarCap titol="Com vols arribar?" desc="Ja hem marcat el que funciona per a més gent. Pots canviar-ho." />
 
-      <div className="publicar__veus">
-        <label className="etiqueta" htmlFor="variant-select">Variant</label>
-        <select id="variant-select" className="campo" value={variant} onChange={e => setVariant(e.target.value)}>
-          <option value="central">Central</option>
-          <option value="balear">Balear</option>
-          <option value="nord-occidental">Nord-occidental</option>
-          <option value="valencia">Valencia</option>
-        </select>
+        {/* Avís de dubtes pendents */}
+        <div className="publicar__avís" role="alert">
+          <span>⚠️</span>
+          <p>Queden 3 frases per revisar</p>
+          <p>Pots publicar igualment, però et recomanem revisar-les.</p>
+        </div>
 
-        <label className="etiqueta" htmlFor="veu-input">Veu (opcional)</label>
-        <input
-          id="veu-input"
-          className="campo"
-          placeholder="Nom de la veu"
-          value={veu}
-          onChange={e => setVeu(e.target.value)}
-        />
-      </div>
+        {/* Llista de sortides */}
+        <section className="publicar__sortides" aria-label="Sortides disponibles">
+          <h2 className="sr-only">Tria quines sortides vols</h2>
 
-      <button
-        className="boto boto--primari boto--grossa"
-        onClick={gestionaPublicar}
-        disabled={publicant || sortides.length === 0}
-      >
-        {publicant ? 'Publicant...' : 'Publicar'}
-      </button>
+          <SortidaCheckbox
+            id="subtítols"
+            titol="Subtítols per a persones sordes"
+            desc="Segueixen la norma UNE 153010: dues línies, ritme de lectura i sons entre claudàtors."
+            checked={sortides.subtítols}
+            onCheckedChange={(checked) => gestionaCanviaSortida('subtítols', checked)}
+          />
 
-      <button className="boto boto--secundari" onClick={() => navegar(`/editor/${id}`)}>
-        Tornar a l'editor
-      </button>
+          <SortidaCheckbox
+            id="veu"
+            titol="Veu en la teva variant"
+            desc="La teva veu, llegida en una variant del català."
+            checked={sortides.veu}
+            onCheckedChange={(checked) => gestionaCanviaSortida('veu', checked)}
+          />
+
+          <SortidaCheckbox
+            id="lectura_facil"
+            titol="Lectura fàcil"
+            desc="Una versió amb frases curtes, amb text i àudio."
+            checked={sortides.lectura_facil}
+            onCheckedChange={(checked) => gestionaCanviaSortida('lectura_facil', checked)}
+          />
+
+          <SortidaCheckbox
+            id="video_vertical"
+            titol="Vídeo vertical per a xarxes"
+            desc="Format 9:16 amb subtítols grans."
+            checked={sortides.video_vertical}
+            onCheckedChange={(checked) => gestionaCanviaSortida('video_vertical', checked)}
+          />
+        </section>
+
+        {/* Tria de variant i veu (F08) */}
+        <section className="publicar__veu" aria-label="Variant i veu">
+          <h2 className="publicar__veu-titol">Veu en la teva variant</h2>
+          <SelectorVeu
+            variant={variant}
+            veu={veu}
+            enCanviarVariant={setVariant}
+            enCanviarVeu={setVeu}
+          />
+        </section>
+
+        {/* Informe d'accessibilitat */}
+        <Informe />
+
+        {/* Accions */}
+        <PublicarAccions enPremerProva={gestionaProva} enPremerPublica={gestionaPublica} />
+      </main>
+
+      {/* Diàleg "Prova-ho com…" */}
+      <ProvaHo obert={provaOberta} enTancar={() => setProvaOberta(false)} />
     </div>
-  );
+  )
 }
+
+export default Publicar

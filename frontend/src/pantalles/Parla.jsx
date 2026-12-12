@@ -1,47 +1,94 @@
-// Pantalla de "Parla": mostra l'estat del procesament.
-// Per a la demo, salta directament a l'editor amb els segments de "Pa de pagès".
+/* Pantalla Parla completa: gestiona el flux del mode Parla (pujada → gravació → processament → editor). */
 
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { pujaFitxer, obtenirEstat } from '../api.js';
+import { useState } from 'react'
+import BarraSuperior from '../components/BarraSuperior/BarraSuperior'
+import ParlaCap from '../components/ParlaCap/ParlaCap'
+import ParlaQuina from '../components/ParlaQuina/ParlaQuina'
+import ParlaPujada from '../components/ParlaPujada/ParlaPujada'
+import ParlaGravacio from '../components/ParlaGravacio/ParlaGravacio'
+import ParlaProcessant from '../components/ParlaProcessant/ParlaProcessant'
+import ParlaEditor from '../components/ParlaEditor/ParlaEditor'
+import './Parla.css'
 
-export default function Parla() {
-  const { id } = useParams();
-  const navegar = useNavigate();
-  const [estat, setEstat] = useState('processant');
-  const [missatge, setMissatge] = useState('Processant...');
+/**
+ * Pantalla completa del mode Parla amb flux integrat.
+ * @param {Object} props
+ * @param {Function} [props.onCanviaPantalla] — Callback per navegar a altres pantalles
+ * @param {string} [props.projecteTitol] — Títol del projecte actual
+ * @param {Function} [props.onCompleta] — Callback quan es completa el procés Parla
+ */
+function Parla({ onCanviaPantalla, projecteTitol = 'Projecte nou', onCompleta }) {
+  const [pas, setPas] = useState('pujada') // pujada | gravacio | processant | editor
 
-  useEffect(() => {
-    async function procesar() {
-      try {
-        // Simular el procesament amb el stub de parla
-        await pujaFitxer(id, { estat: 'llest' });
+  const gestionaPujada = () => setPas('pujada')
+  const gestionaTriaFitxer = (fitxer) => {
+    console.log('Fitxer triat:', fitxer.name)
+    setPas('processant')
+  }
+  const gestionaIniciaGravacio = () => setPas('gravacio')
+  const gestionaEnviaGravacio = (blob) => {
+    console.log('Gravació rebuda:', blob.size, 'bytes')
+    setPas('processant')
+  }
+  const gestionaTorna = () => setPas('pujada')
+  const gestionaCompletatProcessament = () => setPas('editor')
+  const gestionaCancelaProcessament = () => setPas('pujada')
 
-        // Polling d'estat
-        const interval = setInterval(async () => {
-          const resultat = await obtenirEstat(id);
-          setEstat(resultat.estat);
-          if (resultat.estat === 'llest') {
-            clearInterval(interval);
-            navegar(`/editor/${id}`);
-          }
-        }, 1000);
+  // Quan l'usuari desa o publica des de l'editor
+  const gestionaDesaEditor = () => {
+    console.log('Desa els subtítols')
+    // Aquí aniria la crida al backend per desar els segments editats
+    setPas('pujada') // o navegar a la pantalla de publicació
+  }
+  const gestionaPublicaDirecta = () => {
+    console.log('Publica directament')
+    onCompleta?.()
+  }
 
-        return () => clearInterval(interval);
-      } catch (err) {
-        setEstat('error');
-        setMissatge(err.message);
-      }
+  // Barra superior amb el nom del projecte
+  const gestionaCanviaPantalla = (nova) => {
+    if (nova === 'projectes') {
+      gestionaPujada()
+      onCanviaPantalla?.(nova)
     }
-
-    procesar();
-  }, [id, navegar]);
+  }
 
   return (
-    <div className="pantalla--parla">
-      <h2>Processant el teu missatge...</h2>
-      {estat === 'llest' && <p>Processament completat!</p>}
-      {estat === 'error' && <p className="error">{missatge}</p>}
+    <div className="pantalla-parla" data-tema="clar">
+      <BarraSuperior enCanviarPantalla={gestionaCanviaPantalla} />
+
+      <main>
+        {pas === 'pujada' && (
+          <>
+            <ParlaCap desc="Puja un vídeo on parlis o grava'l ara amb la càmera." />
+            <ParlaPujada enTriaFitxer={gestionaTriaFitxer} enGrava={gestionaIniciaGravacio} />
+            <ParlaQuina />
+          </>
+        )}
+
+        {pas === 'gravacio' && (
+          <>
+            <ParlaCap desc="Grava't parlant davant la càmera. No cal bon maquillatge: només veu i paraules." />
+            <ParlaGravacio enEnvia={gestionaEnviaGravacio} enTorna={gestionaTorna} />
+          </>
+        )}
+
+        {pas === 'processant' && (
+          <>
+            <ParlaCap desc="Estem treballant en el teu vídeo..." />
+            <ParlaProcessant onCompletat={gestionaCompletatProcessament} onCancela={gestionaCancelaProcessament} />
+          </>
+        )}
+
+        {pas === 'editor' && (
+          <>
+            <ParlaCap desc="Revisa els subtítols que hem generat. Pots editar-los o afegir-hi el que falte." />
+            <ParlaEditor onDesa={gestionaDesaEditor} onPublicar={gestionaPublicaDirecta} />
+          </>
+        )}
+      </main>
     </div>
-  );
+  )
 }
+
+export default Parla

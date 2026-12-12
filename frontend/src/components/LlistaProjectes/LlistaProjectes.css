@@ -1,0 +1,42 @@
+/* Llista de projectes: títol + botó nova + grid de targetes.
+   Estil: grid de targetes amb gap, títol de secció, botó "Nova projecte". */
+.llista-projectes {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--espai-8) var(--espai-4);
+}
+
+.llista-projectes__cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espai-4);
+  margin-bottom: var(--espai-6);
+}
+
+.llista-projectes__titol {
+  font-family: var(--font-titols);
+  font-size: var(--tipus-titol-1);
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.llista-projectes__items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espai-4);
+}
+
+/* Responsiu: a mòbil, el títol i el botó es posen en columna */
+@media (max-width: 768px) {
+  .llista-projectes__cap {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .llista-projectes {
+    padding: var(--espai-6) var(--espai-3);
+  }
+}
