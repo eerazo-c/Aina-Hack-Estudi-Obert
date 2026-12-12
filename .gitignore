@@ -25,6 +25,8 @@ venv/
 
 # Model LSC entrenat (es genera amb app.sign_language.entrenament; són desenes de MB)
 backend/app/sign_language/models/*.npz
+backend/app/sign_language/models/vocabulari.json
+backend/app/sign_language/models/avaluacio.json
 
 # Gravacions en cru de LSC (pesen molt; els punts processats sí que es poden compartir)
 backend/app/sign_language/data/raw/**/*.mp4
