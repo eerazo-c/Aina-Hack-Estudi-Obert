@@ -101,6 +101,7 @@ class Estudi:
         self.repos_des_de = None      # des de quan les mans són en repòs (parada automàtica)
         self.parada_en_quiet = parada_en_quiet  # aturar també quan les mans es queden quietes
         self.quiet_des_de = None      # des de quan les mans estan quietes amb el signe fet
+        self.s_ha_mogut = False       # en aquesta presa, les mans ja s'han mogut (s'ha signat)
         self.anterior = None          # fila del fotograma anterior, per mesurar la velocitat
         self.motiu = ""               # per què s'ha descartat l'última
         self.missatge = ("", 0.0)     # (text, fins quan)
@@ -208,7 +209,7 @@ class Estudi:
     def _comencar_a_gravar(self, ara):
         self._canviar(Estat.GRAVANT, ara)
         self.gravacio, self.ha_signat, self.repos_des_de = [], False, None
-        self.quiet_des_de, self.anterior = None, None
+        self.quiet_des_de, self.anterior, self.s_ha_mogut = None, None, False
 
     def _gravar(self, fotograma, ara):
         self.gravacio.append(fotograma)
@@ -223,13 +224,18 @@ class Estudi:
 
         if mans_aixecades(fila, fotograma.hi_ha_mans):
             self.ha_signat, self.repos_des_de = True, None
-            # Signes continus (HOLA, MERCAT): amb les mans amunt però quietes, el signe s'ha acabat.
-            quiet = (self.parada_en_quiet and velocitat is not None
-                     and velocitat < config.VELOCITAT_MINIMA)
-            if not quiet:
+            # Signes continus (HOLA, MERCAT): amb les mans amunt però quietes, el signe s'ha
+            # acabat. Només compta si abans s'han mogut: si encara no s'ha signat res,
+            # deixar les mans quietes no ha d'acabar la presa (no volem preses buides).
+            es_mou = velocitat is not None and velocitat >= config.VELOCITAT_MINIMA
+            if es_mou:
+                self.s_ha_mogut = True
                 self.quiet_des_de = None
-            elif self.quiet_des_de is None:
-                self.quiet_des_de = ara
+            elif self.parada_en_quiet and self.s_ha_mogut:
+                if self.quiet_des_de is None:
+                    self.quiet_des_de = ara
+            else:
+                self.quiet_des_de = None
         else:
             self.quiet_des_de = None
             if self.repos_des_de is None:
