@@ -26,6 +26,10 @@ function Etiqueta({ tipus }) {
 function EstatsErrors({ onCanviaPantalla }) {
   const [accepta, setAccepta] = useState(false)
   const [signe, setSigne] = useState(null)
+  const [missatge, setMissatge] = useState(null)
+
+  const anarAInici = () => onCanviaPantalla?.('inici')
+  const avisa = (text) => setMissatge(text)
 
   return (
     <div className="estats" data-tema="clar">
@@ -38,6 +42,12 @@ function EstatsErrors({ onCanviaPantalla }) {
             Icona + text + color, mai només color.
           </p>
         </header>
+
+        {missatge && (
+          <p className="estats__missatge" role="status">
+            {missatge}
+          </p>
+        )}
 
         <div className="estats__graella">
           {/* 1. Vídeo massa llarg */}
@@ -54,8 +64,17 @@ function EstatsErrors({ onCanviaPantalla }) {
               ))}
             </div>
             <div className="estat-card__accions">
-              <Button className="estat-card__boto estat-card__boto--principal">Retalla'l</Button>
-              <Button className="estat-card__boto">Tria'n un altre</Button>
+              <Button
+                className="estat-card__boto estat-card__boto--principal"
+                onPress={() =>
+                  avisa("Encara no podem retallar el vídeo des d'aquí. Tria'n un altre o torna a Inici.")
+                }
+              >
+                Retalla'l
+              </Button>
+              <Button className="estat-card__boto" onPress={anarAInici}>
+                Tria'n un altre
+              </Button>
             </div>
           </article>
 
@@ -68,8 +87,15 @@ function EstatsErrors({ onCanviaPantalla }) {
               Et marcarem les frases dubtoses.
             </p>
             <div className="estat-card__accions">
-              <Button className="estat-card__boto estat-card__boto--principal">Continua igualment</Button>
-              <Button className="estat-card__boto">Puja'n un altre</Button>
+              <Button
+                className="estat-card__boto estat-card__boto--principal"
+                onPress={anarAInici}
+              >
+                Continua igualment
+              </Button>
+              <Button className="estat-card__boto" onPress={anarAInici}>
+                Puja'n un altre
+              </Button>
             </div>
           </article>
 
@@ -94,7 +120,19 @@ function EstatsErrors({ onCanviaPantalla }) {
             </div>
             <p className="estat-card__altre">No és cap d'aquests: escriu la paraula…</p>
             <div className="estat-card__accions">
-              <Button className="estat-card__boto estat-card__boto--principal">Confirma</Button>
+              <Button
+                className="estat-card__boto estat-card__boto--principal"
+                onPress={() =>
+                  avisa(
+                    signe
+                      ? `Signe «${signe}» desat al glossari (demostració).`
+                      : 'Tria un signe abans de confirmar.',
+                  )
+                }
+                isDisabled={!signe}
+              >
+                Confirma
+              </Button>
             </div>
           </article>
 
@@ -107,7 +145,9 @@ function EstatsErrors({ onCanviaPantalla }) {
               actualitzarem automàticament.
             </p>
             <div className="estat-card__accions">
-              <Button className="estat-card__boto estat-card__boto--principal">D'acord</Button>
+              <Button className="estat-card__boto estat-card__boto--principal" onPress={anarAInici}>
+                D'acord
+              </Button>
             </div>
           </article>
 
@@ -119,7 +159,12 @@ function EstatsErrors({ onCanviaPantalla }) {
               El teu treball està desat. Torna-ho a provar quan tinguis connexió.
             </p>
             <div className="estat-card__accions">
-              <Button className="estat-card__boto estat-card__boto--principal">Torna-ho a provar</Button>
+              <Button
+                className="estat-card__boto estat-card__boto--principal"
+                onPress={() => window.location.reload()}
+              >
+                Torna-ho a provar
+              </Button>
             </div>
           </article>
 
@@ -143,6 +188,10 @@ function EstatsErrors({ onCanviaPantalla }) {
               <Button
                 className="estat-card__boto estat-card__boto--principal"
                 isDisabled={!accepta}
+                onPress={() => {
+                  setAccepta(true)
+                  avisa('Consentiment acceptat. Pots continuar des de Parla, Signa o Escriu.')
+                }}
               >
                 Accepto i continuo
               </Button>

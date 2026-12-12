@@ -51,9 +51,10 @@ const LLETRA = [
  * @param {Object} props
  * @param {Function} [props.onCanviaPantalla] — Navegació
  * @param {Function} [props.enSeleccionarProjecte] — Obrir un projecte
+ * @param {string} [props.pestanyaInicial] — Pestanya oberta en entrar
  */
-function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
-  const [pestanya, setPestanya] = useState('perfil')
+function Perfil({ onCanviaPantalla, enSeleccionarProjecte, pestanyaInicial = 'perfil' }) {
+  const [pestanya, setPestanya] = useState(pestanyaInicial)
   const { preferencies, canviaPreferencia } = usePreferencies()
   const [veus, setVeus] = useState([])
   const [projectes, setProjectes] = useState([])
@@ -121,7 +122,10 @@ function Perfil({ onCanviaPantalla, enSeleccionarProjecte }) {
 
   return (
     <div className="perfil" data-tema="clar">
-      <BarraSuperior enCanviarPantalla={onCanviaPantalla} />
+      <BarraSuperior
+        enCanviarPantalla={onCanviaPantalla}
+        enAjustos={() => setPestanya('ajustos')}
+      />
 
       <main className="perfil__main">
         {/* Capçalera */}

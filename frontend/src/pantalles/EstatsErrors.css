@@ -32,6 +32,16 @@
   max-width: 680px;
 }
 
+.estats__missatge {
+  margin: 0;
+  padding: var(--espai-3) var(--espai-4);
+  border-radius: var(--radi-s);
+  background: color-mix(in srgb, var(--color-escriu) 18%, transparent);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  color: var(--color-text);
+}
+
 /* Graella de targetes */
 .estats__graella {
   display: grid;

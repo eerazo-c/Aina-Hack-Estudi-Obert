@@ -410,3 +410,59 @@
   margin: 0 0 8px;
   border-radius: 8px;
 }
+
+/* Ajustos de lectura del visitant */
+.pagina-oberta__ajustos {
+  display: flex;
+  gap: var(--espai-2);
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.pagina-oberta__ajustos-boto {
+  padding: 8px 14px;
+  border: 1px solid var(--color-vora);
+  border-radius: 999px;
+  background: var(--color-fons);
+  color: var(--color-text);
+  font-family: var(--font-cos);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pagina-oberta__ajustos-boto:hover {
+  background: var(--color-superficie);
+}
+
+.pagina-oberta__ajustos-boto--triat {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-fons);
+}
+
+.pagina-oberta__ajustos-boto[data-focus-visible] {
+  box-shadow: var(--anell-focus);
+  outline: none;
+}
+
+.pagina-oberta[data-mida='gran'] .pagina-oberta__titol {
+  font-size: 42px;
+}
+
+.pagina-oberta[data-mida='gran'] .pagina-oberta__bloc-text,
+.pagina-oberta[data-mida='gran'] .pagina-oberta__marca-ia,
+.pagina-oberta[data-mida='gran'] .pagina-oberta__facil,
+.pagina-oberta[data-mida='gran'] .pagina-oberta__meta {
+  font-size: 19px;
+}
+
+.pagina-oberta[data-contrast='alt'] {
+  --color-fons: #ffffff;
+  --color-text: #000000;
+  --color-text-secundari: #222222;
+  --color-superficie: #f2f2ef;
+  --color-vora: #000000;
+}

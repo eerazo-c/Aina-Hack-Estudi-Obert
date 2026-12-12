@@ -84,6 +84,55 @@ body {
   height: 34px;
   flex-shrink: 0;
 }
+/* Ajustos de lectura sense JavaScript (04.7.x) */
+.ajustos {
+  position: relative;
+  margin-left: auto;
+}
+.ajustos summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  border: 1px solid var(--vora);
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ajustos summary::-webkit-details-marker { display: none; }
+.ajustos summary::marker { content: ""; }
+.ajustos__opcions {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--fons);
+  border: 1px solid var(--vora);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+}
+.ajustos__opcions label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+body:has(#mida-gran:checked) .pagina { font-size: 19px; }
+body:has(#mida-gran:checked) h1 { font-size: 44px; }
+body:has(#mida-gran:checked) p,
+body:has(#mida-gran:checked) .facil,
+body:has(#mida-gran:checked) .avis-ia { font-size: 19px; }
+body:has(#contrast-alt:checked) .pagina {
+  --fons: #ffffff;
+  --text: #000000;
+  --text-secundari: #222222;
+  --superficie: #f2f2ef;
+  --vora: #000000;
+}
 .mitjans { background: var(--tinta); }
 .video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 .mitjans--audio { padding: 32px 20px; background: var(--menta); }
@@ -338,6 +387,13 @@ def genera_pagina_oberta(carpeta: Path, titol: str, segments, url_publica: str, 
 <div class="pagina">
 <header class="barra">
 <span class="marca">{SIMBOL_MARCA} estudi obert</span>
+<details class="ajustos">
+<summary>Aa Mida i contrast</summary>
+<div class="ajustos__opcions">
+<label><input type="checkbox" id="mida-gran"> Text més gran</label>
+<label><input type="checkbox" id="contrast-alt"> Contrast alt</label>
+</div>
+</details>
 </header>
 {_bloc_mitjans(video, subtitols, audio)}
 <main class="contingut">

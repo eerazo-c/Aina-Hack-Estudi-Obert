@@ -81,6 +81,9 @@ function PaginaOberta({
   const [avisObert, setAvisObert] = useState(false)
   const [avisEnviat, setAvisEnviat] = useState(null)
   const [descarregables, setDescarregables] = useState(null)
+  const [ajustosOberts, setAjustosOberts] = useState(false)
+  const [mida, setMida] = useState('normal')
+  const [contrast, setContrast] = useState('normal')
 
   const projecteId = projecte?.id
   const publicat = Boolean(projecteId && projecte.estat === 'publicat')
@@ -172,12 +175,15 @@ function PaginaOberta({
     }
   }, [publicat, projecteId, url])
 
+  const teProjecte = Boolean(projecteId)
   const frasesFacils =
     facilDesat.projecteId === projecteId && facilDesat.frases
       ? facilDesat.frases
-      : TEXT_FACIL
+      : teProjecte
+        ? []
+        : TEXT_FACIL
 
-  const textTranscripcio = transcripcio || TRANSCRIPCIO
+  const textTranscripcio = teProjecte ? (transcripcio || '') : TRANSCRIPCIO
   // Línia d'informació: dades reals si hi ha projecte; si no, les de l'exemple.
   const meta = projecte?.mode
     ? [NOMS_MODE[projecte.mode] || projecte.mode, dataCurta(projecte.creat_el)]
@@ -188,10 +194,17 @@ function PaginaOberta({
   const autor = projecte?.autor || "la persona que l'ha publicat"
   const minutAvis = minutCurta(dadesSegments.primer?.inici ?? 9)
   const fraseAvis =
-    dadesSegments.primer?.text || 'Avui us ensenyo com fem el pa de pagès.'
+    dadesSegments.primer?.text ||
+    (teProjecte ? '' : 'Avui us ensenyo com fem el pa de pagès.')
+  const potAvisar = !teProjecte || Boolean(dadesSegments.primer?.text)
 
   return (
-    <div className="pagina-oberta" data-tema="clar">
+    <div
+      className="pagina-oberta"
+      data-tema="clar"
+      data-mida={mida}
+      data-contrast={contrast}
+    >
       {/* Barra: logo + mida i contrast */}
       <header className="pagina-oberta__barra">
         <Logo />
@@ -205,10 +218,38 @@ function PaginaOberta({
             Obre la pàgina pública
           </Link>
         )}
-        <Button className="pagina-oberta__contrast" aria-label="Mida del text i contrast">
+        <Button
+          className="pagina-oberta__contrast"
+          aria-label="Mida del text i contrast"
+          aria-expanded={ajustosOberts}
+          onPress={() => setAjustosOberts((obert) => !obert)}
+        >
           Aa <span>Mida i contrast</span>
         </Button>
       </header>
+
+      {ajustosOberts && (
+        <div className="pagina-oberta__ajustos" role="group" aria-label="Mida i contrast">
+          <Button
+            className={`pagina-oberta__ajustos-boto${
+              mida === 'gran' ? ' pagina-oberta__ajustos-boto--triat' : ''
+            }`}
+            onPress={() => setMida(mida === 'gran' ? 'normal' : 'gran')}
+            aria-pressed={mida === 'gran'}
+          >
+            {mida === 'gran' ? 'Text normal' : 'Text més gran'}
+          </Button>
+          <Button
+            className={`pagina-oberta__ajustos-boto${
+              contrast === 'alt' ? ' pagina-oberta__ajustos-boto--triat' : ''
+            }`}
+            onPress={() => setContrast(contrast === 'alt' ? 'normal' : 'alt')}
+            aria-pressed={contrast === 'alt'}
+          >
+            {contrast === 'alt' ? 'Contrast normal' : 'Contrast alt'}
+          </Button>
+        </div>
+      )}
 
       <div className="pagina-oberta__cos">
         {/* Mitjans: vídeo amb subtítols, o només àudio si no hi ha vídeo */}
@@ -273,11 +314,12 @@ function PaginaOberta({
             {autor}. Si veus o sents alguna cosa que no està bé,
             avisa-la: marcarem el moment del vídeo.
           </p>
-          <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
-            Avisa d'un error
-          </Button>
+          {potAvisar && (
+            <Button className="pagina-oberta__avisar" onPress={() => setAvisObert(true)}>
+              Avisa d'un error
+            </Button>
+          )}
         </div>
-
         {/* Confirmació d'avís enviat */}
         {avisEnviat && (
           <div className="pagina-oberta__avis-enviat" role="status">
@@ -299,7 +341,9 @@ function PaginaOberta({
             <h2 className="pagina-oberta__bloc-titol">
               {teVideo ? 'Transcripció' : 'Llegeix-ho'}
             </h2>
-            <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
+            <p className="pagina-oberta__bloc-text">
+              {textTranscripcio || 'Encara no hi ha transcripció publicada.'}
+            </p>
           </section>
         )}
 
@@ -325,7 +369,9 @@ function PaginaOberta({
               </div>
             )}
             {mode === 'escolta' && (
-              <p className="pagina-oberta__bloc-text">{textTranscripcio}</p>
+              <p className="pagina-oberta__bloc-text">
+                {textTranscripcio || 'Encara no hi ha transcripció publicada.'}
+              </p>
             )}
           </section>
         )}
@@ -333,11 +379,17 @@ function PaginaOberta({
         {mode === 'facil' && (
           <section className="pagina-oberta__bloc" aria-label="Versió fàcil">
             <h2 className="pagina-oberta__bloc-titol">Versió fàcil</h2>
-            <ul className="pagina-oberta__facil">
-              {frasesFacils.map((frase, i) => (
-                <li key={i}>{frase}</li>
-              ))}
-            </ul>
+            {frasesFacils.length ? (
+              <ul className="pagina-oberta__facil">
+                {frasesFacils.map((frase, i) => (
+                  <li key={i}>{frase}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="pagina-oberta__nota">
+                Encara no hi ha versió fàcil publicada.
+              </p>
+            )}
           </section>
         )}
 

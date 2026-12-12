@@ -62,7 +62,21 @@ function Passos({ actual }) {
   )
 }
 
-function Utilitats({ enCanviarPantalla }) {
+function Utilitats({ enCanviarPantalla, enAjustos }) {
+  const obreAjustos = () => {
+    if (enAjustos) {
+      enAjustos()
+      return
+    }
+    // Des d'una altra pantalla, es marca que el perfil s'obri a Ajustos.
+    try {
+      window.sessionStorage.setItem('estudi-obert-ajustos', '1')
+    } catch {
+      // Sense emmagatzematge: s'obre el perfil i la persona pot triar Ajustos.
+    }
+    enCanviarPantalla?.('perfil')
+  }
+
   return (
     <div className="barra-superior__utilitats">
       <Button
@@ -76,6 +90,7 @@ function Utilitats({ enCanviarPantalla }) {
       <Button
         className="barra-superior__util barra-superior__util--aa"
         aria-label="Mida del text i contrast"
+        onPress={obreAjustos}
       >
         AA
       </Button>
@@ -99,6 +114,7 @@ function BarraSuperior({
   enSalta,
   enNovaProjecte,
   enObrirEnllac,
+  enAjustos,
   enCanviarPantalla,
   titolProjecte,
   pas = 0,
@@ -155,7 +171,7 @@ function BarraSuperior({
             </div>
           )}
 
-          <Utilitats enCanviarPantalla={enCanviarPantalla} />
+          <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
         </div>
       </header>
     )
@@ -201,7 +217,7 @@ function BarraSuperior({
               {etiquetaContinua}
             </Button>
           )}
-          <Utilitats enCanviarPantalla={enCanviarPantalla} />
+          <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
         </div>
       </header>
     )
@@ -250,7 +266,7 @@ function BarraSuperior({
           </div>
         )}
 
-        <Utilitats enCanviarPantalla={enCanviarPantalla} />
+        <Utilitats enCanviarPantalla={enCanviarPantalla} enAjustos={enAjustos} />
       </div>
     </header>
   )

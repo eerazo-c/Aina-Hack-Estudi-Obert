@@ -7,24 +7,14 @@ import { Button, TextField, Input } from 'react-aria-components'
 import { pronunciarFrases } from '../../api'
 import './EscriuEditor.css'
 
-const FRASES_EXEMPLE = [
-  { id: 1, inici: '00:00', text: 'El mercat obrirà també els diumenges.' },
-  {
-    id: 2,
-    inici: '00:04',
-    text: "Començarà l'1/1/2027.",
-    veuProposta: "Començarà l'u de gener de dos mil vint-i-set.",
-  },
-  { id: 3, inici: '00:09', text: 'Això ajuda les botigues del barri.' },
-]
-
 /**
  * Editor de frases del mode Escriu.
  * @param {Object} props
  * @param {Function} [props.onPublicar] — Continuar a publicar (rep les frases editades)
+ * @param {Function} [props.onTornar] — Tornar al guió si no hi ha frases
  * @param {Array} [props.frases] — Frases
  */
-function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
+function EscriuEditor({ onPublicar, onTornar, frases = [] }) {
   const [frasesLocal, setFrasesLocal] = useState(frases)
   // Les frases inicials es guarden un cop: la petició al model no s'ha de repetir.
   const [inicials] = useState(() => frases.map((frase) => ({ id: frase.id, text: frase.text })))
@@ -35,6 +25,7 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
   /* Com ha de llegir la veu cada frase (números, dates…). Si el model falla,
      no es bloqueja res: la veu llegirà el text tal com és. */
   useEffect(() => {
+    if (!inicials.length) return undefined
     let vigent = true
     pronunciarFrases(inicials.map((frase) => frase.text))
       .then((resposta) => {
@@ -75,6 +66,7 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
 
   /* En publicar, cada frase viatja amb `textVeu` si la persona l'ha acceptada. */
   const gestionaPublicar = () => {
+    if (frasesLocal.length === 0) return
     const ambVeu = frasesLocal.map((frase) => ({
       ...frase,
       textVeu: acceptades[frase.id] ? propostes[frase.id] : undefined,
@@ -91,6 +83,18 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
           {frasesLocal.length} {frasesLocal.length === 1 ? 'frase' : 'frases'}
         </span>
       </header>
+
+      {frasesLocal.length === 0 && (
+        <div className="escribu-editor__buit" role="status">
+          <p>Encara no hi ha cap frase.</p>
+          <p>Torna enrere i escriu o enganxa una mica de text.</p>
+          {onTornar && (
+            <Button className="escribu-editor__torna" onPress={onTornar}>
+              Torna al guió
+            </Button>
+          )}
+        </div>
+      )}
 
       {errorVeu && (
         <p className="escribu-editor__veu-nota" role="status">
@@ -178,7 +182,11 @@ function EscriuEditor({ onPublicar, frases = FRASES_EXEMPLE }) {
 
       {/* Continua */}
       <div className="escribu-editor__accions">
-        <Button className="escribu-editor__publica" onPress={gestionaPublicar}>
+        <Button
+          className="escribu-editor__publica"
+          onPress={gestionaPublicar}
+          isDisabled={frasesLocal.length === 0}
+        >
           Continua a publicar
         </Button>
       </div>

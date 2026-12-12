@@ -19,6 +19,8 @@ import './App.css'
 
 function App() {
   const [pantalla, setPantalla] = useState('portada')
+  // Pestanya amb què s'obre el perfil (des del botó Aa es demana «ajustos»).
+  const [pestanyaPerfil, setPestanyaPerfil] = useState('perfil')
   // El projecte obert es conserva entre pantalles: Parla, Signa o Escriu hi desen
   // el projecte que crea l'API i Publicar i Resultat el tornen a llegir.
   const { projecte, desaProjecte, actualitzaProjecte } = useProjecte()
@@ -28,6 +30,18 @@ function App() {
     const projecteDesti =
       nouProjecte || (novaPantalla === 'parla' ? { titol: 'Projecte nou', mode: 'parla' } : null)
     if (projecteDesti) desaProjecte(projecteDesti)
+    if (novaPantalla === 'perfil') {
+      let pestanya = 'perfil'
+      try {
+        if (window.sessionStorage.getItem('estudi-obert-ajustos')) {
+          pestanya = 'ajustos'
+          window.sessionStorage.removeItem('estudi-obert-ajustos')
+        }
+      } catch {
+        // Sense emmagatzematge: s'obre la pestanya de perfil.
+      }
+      setPestanyaPerfil(pestanya)
+    }
     setPantalla(novaPantalla)
   }
 
@@ -100,6 +114,7 @@ function App() {
         <Perfil
           onCanviaPantalla={gestionaCanviPantalla}
           enSeleccionarProjecte={gestionaSeleccionarProjecte}
+          pestanyaInicial={pestanyaPerfil}
         />
       )}
       {pantalla === 'parla' && (
@@ -114,6 +129,7 @@ function App() {
       {pantalla === 'signa' && (
         <Signa
           onCanviaPantalla={gestionaCanviPantalla}
+          projecte={projecte}
           enProjecteCreat={desaProjecte}
           onCompleta={gestionaCompletaSigna}
         />
@@ -121,6 +137,7 @@ function App() {
       {pantalla === 'escriu' && (
         <Escriu
           onCanviaPantalla={gestionaCanviPantalla}
+          projecte={projecte}
           enProjecteCreat={desaProjecte}
           onCompleta={gestionaCompletaEscriu}
         />
